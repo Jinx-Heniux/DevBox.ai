@@ -9,3 +9,4 @@ SIDENOTE: this repo is for a personal learning project.
 - `docs/STATUS.md`: what's done so far
 
 Update `docs/STATUS.md` when you finish a piece of work
+Update `docs/TECH_STACK.md` whenever a dependency, tool, or version decision enters or leaves the project
