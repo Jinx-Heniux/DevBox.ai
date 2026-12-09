@@ -1,0 +1,65 @@
+# Prompt Log
+
+A chronological record of every prompt given to an AI coding agent on this project.
+
+Part of the AI-native SDLC practice described in [`intent.md`](./intent.md): the prompts *are* the source material of this codebase, so they are version-controlled alongside it. Over time this log doubles as a dataset for a question worth answering — which prompts produced good work, and why.
+
+## Conventions
+
+- **Newest entries go at the bottom.** The log reads top to bottom as the project's history.
+- **Prompts are recorded verbatim** — typos, rough edges, and all. A cleaned-up prompt teaches nothing about what actually worked.
+- **IDs are sequential** (`#001`, `#002`, …) and never reused, so entries can be cited from commits, issues, or docs.
+- **Fence prompts with four backticks** (` ````text `) so a prompt containing its own triple-backtick code block still renders correctly.
+- **`Artifacts`** lists what the agent actually changed, which is what turns this from a prompt dump into a traceable history. Use `—` when nothing changed.
+- **`Notes`** is optional: a one-line retrospective. Worth filling in when a prompt went notably well or badly.
+
+### Entry template
+
+`````markdown
+## #NNN — Short descriptive title
+
+- **When:** YYYY-MM-DD HH:MM TZ
+- **Agent:** Claude Code (model)
+- **Artifacts:** `path/one`, `path/two`
+- **Notes:** _optional — what worked, what to do differently_
+
+````text
+<the prompt, verbatim>
+````
+`````
+
+---
+
+## #001 — Generate intent.md and TECH_STACK.md
+
+- **When:** 2026-12-09 12:59 CET
+- **Agent:** Claude Code (Opus 5)
+- **Artifacts:** `docs/intent.md`, `docs/TECH_STACK.md`, `docs/STATUS.md`
+- **Notes:** First prompt of the project. Supplying the background *and* naming the exact template sections up front meant no clarifying round trip was needed.
+
+````text
+I want to learn computer-related technologies, such as programming, including frontend and backend development, using different technology stacks, programming languages, frameworks, and so on. Therefore, I want to learn these technologies by building a learning project named DevBox.ai—specifically, by creating a website, such as a simple single-page application (SPA). However, to start with, I want to create a simple, small website, featuring a left sidebar to display different functions or subprojects, for example. I plan to use a simple technology stack: Vue for the frontend and FastAPI for the backend. Throughout the entire development process, I want to adopt an AI-native Software Development Life Cycle (AI-native SDLC) approach, utilizing AI Coding Agents, such as Claude Code, to complete the whole project.
+Based on my background information above, please help me generate an intent.md for this DevBox.ai project, which can serve as the starting point for the development process. 
+First, ensure the directory "./docs/" exists. If it does not exist, please create it first. Then, please save intent.md in the "./docs/" directory. If the intent.md file already exists, please update it.
+Please use the intent.md template provided by Anthropic, which includes: Intent, Problem, Proposed outcome, Affected users and systems, Constraints, Open questions.
+Additionally, please generate a TECH_STACK.md file to document information related to the technology stack, and save it in the ./docs/ directory. If the TECH_STACK.md file already exists, please update it.
+Please proceed with creating/updating these files directly.
+````
+
+---
+
+## #002 — Establish the prompt log
+
+- **When:** 2026-12-09 14:03 CET
+- **Agent:** Claude Code (Opus 5)
+- **Artifacts:** `docs/PROMPT_LOG.md` (renamed from `docs/PromptLog.md`), `AGENTS.md`, `docs/STATUS.md`
+- **Notes:** Renamed via `git mv` to preserve file history. Chose `PROMPT_LOG.md` over `PROMPTS.md` / `prompt_history.md` for consistency with the existing `TECH_STACK.md` and `STATUS.md`.
+
+````text
+I would like to create a Markdown file in my DevBox.ai repository to record all the questions and tasks I feed to Claude Code—essentially, a log of all my prompts. I have already created an initial document named `PromptLog.md` under the `./docs/` directory and recorded my first prompt in it.
+Please help me with the following tasks in order:
+1. **Optimize the Filename**: Brainstorm if there is a more professional or standard name than `PromptLog.md` (e.g., `PROMPTS.md` or `prompt_history.md`). If you think `PromptLog.md` is already optimal, we can keep it. Otherwise, please rename/create the file accordingly.
+2. **Design the Log Structure**: Design a clean, readable Markdown structure/template for this log. It must at least include the Timestamp (date/time) and the Content (the actual prompts formatted in code blocks).
+3. **Migrate and Record Prompts**: Format both my **first prompt** (currently in `PromptLog.md`) and **this current prompt** using your newly designed structure, and save them in the final log file.
+4. **Update `AGENTS.md`**: Add a standing instruction to the `AGENTS.md` file, with the general meaning: "Every time you interact with the human by receiving a new prompt, question, or command, you must update the corresponding prompt log Markdown file to record the prompt."
+````
