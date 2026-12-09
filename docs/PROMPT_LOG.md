@@ -6,14 +6,19 @@ Part of the AI-native SDLC practice described in [`intent.md`](./intent.md): the
 
 ## Conventions
 
-- **Newest entries go at the bottom.** The log reads top to bottom as the project's history.
+**One entry = one goal.** The log is organised by task, not by message. A task that took a request, a round of feedback, and an approval is *one* entry with three turns — not three entries. The unit of history should match the unit of work, so that a single entry can be cited from a commit and actually explain it.
+
+- **A prompt continues the open entry** when it only makes sense as a follow-up: an approval, a rejection, a refinement, a correction, or an answer to a question the agent asked. **It starts a new entry** when it sets a new objective. If unsure: would a reader who skipped the previous entry understand it? Yes → new entry.
+- **Only the bottom entry is open.** Everything above it is closed and never altered.
 - **Prompts are recorded verbatim** — typos, rough edges, and all. A cleaned-up prompt teaches nothing about what actually worked.
+- **Bare approvals** ("yes", "ok", "go ahead") are recorded as a one-line turn, without a code block. They carry no information worth quoting.
+- **Single-turn entries skip the turn headings** — most entries are one prompt and should stay visually light.
 - **IDs are sequential** (`#001`, `#002`, …) and never reused, so entries can be cited from commits, issues, or docs.
 - **Fence prompts with four backticks** (` ````text `) so a prompt containing its own triple-backtick code block still renders correctly.
-- **`Artifacts`** lists what the agent actually changed, which is what turns this from a prompt dump into a traceable history. Use `—` when nothing changed.
-- **`Notes`** is optional: a one-line retrospective. Worth filling in when a prompt went notably well or badly.
+- **`Artifacts`** lists what the task actually changed, which is what turns this from a prompt dump into a traceable history. Use `—` when nothing changed. Don't list `PROMPT_LOG.md` itself — every entry touches it.
+- **`Notes`** is optional: a one-line retrospective. Worth filling in when a task went notably well or badly.
 
-### Entry template
+### Entry template — single turn
 
 `````markdown
 ## #NNN — Short descriptive title
@@ -22,6 +27,32 @@ Part of the AI-native SDLC practice described in [`intent.md`](./intent.md): the
 - **Agent:** Claude Code (model)
 - **Artifacts:** `path/one`, `path/two`
 - **Notes:** _optional — what worked, what to do differently_
+
+````text
+<the prompt, verbatim>
+````
+`````
+
+### Entry template — multiple turns
+
+`````markdown
+## #NNN — Short descriptive title
+
+- **Started:** YYYY-MM-DD HH:MM TZ
+- **Completed:** YYYY-MM-DD HH:MM TZ
+- **Agent:** Claude Code (model)
+- **Artifacts:** `path/one`, `path/two`
+- **Notes:** _optional — what worked, what to do differently_
+
+### Turn 1 — HH:MM TZ — request
+
+````text
+<the prompt, verbatim>
+````
+
+### Turn 2 — HH:MM TZ — approved ("yes")
+
+### Turn 3 — HH:MM TZ — refinement
 
 ````text
 <the prompt, verbatim>
@@ -66,12 +97,15 @@ Please help me with the following tasks in order:
 
 ---
 
-## #003 — Review the "When to update" section in AGENTS.md
+## #003 — Revise the update rules in AGENTS.md
 
-- **When:** 2026-12-09 15:08 CET
+- **Started:** 2026-12-09 15:08 CET
+- **Completed:** 2026-12-09 15:17 CET
 - **Agent:** Claude Code (Opus 5)
-- **Artifacts:** `docs/PROMPT_LOG.md` (this entry only — analysis delivered as feedback; `AGENTS.md` left unchanged pending review)
-- **Notes:** First review-only prompt. Explicitly withholding the edit until approval worked well — the instruction "do not modify until I approve" was unambiguous.
+- **Artifacts:** `AGENTS.md`
+- **Notes:** First review-then-approve cycle; the instruction to withhold edits until approval was unambiguous and worked well. Outcome: added the `PROMPT_LOG.md` cross-reference bullet and the missing `intent.md` update trigger to the "When to update" section.
+
+### Turn 1 — 15:08 CET — request
 
 ````text
 In the AGENTS.md file, I have manually modified and added the following section:
@@ -83,15 +117,30 @@ Please read my AGENTS.md file first to understand the full context, and then hel
 If it is reasonable, no changes are needed. If it is not, please provide your feedback and propose your suggested changes first. Do not modify the AGENTS.md file until I review and approve your suggestions.
 ````
 
+### Turn 2 — 15:17 CET — approved ("yes")
+
 ---
 
-## #004 — Approve the AGENTS.md update-rule changes
+## #004 — Reorganise the prompt log by task instead of by message
 
-- **When:** 2026-12-09 15:17 CET
+- **Started:** 2026-12-09 15:52 CET
+- **Completed:** 2026-12-09 15:58 CET
 - **Agent:** Claude Code (Opus 5)
-- **Artifacts:** `AGENTS.md`
-- **Notes:** Approval of the proposal in `#003`. Added the `PROMPT_LOG.md` cross-reference bullet and the missing `intent.md` update trigger to the "When to update" section.
+- **Artifacts:** `docs/PROMPT_LOG.md`, `AGENTS.md`, `docs/STATUS.md`
+- **Notes:** This entry is the new scheme applied to itself. `#003` and the old `#004` ("yes") were merged into a single two-turn entry, and the retired ID was reused rather than left as a gap — a one-time exception, taken while nothing cited it yet. Turn 1's timestamp is approximate: the prompt was deliberately not logged on arrival, because the instruction said to modify no files before approval.
+
+### Turn 1 — ~15:52 CET — request
 
 ````text
-yes
+I want to change the logic of recording our prompts in the Prompt Log. Currently, there is no need to record simple conversational prompts like "yes", "ok", or "please do it" as separate entries. For example, in our current log, entry #004 contains only the word "yes" and should logically be merged into entry #003, as they belong to the same goal and logical task.
+
+Please read both "./docs/PROMPT_LOG.md" and "./AGENTS.md" first to understand the context.
+
+Then, please perform the following:
+1. Analyze the relationship between #003 and #004, and propose a better, more meaningful grouping method for our Prompt Log (e.g., goal-based or task-based entry logging).
+2. Propose a revised version of the "## Always: log the prompt" section in the "./AGENTS.md" file to reflect this new logical logging rule.
+
+Please show me your analysis and the proposed text changes first. Do not modify any files until I review and approve your proposal.
 ````
+
+### Turn 2 — 15:58 CET — approved ("Approved! Please do it!")

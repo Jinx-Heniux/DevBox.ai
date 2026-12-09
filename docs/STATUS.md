@@ -11,7 +11,8 @@ _Last updated: 2026-12-09_
 - [x] Repo initialised, `AGENTS.md` written
 - [x] `docs/intent.md` — intent, problem, proposed outcome, affected users and systems, constraints, open questions
 - [x] `docs/TECH_STACK.md` — stack decisions, repo layout, Phase 0 API contract, decision log
-- [x] `docs/PROMPT_LOG.md` — verbatim log of every prompt, with entry template; `AGENTS.md` now requires updating it on every prompt
+- [x] `docs/PROMPT_LOG.md` — verbatim log of every prompt, organised one entry per task (not per message); `AGENTS.md` now requires updating it on every prompt
+- [x] `AGENTS.md` — update triggers for all four docs, plus the prompt-logging rules
 
 ## Next up
 

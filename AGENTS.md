@@ -17,12 +17,27 @@ SIDENOTE: this repo is for a personal learning project.
 
 ## Always: log the prompt
 
-Every time the human sends you a new prompt, question, or command, append it to `docs/PROMPT_LOG.md`. This is not optional and does not wait to be asked.
+Every prompt the human sends must reach `docs/PROMPT_LOG.md` before you finish your turn. This is not optional and does not wait to be asked.
 
-- Do it as part of handling the request — before you finish your turn, not in a later batch.
-- Record the prompt **verbatim**: do not fix typos, summarise, reword, or truncate it.
-- Follow the entry template documented at the top of `docs/PROMPT_LOG.md`: sequential ID, timestamp, agent, artifacts, and the prompt in a fenced code block. Append to the bottom.
-- Get the timestamp from the `date` command rather than guessing it.
-- Fill in `Artifacts` with the files you actually changed once you know them, so the log stays traceable.
-- Log it even when the prompt leads to no code change — a question, a correction, or a rejected idea is still part of the project's history.
-- One entry per prompt. Do not merge several prompts into one entry or retroactively edit an earlier entry's prompt text.
+The log is organised **by task, not by message**: one entry = one goal, however many prompts it took to get there.
+
+**Where does this prompt go?**
+
+- **Continue the entry at the bottom of the log** if the prompt only makes sense as a follow-up to it — an approval or rejection, a refinement of what you just produced, a correction, or an answer to a question you asked.
+- **Start a new entry** if the prompt sets a new objective: a different deliverable, a different part of the repo, or a change of subject.
+- **Unsure?** Ask whether the prompt would make sense to a reader who skipped the previous entry. Yes → new entry. No → continue the open one.
+
+**Recording it**
+
+- Record prompt text **verbatim** — never fix typos, summarise, reword, or truncate.
+- A bare approval carrying no new information ("yes", "ok", "go ahead") is recorded as a one-line turn with its timestamp, not as a fenced block of its own.
+- Any prompt with real content gets its own fenced block, in order, within the entry.
+- Get timestamps from the `date` command rather than guessing them.
+- Log the prompt even when it leads to no code change — a question, a correction, or a rejected idea is still part of the project's history.
+
+**Maintaining entries**
+
+- Only the **last** entry may be added to. Every entry above it is closed — never alter a closed entry's prompt text.
+- Within the open entry, keep the title, `Completed`, `Artifacts` and `Notes` current as the task progresses. These describe the task, so they are expected to change until it is done.
+- IDs are sequential and never reused.
+- Follow the entry template at the top of `docs/PROMPT_LOG.md`.
