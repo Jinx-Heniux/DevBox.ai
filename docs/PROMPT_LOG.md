@@ -63,3 +63,35 @@ Please help me with the following tasks in order:
 3. **Migrate and Record Prompts**: Format both my **first prompt** (currently in `PromptLog.md`) and **this current prompt** using your newly designed structure, and save them in the final log file.
 4. **Update `AGENTS.md`**: Add a standing instruction to the `AGENTS.md` file, with the general meaning: "Every time you interact with the human by receiving a new prompt, question, or command, you must update the corresponding prompt log Markdown file to record the prompt."
 ````
+
+---
+
+## #003 — Review the "When to update" section in AGENTS.md
+
+- **When:** 2026-12-09 15:08 CET
+- **Agent:** Claude Code (Opus 5)
+- **Artifacts:** `docs/PROMPT_LOG.md` (this entry only — analysis delivered as feedback; `AGENTS.md` left unchanged pending review)
+- **Notes:** First review-only prompt. Explicitly withholding the edit until approval worked well — the instruction "do not modify until I approve" was unambiguous.
+
+````text
+In the AGENTS.md file, I have manually modified and added the following section:
+## When to update
+- Update `docs/STATUS.md` when you finish a piece of work
+- Update `docs/TECH_STACK.md` whenever a dependency, tool, or version decision enters or leaves the project
+
+Please read my AGENTS.md file first to understand the full context, and then help me analyze whether this addition is reasonable. 
+If it is reasonable, no changes are needed. If it is not, please provide your feedback and propose your suggested changes first. Do not modify the AGENTS.md file until I review and approve your suggestions.
+````
+
+---
+
+## #004 — Approve the AGENTS.md update-rule changes
+
+- **When:** 2026-12-09 15:17 CET
+- **Agent:** Claude Code (Opus 5)
+- **Artifacts:** `AGENTS.md`
+- **Notes:** Approval of the proposal in `#003`. Added the `PROMPT_LOG.md` cross-reference bullet and the missing `intent.md` update trigger to the "When to update" section.
+
+````text
+yes
+````

@@ -10,8 +10,10 @@ SIDENOTE: this repo is for a personal learning project.
 - `docs/PROMPT_LOG.md`: every prompt the human has given an agent on this project
 
 ## When to update
+- Update `docs/PROMPT_LOG.md` on **every** prompt — see "Always: log the prompt" below
 - Update `docs/STATUS.md` when you finish a piece of work
 - Update `docs/TECH_STACK.md` whenever a dependency, tool, or version decision enters or leaves the project
+- Update `docs/intent.md` when the intent, scope, or constraints change, or when an open question is resolved — not when code changes
 
 ## Always: log the prompt
 
