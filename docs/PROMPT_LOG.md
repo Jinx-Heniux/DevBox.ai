@@ -209,3 +209,80 @@ If you agree with these ideas, please show me how the proposed layout changes wi
 ````
 
 ### Turn 2 — 12:05 CET — approved ("please proceed with all of it")
+
+---
+
+## #007 — Domain taxonomy for the boxes, and tool-agnostic terminology
+
+- **Started:** 2026-12-10 14:11 CET
+- **Completed:** 2026-12-10 15:08 CET
+- **Agent:** Claude Code (Opus 5)
+- **Artifacts:** `docs/INTENT.md`
+- **Notes:** The biggest change to the project's scope so far: from "learn web development" to "learn computing", organised into six domains. A sixth domain, `craft`, was added to the human's five because the AI-native SDLC — success criterion 2 — had nowhere to live. The structural call was to put the hierarchy in the **data** (every box carries a domain from the first commit) but keep the **sidebar flat** until roughly eight boxes exist, so the taxonomy costs nothing until it pays. Folders deliberately do not mirror the domains, which keeps reclassification a one-field edit. The human declined the three follow-on edits to `TECH_STACK.md`, `STATUS.md` and `AGENTS.md`, leaving a known gap: the Phase 0 API contract in `TECH_STACK.md` does not yet list `GET /api/domains`. Turns 3–4 then caught a real flaw in turn 2's own output: the opening sentence still listed mostly web-development examples and was contradicted two lines later by "the subject is computing as a whole". Rewriting it to define the box↔domain relationship — rather than to enumerate the territory a second time — removed the contradiction and left one list to maintain instead of two. Worth remembering: the sentence that needed fixing had been approved only twenty minutes earlier.
+
+### Turn 1 — 14:11 CET — request
+
+````text
+I would like to further refine the project intent saved in the docs/INTENT.md file. 
+
+First, please read the docs/INTENT.md file to understand the current layout and terminology.
+
+DevBox.ai is a personal learning platform. The goal is to learn everything computer-related, covering the following five major domains:
+- Computer Science: Theoretical Foundations, Systems & Hardware
+- Software Engineering: Programming, Architecture & Design, Quality & Delivery
+- AI & Data: Data Science, Artificial Intelligence (AI), Machine Learning (ML)
+- Cloud: Cloud Computing, Cloud Native
+- IT & Security: Information Technology (IT), Cybersecurity
+These five major domains also contain many sub-domains.
+
+Please assist me with the following tasks:
+1. Analyze the five domains listed above: Assess whether this classification is comprehensive and if any key areas need to be added or supplemented.
+2. Redesign the sidebar and its contents (Boxes) based on these domains: Determine whether we need nested Boxes or a tree-like hierarchy. Suggest a clean folder/sidebar structure.
+3. Analyze and refine the term "AI coding agent" used in INTENT.md: Evaluate if it might be too restrictive and if "AI assistant" (or another term) is more appropriate, then suggest improvements.
+4. Analyze and refine the specific tool name "Claude Code" used in INTENT.md: Evaluate if it is too narrow and if using a more general term would be better, then suggest improvements.
+
+Output Requirements:
+- Explain minimally: Be concise. Focus on structured lists, markdown tables, or code directory structures rather than long paragraphs.
+- Provide a draft change/diff for docs/INTENT.md showing how these refinements should be written into the file.
+````
+
+### Turn 2 — 14:30 CET — approved, with the follow-on edits declined
+
+````text
+Please apply the diff without those three follow-on edits
+````
+
+### Turn 3 — 14:58 CET — refinement: the opening sentence
+
+````text
+Please read the docs/INTENT.md file to understand the content.
+
+Context: DevBox.ai is a personal learning platform. The goal is to learn everything computer-related, covering 5 major domains (Computer Science, Software Engineering, AI & Data, Cloud, IT & Security) and their sub-domains.
+
+There is a sentence in INTENT.md:
+"Each box is an excuse to learn one concrete piece of computing — a theoretical idea, a frontend pattern, a backend technique, a language, a protocol, a deployment model, a security practice."
+
+Please analyze and evaluate this statement:
+1. Alignment with Domains: Does this list (theoretical idea, frontend pattern, etc.) fully represent our 5 major domains? Are we missing explicit references to AI/Data or Cloud native learning?
+2. Alignment with "Boxes": Is the relationship between "Box", "Domain", and "Sub-domain" clear in this sentence?
+3. Suggestions: If you think it can be improved, please provide 2-3 refined options (e.g., one that is broader/more inclusive, and one that aligns perfectly with the 5 major domains).
+````
+
+### Turn 4 — 15:05 CET — chose option C
+
+````text
+please apply C with the line 11 trim
+````
+
+---
+
+## #008 — Close the API-contract drift between INTENT.md and TECH_STACK.md
+
+- **When:** 2026-12-10 15:13 CET
+- **Agent:** Claude Code (Opus 5)
+- **Artifacts:** `docs/TECH_STACK.md`
+- **Notes:** Cleared the gap `#007` knowingly left open. Two rows disagreed, not one: `GET /api/domains` was missing entirely, and `GET /api/projects` still returned `{ slug, title, description }` without the `domain`, `subdomain` and `status` fields the new taxonomy needs. A reminder that deferring a follow-on edit lets drift widen quietly — the second mismatch was introduced by the same change that caused the first.
+
+````text
+add GET /api/domains to the Phase 0 contract in TECH_STACK.md, which still disagrees with INTENT.md
+````

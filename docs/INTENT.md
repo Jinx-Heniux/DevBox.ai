@@ -6,11 +6,15 @@
 
 ## Intent
 
-Build **DevBox.ai**, a personal learning platform: a single-page web application with a left sidebar that hosts a growing collection of small, self-contained sub-projects ("boxes"). Each box is an excuse to learn one concrete piece of computer technology — a frontend pattern, a backend technique, a language, a framework, a protocol, a deployment model.
+Build **DevBox.ai**, a personal learning platform: a single-page web application with a left sidebar that hosts a growing collection of small, self-contained sub-projects ("boxes"). Each box is a small, hands-on project that teaches **one idea** — an algorithm, a protocol, a model, a deployment, a control. Every box belongs to exactly one of the six domains below; its sub-domain is a label on the box, not a level in the sidebar.
+
+The subject is **computing as a whole**, not web development. The Vue + FastAPI shell is the delivery vehicle, not the syllabus.
 
 The application itself is the first lesson. Every later box is added to a shell that already exists, so the cost of starting the *next* experiment stays near zero.
 
-Equally important: the entire lifecycle — requirements, design, implementation, testing, review, documentation — is carried out through an **AI-native SDLC**, with an AI coding agent (Claude Code) as the primary implementer and the human as the director, reviewer, and decision-maker. Learning *how to work this way* is a first-class goal, not a side effect.
+Equally important: the entire lifecycle — requirements, design, implementation, testing, review, documentation — is carried out through an **AI-native SDLC**, with an **AI agent** as the primary implementer and the human as the director, reviewer, and decision-maker. Learning *how to work this way* is a first-class goal, not a side effect.
+
+**On terminology.** This document says "AI agent", not "AI coding agent" or "AI assistant". The agent works in two modes and both matter: **implementer** (acts on the repo — writes code, runs commands, edits docs) and **tutor/reviewer** (explains a concept, critiques a design, challenges a wrong answer). Several domains below have little code to write and are almost entirely the second mode. "Assistant" is too passive for the first; "coding agent" excludes the second. A specific tool is named only in `TECH_STACK.md`, which is where tool decisions are recorded and revised.
 
 ## Problem
 
@@ -19,7 +23,7 @@ Learning software engineering by reading tutorials produces knowledge that evapo
 1. **Tutorial sprawl.** Each new technology means a new throwaway repo, new boilerplate, new setup. Most of the effort goes into scaffolding, not into the thing being learned, and nothing accumulates.
 2. **No shared context.** A React tutorial, a FastAPI tutorial, and a Postgres tutorial never meet. The integration — the part that is actually hard and actually valuable — is never practiced.
 3. **No feedback loop.** Code written for a tutorial is never reviewed, never refactored, never maintained. Mistakes are not surfaced, so habits do not improve.
-4. **AI-assisted development is unpracticed.** Working effectively with coding agents is a distinct skill — writing intent, scoping tasks, reviewing generated code, keeping an agent's context accurate. There is no safe, low-stakes venue to build that skill deliberately.
+4. **AI-assisted work is unpracticed.** Working effectively with AI agents is a distinct skill — writing intent, scoping tasks, reviewing generated output, keeping an agent's context accurate. There is no safe, low-stakes venue to build that skill deliberately.
 
 What is missing is a **single durable home** where each new technology is added as a module next to everything learned before, and where the act of building is itself a rehearsal of AI-assisted engineering.
 
@@ -31,25 +35,74 @@ A small, working, end-to-end application:
 
 - **Frontend**: a Vue SPA with a persistent left sidebar listing available sub-projects, and a main content area that renders the selected one. Client-side routing; the URL reflects the selected box so links are shareable and reload-safe.
 - **Backend**: a FastAPI service exposing a JSON API, with auto-generated OpenAPI docs at `/docs`.
-- **Integration**: the sidebar's contents are served by the backend (e.g. `GET /api/projects`), so adding a box is a data change rather than a frontend rewrite. One trivial end-to-end box ships with it — for example a "Hello / Echo" box that posts input to the backend and renders the response — proving the full request path works.
+- **Integration**: the sidebar's contents are served by the backend (`GET /api/domains`, `GET /api/projects`), so adding a box is a data change rather than a frontend rewrite. One trivial end-to-end box ships with it — a "Hello / Echo" box that posts input to the backend and renders the response — proving the full request path works.
 - **Repo hygiene**: one repository, clear `frontend/` and `backend/` separation, a documented one-command local startup for each, and `docs/` kept current.
 
 Phase 0 is done when a newcomer can clone the repo, follow the README, see the sidebar in a browser, click a box, and watch a real response come back from FastAPI.
+
+### The domains
+
+Everything computer-related, split six ways. Sub-domains are labels on a box, never levels in the sidebar.
+
+| ID | Domain | Sub-domains |
+|---|---|---|
+| `cs` | Computer Science | Theoretical Foundations · Systems & Hardware · Networking & Protocols · Distributed Systems |
+| `se` | Software Engineering | Programming · Architecture & Design · Quality & Delivery · Interfaces & UX |
+| `ai-data` | AI & Data | Data Engineering · Data Science · Artificial Intelligence · Machine Learning |
+| `cloud` | Cloud | Cloud Computing · Cloud Native · Platform & SRE |
+| `it-sec` | IT & Security | IT Operations · Identity & Access · Cybersecurity |
+| `craft` | Practice & Craft | AI-native SDLC · Prompting & context · Review & documentation |
+
+`craft` is the project's own method treated as a subject. Without it, success criterion 2 has nowhere to live.
+
+**Classification rules** — the taxonomy exists to make "what's next?" answerable, not to be correct:
+
+- **One primary domain per box.** Chosen by what the box *teaches*, not what it *uses*. A chat box built on Kubernetes is still `cs` if the lesson is WebSockets.
+- **Tiebreaks.** Theory and protocols → `cs`; running and administering the same thing → `it-sec`. A CI pipeline → `se`; the target it deploys to → `cloud`.
+- **Coverage is not a goal.** An empty domain is a prompt, not a debt. Boxes are chosen because they're interesting, then classified — not commissioned to fill a cell.
+- **The taxonomy is revisable.** Reclassifying a box is a one-field edit by design (see "Sidebar and box structure").
 
 ### Ongoing — the boxes
 
 After the shell exists, each learning topic becomes a new box. Candidates (ordered loosely by increasing difficulty, not committed to):
 
-| Box | What it teaches |
+| Box | Domain | What it teaches |
+|---|---|---|
+| Markdown notes | `se` | CRUD, persistence, forms, validation |
+| Snippet manager | `ai-data` | Database modelling, search, pagination |
+| Live chat / ticker | `cs` | WebSockets, streaming, async Python |
+| Auth playground | `it-sec` | Sessions vs. JWT, password hashing, route guards |
+| Chart dashboard | `ai-data` | Data visualisation, aggregation endpoints |
+| File upload | `se` | Multipart handling, storage, background jobs |
+| LLM playground | `ai-data` | Calling a model API, streaming responses, prompt design |
+| Polyglot box | `se` | The same small service reimplemented in a second language (e.g. Go, Rust, TypeScript) for comparison |
+| Big-O playground | `cs` | Complexity made visible — sort and search races on generated data |
+| Deploy box | `cloud` | Hosting the app for real: separate origins, CORS, environment config (question 12) |
+| Agent comparison | `craft` | The same box built twice by two different agents, diffed and written up |
+
+### Sidebar and box structure
+
+**Hierarchy lives in the data from day one; the sidebar stays flat until it hurts.** Every box records its domain from the first commit, but the sidebar renders one flat list until there are roughly eight boxes, then groups by domain — a frontend-only change with no data migration. Sub-domain never becomes a nav level, and **boxes never nest inside boxes**: at most two visual levels, domain then box.
+
+**Folders stay flat and slug-keyed. They deliberately do not mirror the taxonomy.**
+
+```
+frontend/src/boxes/          backend/app/
+├── hello-echo/              ├── main.py
+├── markdown-notes/          ├── catalog.py      # DOMAINS + BOXES registries
+└── big-o-playground/        └── routers/
+    ↑ flat; slug == URL          ├── hello_echo.py
+                                 └── markdown_notes.py
+```
+
+Reclassifying a box is then one field in `catalog.py`, not a directory move plus import rewrites — and the hard constraint "self-contained and removable" stays literally true.
+
+| Endpoint | Returns |
 |---|---|
-| Markdown notes | CRUD, persistence, forms, validation |
-| Snippet manager | Database modelling, search, pagination |
-| Live chat / ticker | WebSockets, streaming, async Python |
-| Auth playground | Sessions vs. JWT, password hashing, route guards |
-| Chart dashboard | Data visualisation, aggregation endpoints |
-| File upload | Multipart handling, storage, background jobs |
-| LLM playground | Calling a model API, streaming responses, prompt design |
-| Polyglot box | The same small service reimplemented in a second language (e.g. Go, Rust, TypeScript) for comparison |
+| `GET /api/domains` | `[{ id, title, blurb, order }]` |
+| `GET /api/projects` | `[{ slug, title, description, domain, subdomain, status }]` |
+
+`status` is `planned`, `building`, or `done`, so the sidebar shows the roadmap rather than only what is finished.
 
 ### Process outcome
 
@@ -74,7 +127,7 @@ A worked, documented example of an AI-native SDLC on a real (if small) codebase:
 - **Backend service** — FastAPI (Python), serving the JSON API.
 - **Persistence** — none in Phase 0. Introduced (SQLite first) by whichever box needs it first.
 - **Version control / CI** — GitHub; CI added once there is something worth gating.
-- **AI coding agent** — Claude Code, operating on the repo under the instructions in `AGENTS.md`.
+- **AI agent** — operates on the repo under the instructions in `AGENTS.md`, which is a tool-agnostic convention read by several agents. Currently Claude Code; the specific tool and model are recorded in `TECH_STACK.md`, not here, so that swapping it is a stack decision rather than an intent change.
 - **Local dev environment** — WSL2 on Windows; Linux-compatible tooling and paths.
 - **Hosting** — out of scope for Phase 0; revisited once there is something worth deploying.
 
@@ -85,6 +138,7 @@ A worked, documented example of an AI-native SDLC on a real (if small) codebase:
 - Frontend is **Vue**; backend is **FastAPI**. These are fixed for the shell so that learning effort goes into the boxes, not into re-litigating the foundation.
 - The sidebar + content SPA layout is the app's defining shape. New boxes plug into it; they don't replace it.
 - Each box must be **self-contained and removable** — deleting one must not break the shell or any other box.
+- **Boxes do not nest.** The sidebar is at most two levels deep (domain, then box). A topic too large for one box becomes several sibling boxes, not a tree.
 - Must run locally on WSL2 with no paid services required.
 
 **Soft / guiding**
@@ -92,6 +146,7 @@ A worked, documented example of an AI-native SDLC on a real (if small) codebase:
 - **Start small, stay small.** Phase 0 ships the smallest thing that genuinely works end to end. No state management library, no database, no auth, no Docker until a box actually needs it.
 - **Comprehensibility over cleverness.** If the author cannot explain a piece of code, it does not stay — even if it works.
 - **One concept at a time.** A box should introduce one primary new idea, not five.
+- **The map is not the territory.** The six domains exist to make "what should I learn next?" answerable. They are not a syllabus to complete, a progress bar, or a reason to build a box that does not interest the author.
 - **Depth is chosen per box, before it starts.** Some topics deserve a quick taste and a move on; others deserve digging into the awkward edges. Neither is the default — the call is made when the box is scoped, and written down in that box's notes, so "finished" means something specific rather than "lost interest".
 - **A task is whatever fits one sitting.** No fixed rule about whether a unit of work is a whole box or a single layer. The agent's task is as large as the author can review properly in one session; if a diff turns out too big to understand, that is a signal to split the *next* one, not to wave it through.
 - **Documentation is part of done.** `docs/STATUS.md` is updated when work completes; `docs/TECH_STACK.md` is updated when a dependency enters or leaves.
@@ -142,3 +197,7 @@ Resolve as they become blocking; record the answers here rather than in chat his
 **7. How is a box registered?** Hard-coded list in the backend to start, or a manifest/plugin convention from day one? (Favouring hard-coded; revisit at ~5 boxes.)
 
 **8. Shared vs. isolated backends** — does every box live in the one FastAPI app, or will some boxes eventually run as separate services behind the same sidebar?
+
+**13. When does the sidebar start grouping by domain?** Flat list for now. The trigger is roughly eight boxes, or sooner if scanning the list gets annoying — whichever comes first. Grouping is a frontend-only change, so this can be decided late and cheaply.
+
+**14. Does `craft` work as a domain, or is it a category error?** The other five classify *technologies*; `craft` classifies *how the project itself is built*, and its boxes may turn out to be write-ups rather than running code. Revisit once there is one real `craft` box — if it fits awkwardly in the sidebar, it may belong in `docs/` instead.
