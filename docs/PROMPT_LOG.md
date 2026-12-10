@@ -11,13 +11,47 @@ Part of the AI-native SDLC practice described in [`INTENT.md`](./INTENT.md): the
 - **A prompt continues the open entry** when it only makes sense as a follow-up: an approval, a rejection, a refinement, a correction, or an answer to a question the agent asked. **It starts a new entry** when it sets a new objective. If unsure: would a reader who skipped the previous entry understand it? Yes → new entry.
 - **Only the bottom entry is open.** Everything above it is closed and never altered.
 - **Prompts are recorded verbatim** — typos, rough edges, and all. A cleaned-up prompt teaches nothing about what actually worked.
+- **A turn must be executable from this file alone.** When a prompt points at something the agent said — "those three", "option C" — that referent is recorded above the prompt in a `**Context:**` block. See "Turn-level context" below.
 - **Bare approvals** ("yes", "ok", "go ahead") are recorded as a one-line turn, without a code block. They carry no information worth quoting.
 - **Single-turn entries skip the turn headings** — most entries are one prompt and should stay visually light.
 - **IDs are sequential** (`#001`, `#002`, …) and never reused, so entries can be cited from commits, issues, or docs.
 - **Fence prompts with four backticks** (` ````text `) so a prompt containing its own triple-backtick code block still renders correctly.
 - **`Artifacts`** lists what the task actually changed, which is what turns this from a prompt dump into a traceable history. Use `—` when nothing changed. Don't list `PROMPT_LOG.md` itself — every entry touches it.
 - **`Notes`** is optional: a one-line retrospective. Worth filling in when a task went notably well or badly.
+- **`Open threads`** is optional: anything raised during the task and deliberately not done — a declined edit, a deferred follow-up — named at the moment the entry closes, so it can be picked up later without re-reading the conversation. Omit when there are none.
 - **Old file names stay old.** When a file is renamed, earlier entries keep the name it had at the time — in their prompts, titles and `Artifacts` alike. `docs/intent.md` became `docs/INTENT.md` in `#006`, so entries before it correctly still say `intent.md`. This looks like an inconsistency and is not one: the log records what happened, not what the repo looks like now.
+
+### Turn-level context
+
+The log records one side of a two-sided conversation. A prompt like *"apply C"* or *"without those three"* points at something the agent produced, and without it the turn is a dangling reference — unreadable later, and impossible to act on.
+
+**The test:** could a reader holding only this file carry out this prompt? If not, the turn needs a `**Context:**` block.
+
+**Record:**
+
+- **Every option that was offered**, not just the one chosen. The rejected options are the point — they explain why the repo looks the way it does rather than some other way.
+- **Every item in a list the prompt points at.** "Those three" becomes three named lines.
+- **Anything declined or deferred**, using those words, so it can be found with a search.
+- One line per item. Reference a file and section rather than reproducing drafted prose.
+
+**Do not record:** the agent's reasoning, full drafts, analysis, or tool output. This is a prompt log, not a transcript. A `Context` block running past about eight lines is over-recorded.
+
+**Markers:** `✅ chosen` · `❌ declined` · `⏸ deferred`
+
+`````markdown
+### Turn N — HH:MM TZ — short label
+
+**Context — three follow-on edits proposed by the agent:**
+- `TECH_STACK.md` — add `GET /api/domains` to the Phase 0 contract ❌ declined
+- `STATUS.md` — add the domains endpoint to "Next up" ❌ declined
+- `AGENTS.md` — no change needed
+
+````text
+<the prompt, verbatim>
+````
+`````
+
+The prompt itself stays verbatim and stays in its fence. `Context` sits above it, because the thing it refers to existed before the prompt did.
 
 ### Entry template — single turn
 
@@ -27,6 +61,7 @@ Part of the AI-native SDLC practice described in [`INTENT.md`](./INTENT.md): the
 - **When:** YYYY-MM-DD HH:MM TZ
 - **Agent:** Claude Code (model)
 - **Artifacts:** `path/one`, `path/two`
+- **Open threads:** _optional — raised during the task, deliberately not done_
 - **Notes:** _optional — what worked, what to do differently_
 
 ````text
@@ -43,6 +78,7 @@ Part of the AI-native SDLC practice described in [`INTENT.md`](./INTENT.md): the
 - **Completed:** YYYY-MM-DD HH:MM TZ
 - **Agent:** Claude Code (model)
 - **Artifacts:** `path/one`, `path/two`
+- **Open threads:** _optional — raised during the task, deliberately not done_
 - **Notes:** _optional — what worked, what to do differently_
 
 ### Turn 1 — HH:MM TZ — request
@@ -54,6 +90,10 @@ Part of the AI-native SDLC practice described in [`INTENT.md`](./INTENT.md): the
 ### Turn 2 — HH:MM TZ — approved ("yes")
 
 ### Turn 3 — HH:MM TZ — refinement
+
+**Context — what the prompt below refers to:**
+- **A** — one line each, including the options that were *not* taken ❌ declined
+- **B** — ✅ chosen
 
 ````text
 <the prompt, verbatim>
@@ -210,6 +250,16 @@ If you agree with these ideas, please show me how the proposed layout changes wi
 
 ### Turn 2 — 12:05 CET — approved ("please proceed with all of it")
 
+**Context — the agent's proposal, approved in full:**
+- Rename `docs/intent.md` → `docs/INTENT.md` with `git mv`, so history follows the file ✅ chosen
+- Move `## What success looks like` to sit between `## Constraints` and `## Questions and answers` ✅ chosen
+- Rename that heading to `## Success criteria` ✅ chosen
+- Update inbound references in `AGENTS.md`, `TECH_STACK.md`, `STATUS.md` and the `PROMPT_LOG.md` preamble ✅ chosen
+- Leave every `intent.md` inside closed log entries untouched — prompt text is verbatim history ✅ chosen
+- Optional: trim the duplicate "Success = understanding gained" from the primary-user bullet ✅ chosen
+- Optional: add a header note recording the Anthropic template and its local changes ✅ chosen
+- Rejected alternative: renaming all four docs *down* to lowercase instead ❌ declined — more churn, and uppercase matches `AGENTS.md`/`README.md`
+
 ---
 
 ## #007 — Domain taxonomy for the boxes, and tool-agnostic terminology
@@ -218,6 +268,7 @@ If you agree with these ideas, please show me how the proposed layout changes wi
 - **Completed:** 2026-12-10 15:08 CET
 - **Agent:** Claude Code (Opus 5)
 - **Artifacts:** `docs/INTENT.md`
+- **Open threads:** three follow-on edits declined in turn 2 — all closed later in `#008`.
 - **Notes:** The biggest change to the project's scope so far: from "learn web development" to "learn computing", organised into six domains. A sixth domain, `craft`, was added to the human's five because the AI-native SDLC — success criterion 2 — had nowhere to live. The structural call was to put the hierarchy in the **data** (every box carries a domain from the first commit) but keep the **sidebar flat** until roughly eight boxes exist, so the taxonomy costs nothing until it pays. Folders deliberately do not mirror the domains, which keeps reclassification a one-field edit. The human declined the three follow-on edits to `TECH_STACK.md`, `STATUS.md` and `AGENTS.md`, leaving a known gap: the Phase 0 API contract in `TECH_STACK.md` does not yet list `GET /api/domains`. Turns 3–4 then caught a real flaw in turn 2's own output: the opening sentence still listed mostly web-development examples and was contradicted two lines later by "the subject is computing as a whole". Rewriting it to define the box↔domain relationship — rather than to enumerate the territory a second time — removed the contradiction and left one list to maintain instead of two. Worth remembering: the sentence that needed fixing had been approved only twenty minutes earlier.
 
 ### Turn 1 — 14:11 CET — request
@@ -248,6 +299,12 @@ Output Requirements:
 
 ### Turn 2 — 14:30 CET — approved, with the follow-on edits declined
 
+**Context — three follow-on edits the agent proposed alongside the `INTENT.md` diff:**
+- `TECH_STACK.md` — add `GET /api/domains` to the Phase 0 contract, `catalog.py` to the repo layout, and a decision-log row for the taxonomy ❌ declined
+- `STATUS.md` — add the domains endpoint to "Next up" ❌ declined
+- `AGENTS.md` — no change needed; already tool-agnostic
+- All three were taken up later: the contract in `#008` turn 1, the other two in `#008` turn 2.
+
 ````text
 Please apply the diff without those three follow-on edits
 ````
@@ -270,6 +327,12 @@ Please analyze and evaluate this statement:
 
 ### Turn 4 — 15:05 CET — chose option C
 
+**Context — three rewrites offered for the opening sentence of `## Intent`:**
+- **A — broader, same shape.** Keep the list form, fix the coverage gaps and the web-dev skew: "an algorithm, a language, a protocol, an architectural pattern, a dataset or a model, a container platform, a security control, a way of working with an agent" ❌ declined — still duplicates the domains table, still says nothing structural
+- **B — domain-aligned.** One clause per domain in table order ❌ declined — mechanical rhythm, and needs editing every time the taxonomy moves
+- **C — structural.** Drop the enumeration; define the box↔domain↔sub-domain relationship instead, and let the domains table be the single list ✅ chosen
+- The "line 11 trim": delete "Boxes are classified across six domains (see 'The domains' below)", made redundant by C ✅ chosen
+
 ````text
 please apply C with the line 11 trim
 ````
@@ -291,6 +354,11 @@ add GET /api/domains to the Phase 0 contract in TECH_STACK.md, which still disag
 ````
 
 ### Turn 2 — 16:45 CET — the remaining three items
+
+**Context — three items left over after turn 1, all declined earlier in `#007` turn 2:**
+- `TECH_STACK.md` §4 — `catalog.py` missing from the repo-layout diagram ✅ chosen
+- `TECH_STACK.md` §9 — no decision-log row for the six-domain taxonomy ✅ chosen
+- `STATUS.md` — "Next up" still described the sidebar as driven by `GET /api/projects` alone ✅ chosen
 
 ````text
 please continue closing three leftover doc items
@@ -323,6 +391,60 @@ Please present your analysis and proposed answers in the terminal first. Do not 
 
 ### Turn 2 — 18:05 CET — approved
 
+**Context — four questions the agent judged resolvable from facts already recorded in other docs:**
+- **#3 State management** — Pinia when state outlives a single box; the trigger was already written in `TECH_STACK.md` §2 ✅ chosen
+- **#7 Box registration** — a hard-coded `DOMAINS`/`BOXES` registry in `backend/app/catalog.py`; revisit at ~8 boxes ✅ chosen
+- **#8 Shared vs. isolated backends** — one FastAPI app now, but the Polyglot box forces a second process later ✅ chosen
+- **#13 Sidebar grouping** — at roughly eight boxes ✅ chosen
+- Knock-ons: `TECH_STACK.md` §2 gains the sharpened Pinia trigger; `STATUS.md` "Done" gains a line ✅ chosen
+- **#5 API shape** ⏸ left open — a matter of taste, not derivable from any document
+- **#14 Is `craft` a real domain** ⏸ left open — needs a real `craft` box to exist first
+- Also caught: #7 said "revisit at ~5 boxes" while three other places said ~8; standardised on 8
+
 ````text
 Please apply these four resolutions to docs/INTENT.md, along with the STATUS.md and TECH_STACK.md updates listed above
+````
+
+---
+
+## #010 — A turn-logging standard, so prompts stop pointing at nothing
+
+- **Started:** 2026-12-10 18:38 CET
+- **Completed:** 2026-12-10 18:47 CET
+- **Agent:** Claude Code (Opus 5)
+- **Artifacts:** `docs/PROMPT_LOG.md`, `AGENTS.md`
+- **Notes:** The human spotted that deictic prompts — "those three", "these four", "option C" — were leaving dangling references, because the log records only one side of the conversation. An audit found five such turns across `#006`–`#009`, and the most valuable losses were the *rejected* options and *declined* items: exactly the material that explains why the repo looks the way it does rather than some other way. `#005` had already solved this by accident, because multiple-choice answers forced the options into the record; the new standard generalises that. All five turns were backfilled — a deliberate, approved exception to "closed entries are never altered", justified on the grounds that no prompt text was touched and the information was still recoverable from the live session. It would not have been recoverable a day later.
+
+### Turn 1 — 18:38 CET — the problem, with two examples
+
+````text
+I think we need to improve our prompt logging practices because important context information is being lost between turns in our log items.
+
+Please read docs/PROMPT_LOG.md first to see how logs are currently structured.
+
+Here are two examples of the problem from docs/PROMPT_LOG.md:
+
+Example 1: #007 — Domain taxonomy for the boxes, and tool-agnostic terminology
+In turn 2, only the prompt itself is recorded: "Please apply the diff without those three follow-on edits". The three follow-on edits themselves are not recorded, making it very difficult to perform them later because the context is missing.
+
+Example 2: #009 — Resolve open questions from already-documented facts
+In turn 2, only the prompt itself is recorded: "Please apply these four resolutions to docs/INTENT.md, along with the STATUS.md and TECH_STACK.md updates listed above". The concrete updates (such as which questions moved to Resolved, or the Pinia trigger details) are completely missing.
+
+Task:
+1. Propose an updated "Turn Logging Standard" that ensures crucial context (like specific options, referenced edits, or file-state changes from previous turns) is always recorded alongside the user prompt.
+2. If there are instructions or a template at the top of docs/PROMPT_LOG.md (or in another guideline file like CONTRIBUTING.md), update them to reflect this new standard.
+3. Show me the proposed standard and where you plan to document it in the workspace before making any file changes.
+````
+
+### Turn 2 — 18:52 CET — approved, including the backfill
+
+**Context — what the agent proposed:**
+- **The standard** — a `**Context:**` block above any prompt that points at something the agent said; records every option including rejected ones; excludes reasoning, drafts and tool output; markers `✅ chosen` / `❌ declined` / `⏸ deferred` ✅ chosen
+- **`Open threads`** — a new optional entry field for anything raised and deliberately not done ✅ chosen
+- **Documented in `docs/PROMPT_LOG.md`** (full rule, new "Turn-level context" subsection, both templates) and **`AGENTS.md`** (one-line pointer only, to avoid two copies drifting) ✅ chosen
+- **No `CONTRIBUTING.md`** — two homes is already the maximum before copies drift ❌ declined
+- **Backfill five historical turns** — `#006` t2, `#007` t2 and t4, `#008` t2, `#009` t2 ✅ chosen, as a flagged one-time exception to the closed-entry rule
+
+````text
+Yes, please apply the standard to docs/PROMPT_LOG.md and AGENTS.md as described, and also backfill the five historical turns
 ````
