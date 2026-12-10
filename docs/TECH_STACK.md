@@ -64,6 +64,8 @@ Each box gets a route (`/box/:slug`), so selecting one from the sidebar changes 
 
 Component-local state plus props/events is sufficient for a sidebar and a content pane. **Pinia** is the Vue-native choice if and when shared cross-box state appears. Adding it before then is boilerplate without benefit.
 
+**The trigger, concretely:** the first time state must be shared *between* boxes, or survive navigation from one box to another — realistically a session or token introduced by the auth playground box. The hard constraint that every box be self-contained and removable makes genuine cross-box state rare by design, so this may stay unneeded for a long time. Resolved as question #3 in `INTENT.md`.
+
 ### Styling — plain CSS, **Decided** (2026-12-10)
 
 Scoped CSS in single-file components, with CSS custom properties for a small design-token set (colours, spacing, font sizes) so a later theme switch is a variable change.

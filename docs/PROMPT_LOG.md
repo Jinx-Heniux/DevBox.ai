@@ -295,3 +295,34 @@ add GET /api/domains to the Phase 0 contract in TECH_STACK.md, which still disag
 ````text
 please continue closing three leftover doc items
 ````
+
+---
+
+## #009 — Resolve open questions from already-documented facts
+
+- **Started:** 2026-12-10 17:41 CET
+- **Completed:** 2026-12-10 17:59 CET
+- **Agent:** Claude Code (Opus 5)
+- **Artifacts:** `docs/INTENT.md`, `docs/TECH_STACK.md`, `docs/STATUS.md`
+- **Notes:** Four questions — #3, #7, #8, #13 — turned out to be already answered by decisions recorded elsewhere; resolving them added no new design, only the writing-down. A useful pattern: decisions made while editing `TECH_STACK.md` had been quietly settling open questions in `INTENT.md` without anyone closing them. The audit also caught a stale threshold (#7 said "revisit at ~5 boxes" while three other places said ~8) and surfaced a latent conflict in #8 — the Polyglot box in the candidate table needs a non-Python process, so "one FastAPI app" cannot hold forever. #5 and #14 stay open: one is a matter of taste, the other needs a real `craft` box to exist first.
+
+### Turn 1 — 17:41 CET — request
+
+````text
+There are questions that are still open and documented in the "Questions and answers" section in the docs/INTENT.md file.
+
+Please read the AGENTS.md, docs/INTENT.md, docs/STATUS.md, and docs/TECH_STACK.md files first.
+
+Analyze these files and perform the following tasks:
+1. Identify which open questions in INTENT.md can be answered and resolved using the facts, decisions, and status already documented in AGENTS.md, STATUS.md, or TECH_STACK.md.
+2. For questions that can be resolved, draft the exact answers based on the documented information.
+3. For questions that cannot be resolved because they require a design decision from me, list them separately and briefly explain what information is missing.
+
+Please present your analysis and proposed answers in the terminal first. Do not modify the docs/INTENT.md file directly until I review and approve your suggestions.
+````
+
+### Turn 2 — 18:05 CET — approved
+
+````text
+Please apply these four resolutions to docs/INTENT.md, along with the STATUS.md and TECH_STACK.md updates listed above
+````

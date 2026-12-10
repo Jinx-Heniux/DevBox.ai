@@ -174,13 +174,21 @@ Resolve as they become blocking; record the answers here rather than in chat his
 
 **2. UI styling — hand-written CSS.** _(2026-12-10)_ Scoped CSS in single-file components, with CSS custom properties for a small set of design tokens. Building the sidebar layout by hand with flexbox and grid teaches exactly the thing a utility framework or component library would hide. Tailwind or a component library (PrimeVue, Vuetify, Naive UI) is reconsidered only when a box genuinely needs complex widgets — data tables, date pickers — and when it is, adopting it is itself the lesson.
 
+**3. State management — Pinia when state outlives a single box.** _(2026-12-10)_ `TECH_STACK.md` already records the trigger: component-local state plus props and events is sufficient for a sidebar and a content pane, and Pinia is the Vue-native choice "if and when shared cross-box state appears". Concretely, that means the first time state must be shared *between* boxes or survive navigation between them — realistically a session or token from the auth playground box. Before then it is boilerplate without benefit. The hard constraint that each box be self-contained and removable makes genuine cross-box state rare by design, so this may stay unneeded for a long time.
+
 **4. Python environment manager — `uv`.** _(2026-12-10)_ Not `venv` + `pip`, despite the earlier lean. One tool for Python versions, environments and packages; `pyproject.toml`-based; fast enough that environment management stops being a thing to think about. It is where the ecosystem is heading, and the concepts underneath (virtual environments, lockfiles, dependency resolution) are learned either way. Needs installing on the dev machine before backend scaffolding starts.
+
+**7. Box registration — a hard-coded Python registry in `backend/app/catalog.py`.** _(2026-12-10)_ Not a manifest or a plugin convention. `catalog.py` holds two plain lists, `DOMAINS` and `BOXES`, and is the sidebar's single source of truth, served directly by `GET /api/domains` and `GET /api/projects`. Adding a box is one entry; deleting it is one deletion, which is what keeps "self-contained and removable" literally true. Auto-discovery would hide the registration step a reader most needs to see, and buys nothing while the list is short and hand-maintained. Revisit at roughly eight boxes, alongside question 13.
+
+**8. Shared vs. isolated backends — one FastAPI app now; the Polyglot box forces the question.** _(2026-12-10)_ Every box lives in the single FastAPI app — one module per box under `backend/app/routers/`, one Uvicorn process on port 8000, as recorded in the repo layout and dev topology in `TECH_STACK.md`. That is settled for Phase 0 and for every box that is Python. It cannot hold indefinitely: the **Polyglot box** in the candidate table reimplements a service in Go, Rust or TypeScript and therefore needs a second process. How the sidebar then reaches a non-Python box — proxied through FastAPI, a second Vite proxy target, or separate origins — is deferred to when that box is scoped, and is part of that box's lesson rather than a decision to take now.
 
 **9. Testing policy — from the first box that persists data.** _(2026-12-10)_ No tests in Phase 0 or for the "Hello / Echo" box; the shell is small enough to verify by looking at it. Once a box stores data that can be silently corrupted, tests are part of "done" — and writing them is treated as that box's second lesson, not as overhead.
 
 **10. Task granularity — whatever fits one sitting.** _(2026-12-10)_ No rule that a task must be a whole box or a single layer. See "Constraints" above.
 
 **12. Deployment — eventually, as its own box.** _(2026-12-10)_ Hosting is a technology worth learning, so it is deferred to a future box rather than ruled out. Until then the architecture is not contorted to anticipate it — but choices that would make deployment unnecessarily painful are avoided, and the known consequences (static frontend on a separate origin from the API, CORS, environment-based configuration) are accepted as that box's content.
+
+**13. Sidebar grouping — at roughly eight boxes.** _(2026-12-10)_ Recorded identically in the `TECH_STACK.md` decision log and in `STATUS.md`, so this is settled rather than open. Every box carries `domain`, `subdomain` and `status` from its first commit, which makes switching the sidebar from a flat list to domain groups a frontend-only change with no data migration. The trigger is ~8 boxes, or sooner if scanning the list becomes annoying — whichever comes first.
 
 ### Deliberately deferred
 
@@ -190,14 +198,6 @@ Resolve as they become blocking; record the answers here rather than in chat his
 
 ### Still open
 
-**3. State management** — none in Phase 0. At what point does Pinia become justified?
-
 **5. API shape** — plain REST is assumed. Is there a box later that justifies trying GraphQL or gRPC for contrast?
-
-**7. How is a box registered?** Hard-coded list in the backend to start, or a manifest/plugin convention from day one? (Favouring hard-coded; revisit at ~5 boxes.)
-
-**8. Shared vs. isolated backends** — does every box live in the one FastAPI app, or will some boxes eventually run as separate services behind the same sidebar?
-
-**13. When does the sidebar start grouping by domain?** Flat list for now. The trigger is roughly eight boxes, or sooner if scanning the list gets annoying — whichever comes first. Grouping is a frontend-only change, so this can be decided late and cheaply.
 
 **14. Does `craft` work as a domain, or is it a category error?** The other five classify *technologies*; `craft` classifies *how the project itself is built*, and its boxes may turn out to be write-ups rather than running code. Revisit once there is one real `craft` box — if it fits awkwardly in the sidebar, it may belong in `docs/` instead.

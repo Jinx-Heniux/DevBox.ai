@@ -15,6 +15,7 @@ _Last updated: 2026-12-10_
 - [x] `AGENTS.md` — update triggers for all four docs, plus the prompt-logging rules
 - [x] Requirements interview — success criteria added to `INTENT.md`; open questions #1, #2, #4, #9, #10, #12 resolved; #6 and #11 deliberately deferred
 - [x] Domain taxonomy — six domains, classification rules, and the sidebar/folder structure written into `INTENT.md`; Phase 0 API contract in `TECH_STACK.md` brought into line; questions #13 and #14 opened
+- [x] Questions #3, #7, #8 and #13 resolved from facts already recorded in `TECH_STACK.md` and `STATUS.md` — no new decisions, just writing down what the other docs already implied. `### Still open` now holds only #5 (API shape) and #14 (is `craft` a domain?)
 
 ## Decisions that unblock scaffolding
 
