@@ -12,23 +12,23 @@
 |---|---|---|
 | Frontend framework | Vue 3 (Composition API, `<script setup>`) | **Decided** |
 | Frontend build tool | Vite | Proposed |
-| Frontend language | TypeScript _or_ JavaScript | **Open** |
+| Frontend language | JavaScript (ES modules) | **Decided** |
 | Routing | Vue Router 4 | Proposed |
 | State management | none (component state only) | **Decided for Phase 0** |
-| Styling | plain CSS + CSS custom properties | Proposed |
+| Styling | plain CSS + CSS custom properties | **Decided** |
 | HTTP client | `fetch` (native) | Proposed |
 | Backend framework | FastAPI | **Decided** |
 | Backend language | Python 3.12 | **Decided** |
 | ASGI server | Uvicorn | Proposed |
 | Validation / schemas | Pydantic v2 (via FastAPI) | Proposed |
-| Python env + packages | `venv` + `pip` _or_ `uv` | **Open** |
+| Python env + packages | `uv` (+ `pyproject.toml`) | **Decided** |
 | Database | none in Phase 0 → SQLite when needed | **Decided for Phase 0** |
-| Testing (frontend) | Vitest | Proposed, deferred |
-| Testing (backend) | pytest + `httpx` / `TestClient` | Proposed, deferred |
+| Testing (frontend) | Vitest | Proposed, deferred to first persistence box |
+| Testing (backend) | pytest + `httpx` / `TestClient` | Proposed, deferred to first persistence box |
 | Version control | Git + GitHub | **Decided** |
 | CI | GitHub Actions | Deferred |
 | Containers | Docker | Deferred |
-| Deployment | undecided | **Open** |
+| Deployment | host undecided | Deferred to a future box |
 | AI coding agent | Claude Code | **Decided** |
 
 ---
@@ -46,14 +46,15 @@ The framework for the SPA shell and every box's UI.
 
 Dev server and build tool. Effectively the default for new Vue projects (`npm create vue@latest`). Gives instant hot-module reload and a dev proxy, which we use to forward `/api/*` to FastAPI so the browser sees one origin and CORS stays out of Phase 0.
 
-### TypeScript vs. JavaScript — **Open**
+### JavaScript — **Decided** (2026-12-10)
 
-Tracked as open question #1 in `intent.md`.
+Plain JavaScript with ES modules, not TypeScript. Scaffold with `npm create vue@latest` and decline TypeScript.
 
-- **TypeScript** — types on API responses catch frontend/backend drift at build time; more friction while learning; the industry default for new projects.
-- **JavaScript** — fewer moving parts, faster to a working screen.
+- **Why:** fewer moving parts and a faster route to a working screen. Vue's own documentation and tutorials assume JS, so there is no translation step while learning the framework itself. TypeScript's friction would land on every box, and Phase 0's job is to prove the shell works end to end.
+- **What we give up:** typed API responses would have caught frontend/backend drift at build time. Instead the contract is enforced by the backend's Pydantic response models and the OpenAPI schema at `/docs` — read by a human, not by a compiler.
+- **The migration is the lesson.** Converting the app to TypeScript later is a planned box. Doing it after there is working JS to convert teaches more than starting there would, because the before-and-after is visible.
 
-_Leaning TypeScript_, on the grounds that learning the harder thing is the point. Decide before scaffolding — switching later means touching every file.
+Resolved as open question #1 in `intent.md`.
 
 ### Vue Router 4 — _Proposed_
 
@@ -63,11 +64,13 @@ Each box gets a route (`/box/:slug`), so selecting one from the sidebar changes 
 
 Component-local state plus props/events is sufficient for a sidebar and a content pane. **Pinia** is the Vue-native choice if and when shared cross-box state appears. Adding it before then is boilerplate without benefit.
 
-### Styling — _Proposed: plain CSS_
+### Styling — plain CSS, **Decided** (2026-12-10)
 
 Scoped CSS in single-file components, with CSS custom properties for a small design-token set (colours, spacing, font sizes) so a later theme switch is a variable change.
 
-- **Why not Tailwind/a component library yet:** writing the sidebar layout by hand with flexbox/grid teaches layout; a library would hide exactly the thing worth learning. A UI library becomes reasonable once a box needs complex widgets (data tables, date pickers) — revisit then.
+- **Why not Tailwind/a component library:** writing the sidebar layout by hand with flexbox/grid teaches layout; a library would hide exactly the thing worth learning. A UI library becomes reasonable once a box needs complex widgets (data tables, date pickers) — and adopting it is then that box's lesson, not a shortcut taken up front.
+
+Resolved as open question #2 in `intent.md`.
 
 ### HTTP — _Proposed: native `fetch`_
 
@@ -95,14 +98,16 @@ The ASGI server. `uvicorn app.main:app --reload` for development. A production s
 
 Arrives with FastAPI. Used for request bodies and response models. Response models are not optional decoration — they are what makes the OpenAPI schema (and therefore the frontend's contract) accurate.
 
-### Environment and package management — **Open**
+### Environment and package management — `uv`, **Decided** (2026-12-10)
 
-Tracked as open question #4 in `intent.md`. `uv` is not currently installed on the machine.
+`uv` manages the Python version, the virtual environment, and the dependencies, with `pyproject.toml` + `uv.lock` committed. Not `venv` + `pip` + `requirements.txt`, despite the earlier lean.
 
-- **`venv` + `pip` + `requirements.txt`** — stdlib, zero install, universally understood, the thing every Python tutorial assumes.
-- **`uv`** — far faster, single tool for Python versions + envs + packages, `pyproject.toml`-based; where the ecosystem is heading.
+- **Why:** one tool instead of three, fast enough that environment management stops being something to think about, and lockfiles by default — so the environment is reproducible rather than approximately reproducible. It is where the ecosystem is heading.
+- **The fundamentals are not skipped.** `uv` creates an ordinary `.venv`; virtual environments, lockfiles and dependency resolution are all still on display, just not hand-assembled.
+- **Prerequisite:** `uv` is **not yet installed** on the dev machine. Installing it is the first step of backend scaffolding (`curl -LsSf https://astral.sh/uv/install.sh | sh`, or via the distro/pipx).
+- **Commands:** `uv sync` to materialise the environment, `uv add <pkg>` to add a dependency, `uv run uvicorn app.main:app --reload` to start the server without activating anything by hand.
 
-_Leaning `venv` + `pip` for Phase 0_ (learn the fundamentals first), with a later migration to `uv` as a small, instructive task in its own right.
+Resolved as open question #4 in `intent.md`.
 
 ### Persistence — **none in Phase 0**
 
@@ -127,7 +132,7 @@ DevBox.ai/
 │   │   ├── components/    # shared UI (Sidebar, Layout)
 │   │   ├── boxes/         # one directory per sub-project
 │   │   ├── router/
-│   │   └── main.{ts,js}
+│   │   └── main.js
 │   ├── index.html
 │   └── package.json
 └── backend/               # FastAPI service
@@ -136,7 +141,8 @@ DevBox.ai/
     │   ├── routers/       # one module per box
     │   └── schemas/       # Pydantic models
     ├── tests/
-    └── requirements.txt   # or pyproject.toml
+    ├── pyproject.toml     # dependencies, managed by uv
+    └── uv.lock            # committed, so the env is reproducible
 ```
 
 **Convention that matters:** a box owns one directory under `frontend/src/boxes/` and (if it has a backend) one module under `backend/app/routers/`. Nothing else should need to change to add or remove one — except its registration entry.
@@ -168,9 +174,9 @@ The frontend renders the sidebar from `GET /api/projects` rather than a hard-cod
 
 ---
 
-## 6. Testing — _deferred, with a trigger_
+## 6. Testing — deferred, with a trigger — **Decided** (2026-12-10)
 
-No tests in Phase 0. From the first box that persists data onward, tests are part of "done" (open question #9 in `intent.md`).
+No tests in Phase 0 or for the "Hello / Echo" box — the shell is small enough to verify by looking at it. **From the first box that persists data onward, tests are part of "done"**, on the grounds that stored data can be silently corrupted in a way a rendered page cannot. Writing them is treated as that box's second lesson, not as overhead. Resolved as open question #9 in `intent.md`.
 
 - **Backend:** `pytest` with FastAPI's `TestClient`. Test endpoints through HTTP, not internal functions.
 - **Frontend:** `Vitest` with `@vue/test-utils`. Test behaviour users can observe, not implementation details.
@@ -186,13 +192,14 @@ No tests in Phase 0. From the first box that persists data onward, tests are par
 | Node.js | v26.13.1 installed | Vue/Vite toolchain |
 | npm | 11.20.0 installed | Package manager; no reason to add pnpm/yarn yet |
 | Python | 3.12.3 installed | Backend runtime |
+| uv | **not installed** | Python env + packages; install before backend scaffolding |
 | Git | 2.43.0 installed | Remote on GitHub |
 | Editor | user's choice | — |
 | AI agent | Claude Code | Primary implementer; see `AGENTS.md` |
 
 **Code quality tooling** — deferred but expected soon, since consistent formatting matters more when an agent is generating most of the code:
 
-- Frontend: ESLint + Prettier (both included in the `npm create vue@latest` scaffold).
+- Frontend: ESLint + Prettier (both included in the `npm create vue@latest` scaffold). Without TypeScript, the linter is the only automated guard on the frontend — worth enabling at scaffold time rather than later.
 - Backend: **Ruff** for linting and formatting (one fast tool replacing Black + isort + Flake8).
 
 ---
@@ -215,3 +222,8 @@ Append a row when a status changes from _Open_/_Proposed_ to _Decided_, or when 
 |---|---|---|
 | 2026-12-09 | Vue 3 frontend, FastAPI backend | Set by project intent; fixed so effort goes into the boxes, not the foundation |
 | 2026-12-09 | No database, no state library, no auth, no Docker in Phase 0 | Smallest thing that works end to end; each gets added by the box that needs it |
+| 2026-12-10 | Frontend language: **JavaScript**, not TypeScript | Reverses the earlier TS lean. TS friction lands on every box; Vue's docs assume JS. Migrating to TS later becomes a box of its own, and a better lesson for having a before-and-after |
+| 2026-12-10 | Python env + packages: **`uv`**, not `venv` + `pip` | Reverses the earlier pip lean. One tool for versions, envs and packages; lockfiles by default; the fundamentals are still visible. Must be installed before backend scaffolding |
+| 2026-12-10 | Styling: **plain CSS** confirmed; no Tailwind or component library | Hand-writing the layout teaches the thing a framework would hide. Revisit only when a box needs complex widgets |
+| 2026-12-10 | Testing: mandatory from the **first box that persists data** | Rendered pages can be checked by eye; stored data can be corrupted silently |
+| 2026-12-10 | Deployment deferred to a future box, not ruled out | Hosting is itself worth learning. Don't contort the architecture now, but don't foreclose it either |

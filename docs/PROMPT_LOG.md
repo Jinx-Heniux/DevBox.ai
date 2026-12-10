@@ -144,3 +144,41 @@ Please show me your analysis and the proposed text changes first. Do not modify 
 ````
 
 ### Turn 2 — 15:58 CET — approved ("Approved! Please do it!")
+
+---
+
+## #005 — Interview the human and fill the gaps in intent.md
+
+- **Started:** 2026-12-10 10:39 CET
+- **Completed:** 2026-12-10 10:57 CET
+- **Agent:** Claude Code (Opus 5)
+- **Artifacts:** `docs/intent.md`, `docs/TECH_STACK.md`, `docs/STATUS.md`
+- **Notes:** Twelve questions asked across three rounds; two were skipped in round 1 and one of them (depth per box) was worth re-asking. Two answers reversed what `TECH_STACK.md` had been leaning toward — JavaScript over TypeScript, `uv` over `venv` + `pip` — which is the interview earning its keep: the leans were the agent's, the decisions are the author's. Open questions are now kept under **Resolved / Deliberately deferred / Still open** with stable numbering, so a resolved question keeps its reasoning visible instead of disappearing.
+
+### Turn 1 — 10:39 CET — request
+
+````text
+Read docs/intent.md and interview me about anything unclear or missing: scope, users, constraints and what success looks like. Then update intent.md with my answers.
+````
+
+### Turn 2 — 10:43 CET — interview answers, round 1
+
+Answered via multiple-choice prompts rather than free text, so recorded as selections:
+
+- **Frontend language:** JavaScript
+- **Python environment manager:** `uv`
+- _Success criteria and depth-vs-breadth: skipped._
+
+### Turn 3 — 10:50 CET — interview answers, round 2
+
+- **Success criteria:** all four — boxes I can still explain · skill at directing an agent · it stays alive · something I'd show people
+- **First real box:** decide later
+- **Task size:** whatever fits one sitting
+- **Review ritual:** leave it open for now
+
+### Turn 4 — 10:55 CET — interview answers, round 3
+
+- **Depth vs. breadth:** decide per box
+- **Styling:** hand-written CSS
+- **Testing:** from the first box with persistence
+- **Hosting:** eventually, as its own box
