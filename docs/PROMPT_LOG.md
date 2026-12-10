@@ -276,13 +276,22 @@ please apply C with the line 11 trim
 
 ---
 
-## #008 — Close the API-contract drift between INTENT.md and TECH_STACK.md
+## #008 — Propagate the domain taxonomy through TECH_STACK.md and STATUS.md
 
-- **When:** 2026-12-10 15:13 CET
+- **Started:** 2026-12-10 15:13 CET
+- **Completed:** 2026-12-10 16:47 CET
 - **Agent:** Claude Code (Opus 5)
-- **Artifacts:** `docs/TECH_STACK.md`
-- **Notes:** Cleared the gap `#007` knowingly left open. Two rows disagreed, not one: `GET /api/domains` was missing entirely, and `GET /api/projects` still returned `{ slug, title, description }` without the `domain`, `subdomain` and `status` fields the new taxonomy needs. A reminder that deferring a follow-on edit lets drift widen quietly — the second mismatch was introduced by the same change that caused the first.
+- **Artifacts:** `docs/TECH_STACK.md`, `docs/STATUS.md`
+- **Notes:** Cleared the gap `#007` knowingly left open when the three follow-on edits were declined. The contract turned out to disagree in two places, not one: `GET /api/domains` was missing entirely, and `GET /api/projects` still returned `{ slug, title, description }` without the `domain`, `subdomain` and `status` fields the taxonomy needs — the same change caused both, and only the first had been noticed. Deferring the follow-ons cost a second round trip and let the drift widen quietly in between; worth weighing next time against the benefit of keeping a review small.
+
+### Turn 1 — 15:13 CET — the API contract
 
 ````text
 add GET /api/domains to the Phase 0 contract in TECH_STACK.md, which still disagrees with INTENT.md
+````
+
+### Turn 2 — 16:45 CET — the remaining three items
+
+````text
+please continue closing three leftover doc items
 ````

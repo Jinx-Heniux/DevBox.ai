@@ -29,7 +29,7 @@
 | CI | GitHub Actions | Deferred |
 | Containers | Docker | Deferred |
 | Deployment | host undecided | Deferred to a future box |
-| AI coding agent | Claude Code | **Decided** |
+| AI agent | Claude Code | **Decided** |
 
 ---
 
@@ -121,7 +121,7 @@ Planned shape for Phase 0. One repo, two clearly separated apps.
 
 ```
 DevBox.ai/
-├── AGENTS.md              # standing instructions for the AI coding agent
+├── AGENTS.md              # standing instructions for the AI agent
 ├── README.md              # how to run it (to be written in Phase 0)
 ├── docs/
 │   ├── INTENT.md          # what we're building and why
@@ -138,6 +138,7 @@ DevBox.ai/
 └── backend/               # FastAPI service
     ├── app/
     │   ├── main.py        # app factory, router registration
+    │   ├── catalog.py     # DOMAINS + BOXES registries — the sidebar's source of truth
     │   ├── routers/       # one module per box
     │   └── schemas/       # Pydantic models
     ├── tests/
@@ -145,7 +146,9 @@ DevBox.ai/
     └── uv.lock            # committed, so the env is reproducible
 ```
 
-**Convention that matters:** a box owns one directory under `frontend/src/boxes/` and (if it has a backend) one module under `backend/app/routers/`. Nothing else should need to change to add or remove one — except its registration entry.
+**Convention that matters:** a box owns one directory under `frontend/src/boxes/` and (if it has a backend) one module under `backend/app/routers/`. Nothing else should need to change to add or remove one — except its entry in `catalog.py`.
+
+Box folders are **flat and slug-keyed**; they deliberately do not mirror the domain taxonomy. A box's domain lives in `catalog.py`, so reclassifying it is a one-field edit rather than a directory move plus import rewrites.
 
 ---
 
@@ -166,11 +169,14 @@ Vite's dev proxy forwards `/api/*` to the backend. One origin from the browser's
 
 | Endpoint | Purpose |
 |---|---|
-| `GET /api/projects` | List boxes for the sidebar: `[{ slug, title, description }]` |
+| `GET /api/domains` | The six learning domains: `[{ id, title, blurb, order }]` |
+| `GET /api/projects` | List boxes for the sidebar: `[{ slug, title, description, domain, subdomain, status }]` |
 | `GET /api/health` | Liveness check |
 | `POST /api/echo` | The "Hello / Echo" box — proves the full round trip |
 
 The frontend renders the sidebar from `GET /api/projects` rather than a hard-coded array, so registering a box is a backend data change.
+
+`GET /api/domains` ships in Phase 0 even though the sidebar does not group by domain yet. Every box carries its `domain` from the first commit, which makes switching the sidebar from a flat list to domain groups a frontend-only change with no data migration — see open question #13 in `INTENT.md`. `status` is `planned`, `building`, or `done`, so the sidebar can show the roadmap and not only what is finished.
 
 ---
 
@@ -227,3 +233,6 @@ Append a row when a status changes from _Open_/_Proposed_ to _Decided_, or when 
 | 2026-12-10 | Styling: **plain CSS** confirmed; no Tailwind or component library | Hand-writing the layout teaches the thing a framework would hide. Revisit only when a box needs complex widgets |
 | 2026-12-10 | Testing: mandatory from the **first box that persists data** | Rendered pages can be checked by eye; stored data can be corrupted silently |
 | 2026-12-10 | Deployment deferred to a future box, not ruled out | Hosting is itself worth learning. Don't contort the architecture now, but don't foreclose it either |
+| 2026-12-10 | Boxes classified into **six domains** — `cs`, `se`, `ai-data`, `cloud`, `it-sec`, `craft` | The subject is computing as a whole, not web development. `craft` exists so the AI-native SDLC has somewhere to live |
+| 2026-12-10 | **Hierarchy in the data, flat sidebar.** Every box carries `domain`, `subdomain` and `status` from the first commit; the sidebar stays a flat list until ~8 boxes | Grouping then becomes a frontend-only change with no data migration, so the taxonomy costs nothing until it pays |
+| 2026-12-10 | Box folders stay **flat and slug-keyed**, mirroring no taxonomy; registration lives in `backend/app/catalog.py` | Reclassifying a box is a one-field edit, and "self-contained and removable" stays literally true |
