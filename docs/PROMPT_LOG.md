@@ -2,7 +2,7 @@
 
 A chronological record of every prompt given to an AI coding agent on this project.
 
-Part of the AI-native SDLC practice described in [`intent.md`](./intent.md): the prompts *are* the source material of this codebase, so they are version-controlled alongside it. Over time this log doubles as a dataset for a question worth answering — which prompts produced good work, and why.
+Part of the AI-native SDLC practice described in [`INTENT.md`](./INTENT.md): the prompts *are* the source material of this codebase, so they are version-controlled alongside it. Over time this log doubles as a dataset for a question worth answering — which prompts produced good work, and why.
 
 ## Conventions
 
@@ -17,6 +17,7 @@ Part of the AI-native SDLC practice described in [`intent.md`](./intent.md): the
 - **Fence prompts with four backticks** (` ````text `) so a prompt containing its own triple-backtick code block still renders correctly.
 - **`Artifacts`** lists what the task actually changed, which is what turns this from a prompt dump into a traceable history. Use `—` when nothing changed. Don't list `PROMPT_LOG.md` itself — every entry touches it.
 - **`Notes`** is optional: a one-line retrospective. Worth filling in when a task went notably well or badly.
+- **Old file names stay old.** When a file is renamed, earlier entries keep the name it had at the time — in their prompts, titles and `Artifacts` alike. `docs/intent.md` became `docs/INTENT.md` in `#006`, so entries before it correctly still say `intent.md`. This looks like an inconsistency and is not one: the log records what happened, not what the repo looks like now.
 
 ### Entry template — single turn
 
@@ -182,3 +183,29 @@ Answered via multiple-choice prompts rather than free text, so recorded as selec
 - **Styling:** hand-written CSS
 - **Testing:** from the first box with persistence
 - **Hosting:** eventually, as its own box
+
+---
+
+## #006 — Rename intent.md to INTENT.md and reorder the success section
+
+- **Started:** 2026-12-10 11:55 CET
+- **Completed:** 2026-12-10 12:10 CET
+- **Agent:** Claude Code (Opus 5)
+- **Artifacts:** `docs/INTENT.md` (renamed from `docs/intent.md`), `AGENTS.md`, `docs/TECH_STACK.md`, `docs/STATUS.md`
+- **Notes:** Second review-then-approve cycle, and it worked as well as `#003`. The prompt withheld edits to `intent.md` pending approval; this log entry was still written on arrival, since the standing rule in `AGENTS.md` covers `PROMPT_LOG.md` specifically and the restriction named `intent.md`. (Entry `#004` took the opposite reading and lost an accurate timestamp for it.) Renamed with `git mv`, so history follows the file. The notable decision was what *not* to change: every inbound reference in `AGENTS.md`, `TECH_STACK.md` and `STATUS.md` was updated, but every mention inside a closed log entry was left alone, which is now written up as a convention above.
+
+### Turn 1 — 11:55 CET — request
+
+````text
+I have three ideas about our intent.md file located in the "./docs/" directory.
+
+First, rename "intent.md" to "INTENT.md" to keep the naming style consistent.
+Second, move the section "## What success looks like" so it sits between "## Constraints" and "## Questions and answers".
+Third, change the heading "## What success looks like" to "## Success criteria".
+
+Please read the current "./docs/intent.md" file first, and let me know your professional feedback. Do you think these ideas are good and reasonable?
+
+If you agree with these ideas, please show me how the proposed layout changes will look first. Do not rename or modify the file until I review and approve your suggestions.
+````
+
+### Turn 2 — 12:05 CET — approved ("please proceed with all of it")

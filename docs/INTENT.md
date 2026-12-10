@@ -1,6 +1,8 @@
 # Intent: DevBox.ai
 
 > Status: Draft — living document. Update this file when the intent changes, not when the code changes (that's `STATUS.md`).
+>
+> Follows Anthropic's intent template — *Intent · Problem · Proposed outcome · Affected users and systems · Constraints · Open questions* — in that order, with two local changes: **Success criteria** is added before the questions, and **Open questions** is renamed **Questions and answers** because resolved questions stay in the document rather than being deleted.
 
 ## Intent
 
@@ -58,22 +60,11 @@ A worked, documented example of an AI-native SDLC on a real (if small) codebase:
 - `AGENTS.md` maintained as the agent's standing instructions; `docs/STATUS.md` maintained as the shared memory of what is actually built.
 - Human review of every change — the goal is understanding, so *merged without being understood* counts as a failure.
 
-## What success looks like
-
-Four things, all of which should be true. They are listed in the order that matters: a repo full of code nobody understands fails criterion 1 no matter how good it looks.
-
-1. **A shelf of boxes the author can still explain.** Not "boxes that run" — boxes whose workings could be sketched on a whiteboard months later, from memory, without reopening the code. Retained understanding is the actual output of this project; the running software is the by-product.
-2. **Fluency at directing an agent.** By the end there should be a repeatable personal method for the AI-native SDLC: how to write intent, how to size a task, what to look for when reviewing generated code, how to keep an agent's context accurate. The boxes are the material; this is the subject.
-3. **It is still alive.** The strongest signal that the shell did its job is that there is a new box months from now — because starting the next experiment stayed cheap. Durability beats any single deliverable.
-4. **It is worth showing someone.** A public repo that a stranger could read and learn from: current docs, code that is clear rather than clever, and a visible worked example of AI-assisted engineering.
-
-**Explicit non-goals.** Velocity, line count, box count for its own sake, feature completeness in any box, and production readiness. A box abandoned once its lesson was learned is a success, not a loose end.
-
 ## Affected users and systems
 
 **Users**
 
-- **Primary — the author (solo learner).** Writes intent, directs the agent, reviews and runs the code, decides what to learn next. Success = understanding gained, not lines shipped.
+- **Primary — the author (solo learner).** Writes intent, directs the agent, reviews and runs the code, decides what to learn next. Judged by the bar set in "Success criteria" below.
 - **Secondary — future readers.** Anyone browsing the public repo for a worked example of an AI-native SDLC or a Vue + FastAPI starter. They should be able to understand the project from `docs/` alone.
 - **Non-users.** No external end users, no customers, no production traffic. Nothing here needs to survive contact with the public internet.
 
@@ -106,6 +97,17 @@ Four things, all of which should be true. They are listed in the order that matt
 - **Documentation is part of done.** `docs/STATUS.md` is updated when work completes; `docs/TECH_STACK.md` is updated when a dependency enters or leaves.
 - **Agent-friendly repo.** Conventional structure, explicit naming, instructions in `AGENTS.md`, so an agent arriving with no prior context can orient itself quickly.
 - **Solo pace.** No deadlines. Progress is measured in boxes completed and understood.
+
+## Success criteria
+
+Four things, all of which should be true. They are listed in the order that matters: a repo full of code nobody understands fails criterion 1 no matter how good it looks.
+
+1. **A shelf of boxes the author can still explain.** Not "boxes that run" — boxes whose workings could be sketched on a whiteboard months later, from memory, without reopening the code. Retained understanding is the actual output of this project; the running software is the by-product.
+2. **Fluency at directing an agent.** By the end there should be a repeatable personal method for the AI-native SDLC: how to write intent, how to size a task, what to look for when reviewing generated code, how to keep an agent's context accurate. The boxes are the material; this is the subject.
+3. **It is still alive.** The strongest signal that the shell did its job is that there is a new box months from now — because starting the next experiment stayed cheap. Durability beats any single deliverable.
+4. **It is worth showing someone.** A public repo that a stranger could read and learn from: current docs, code that is clear rather than clever, and a visible worked example of AI-assisted engineering.
+
+**Explicit non-goals.** Velocity, line count, box count for its own sake, feature completeness in any box, and production readiness. A box abandoned once its lesson was learned is a success, not a loose end.
 
 ## Questions and answers
 

@@ -1,8 +1,8 @@
 # Tech Stack: DevBox.ai
 
-> Companion to [`intent.md`](./intent.md). This file records **what we use and why**. Update it whenever a dependency, tool, or version decision enters or leaves the project.
+> Companion to [`INTENT.md`](./INTENT.md). This file records **what we use and why**. Update it whenever a dependency, tool, or version decision enters or leaves the project.
 >
-> **Nothing is installed yet.** Everything below marked _Decided_ is a commitment; _Proposed_ is a default we will adopt unless a reason appears; _Open_ is an unresolved question tracked in `intent.md`.
+> **Nothing is installed yet.** Everything below marked _Decided_ is a commitment; _Proposed_ is a default we will adopt unless a reason appears; _Open_ is an unresolved question tracked in `INTENT.md`.
 
 ---
 
@@ -54,7 +54,7 @@ Plain JavaScript with ES modules, not TypeScript. Scaffold with `npm create vue@
 - **What we give up:** typed API responses would have caught frontend/backend drift at build time. Instead the contract is enforced by the backend's Pydantic response models and the OpenAPI schema at `/docs` — read by a human, not by a compiler.
 - **The migration is the lesson.** Converting the app to TypeScript later is a planned box. Doing it after there is working JS to convert teaches more than starting there would, because the before-and-after is visible.
 
-Resolved as open question #1 in `intent.md`.
+Resolved as open question #1 in `INTENT.md`.
 
 ### Vue Router 4 — _Proposed_
 
@@ -70,7 +70,7 @@ Scoped CSS in single-file components, with CSS custom properties for a small des
 
 - **Why not Tailwind/a component library:** writing the sidebar layout by hand with flexbox/grid teaches layout; a library would hide exactly the thing worth learning. A UI library becomes reasonable once a box needs complex widgets (data tables, date pickers) — and adopting it is then that box's lesson, not a shortcut taken up front.
 
-Resolved as open question #2 in `intent.md`.
+Resolved as open question #2 in `INTENT.md`.
 
 ### HTTP — _Proposed: native `fetch`_
 
@@ -107,7 +107,7 @@ Arrives with FastAPI. Used for request bodies and response models. Response mode
 - **Prerequisite:** `uv` is **not yet installed** on the dev machine. Installing it is the first step of backend scaffolding (`curl -LsSf https://astral.sh/uv/install.sh | sh`, or via the distro/pipx).
 - **Commands:** `uv sync` to materialise the environment, `uv add <pkg>` to add a dependency, `uv run uvicorn app.main:app --reload` to start the server without activating anything by hand.
 
-Resolved as open question #4 in `intent.md`.
+Resolved as open question #4 in `INTENT.md`.
 
 ### Persistence — **none in Phase 0**
 
@@ -124,7 +124,7 @@ DevBox.ai/
 ├── AGENTS.md              # standing instructions for the AI coding agent
 ├── README.md              # how to run it (to be written in Phase 0)
 ├── docs/
-│   ├── intent.md          # what we're building and why
+│   ├── INTENT.md          # what we're building and why
 │   ├── TECH_STACK.md      # this file
 │   └── STATUS.md          # what's actually done
 ├── frontend/              # Vue + Vite SPA
@@ -160,7 +160,7 @@ browser → localhost:5173 (Vite dev server)
              └── /api/* ──proxy──→ localhost:8000 (Uvicorn → FastAPI)
 ```
 
-Vite's dev proxy forwards `/api/*` to the backend. One origin from the browser's point of view, so **no CORS configuration is needed in Phase 0**. If the frontend is ever served from a different origin than the API, that changes — see open question #12 in `intent.md`.
+Vite's dev proxy forwards `/api/*` to the backend. One origin from the browser's point of view, so **no CORS configuration is needed in Phase 0**. If the frontend is ever served from a different origin than the API, that changes — see open question #12 in `INTENT.md`.
 
 **The Phase 0 contract**
 
@@ -176,7 +176,7 @@ The frontend renders the sidebar from `GET /api/projects` rather than a hard-cod
 
 ## 6. Testing — deferred, with a trigger — **Decided** (2026-12-10)
 
-No tests in Phase 0 or for the "Hello / Echo" box — the shell is small enough to verify by looking at it. **From the first box that persists data onward, tests are part of "done"**, on the grounds that stored data can be silently corrupted in a way a rendered page cannot. Writing them is treated as that box's second lesson, not as overhead. Resolved as open question #9 in `intent.md`.
+No tests in Phase 0 or for the "Hello / Echo" box — the shell is small enough to verify by looking at it. **From the first box that persists data onward, tests are part of "done"**, on the grounds that stored data can be silently corrupted in a way a rendered page cannot. Writing them is treated as that box's second lesson, not as overhead. Resolved as open question #9 in `INTENT.md`.
 
 - **Backend:** `pytest` with FastAPI's `TestClient`. Test endpoints through HTTP, not internal functions.
 - **Frontend:** `Vitest` with `@vue/test-utils`. Test behaviour users can observe, not implementation details.
