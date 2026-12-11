@@ -448,3 +448,16 @@ Task:
 ````text
 Yes, please apply the standard to docs/PROMPT_LOG.md and AGENTS.md as described, and also backfill the five historical turns
 ````
+
+---
+
+## #011 — Which fonts will UIs use
+
+- **When:** 2026-12-11 11:25 CET
+- **Agent:** Claude Code (Sonnet 5.5)
+- **Artifacts:** —
+- **Notes:** Question only. Answered from the project `brand` skill (`.claude/skills/brand`): Instrument Sans, Instrument Serif, JetBrains Mono.
+
+````text
+what fonts will you use when creating UIs for this project?
+````
