@@ -35,7 +35,7 @@ A small, working, end-to-end application:
 
 - **Frontend**: a Vue SPA with a persistent left sidebar listing available sub-projects, and a main content area that renders the selected one. Client-side routing; the URL reflects the selected box so links are shareable and reload-safe.
 - **Backend**: a FastAPI service exposing a JSON API, with auto-generated OpenAPI docs at `/docs`.
-- **Integration**: the sidebar's contents are served by the backend (`GET /api/domains`, `GET /api/projects`), so adding a box is a data change rather than a frontend rewrite. One trivial end-to-end box ships with it — a "Hello / Echo" box that posts input to the backend and renders the response — proving the full request path works.
+- **Integration**: the sidebar's contents are served by the backend (`GET /api/domains`, `GET /api/boxes`), so adding a box is a data change rather than a frontend rewrite. One trivial end-to-end box ships with it — a "Hello / Echo" box that posts input to the backend and renders the response — proving the full request path works.
 - **Repo hygiene**: one repository, clear `frontend/` and `backend/` separation, a documented one-command local startup for each, and `docs/` kept current.
 
 Phase 0 is done when a newcomer can clone the repo, follow the README, see the sidebar in a browser, click a box, and watch a real response come back from FastAPI.
@@ -90,8 +90,9 @@ After the shell exists, each learning topic becomes a new box. Candidates (order
 frontend/src/boxes/          backend/app/
 ├── hello-echo/              ├── main.py
 ├── markdown-notes/          ├── catalog.py      # DOMAINS + BOXES registries
-└── big-o-playground/        └── routers/
-    ↑ flat; slug == URL          ├── hello_echo.py
+└── big-o-playground/        ├── routers/        # shell endpoints only
+    ↑ flat; slug == URL      └── boxes/          # one module per box
+                                 ├── hello_echo.py
                                  └── markdown_notes.py
 ```
 
@@ -100,7 +101,7 @@ Reclassifying a box is then one field in `catalog.py`, not a directory move plus
 | Endpoint | Returns |
 |---|---|
 | `GET /api/domains` | `[{ id, title, blurb, order }]` |
-| `GET /api/projects` | `[{ slug, title, description, domain, subdomain, status }]` |
+| `GET /api/boxes` | `[{ slug, title, description, domain, subdomain, status, has_api }]` |
 
 `status` is `planned`, `building`, or `done`, so the sidebar shows the roadmap rather than only what is finished.
 
@@ -178,9 +179,11 @@ Resolve as they become blocking; record the answers here rather than in chat his
 
 **4. Python environment manager — `uv`.** _(2026-12-10)_ Not `venv` + `pip`, despite the earlier lean. One tool for Python versions, environments and packages; `pyproject.toml`-based; fast enough that environment management stops being a thing to think about. It is where the ecosystem is heading, and the concepts underneath (virtual environments, lockfiles, dependency resolution) are learned either way. Needs installing on the dev machine before backend scaffolding starts.
 
-**7. Box registration — a hard-coded Python registry in `backend/app/catalog.py`.** _(2026-12-10)_ Not a manifest or a plugin convention. `catalog.py` holds two plain lists, `DOMAINS` and `BOXES`, and is the sidebar's single source of truth, served directly by `GET /api/domains` and `GET /api/projects`. Adding a box is one entry; deleting it is one deletion, which is what keeps "self-contained and removable" literally true. Auto-discovery would hide the registration step a reader most needs to see, and buys nothing while the list is short and hand-maintained. Revisit at roughly eight boxes, alongside question 13.
+**7. Box registration — the catalog drives everything.** _(2026-12-10, revised 2026-12-11)_ `backend/app/catalog.py` holds two plain lists, `DOMAINS` and `BOXES`, and is the sidebar's single source of truth, served by `GET /api/domains` and `GET /api/boxes`. It is also the **only shared file that names a box**. Everything else is found from the slug by convention: `main.py` loops over `BOXES` and mounts `app/boxes/<slug>.py` for each box with `has_api`, and the frontend picks up `src/boxes/<slug>/index.vue` by folder name. Adding a box is its own folders plus one catalog entry; deleting it is the reverse.
 
-**8. Shared vs. isolated backends — one FastAPI app now; the Polyglot box forces the question.** _(2026-12-10)_ Every box lives in the single FastAPI app — one module per box under `backend/app/routers/`, one Uvicorn process on port 8000, as recorded in the repo layout and dev topology in `TECH_STACK.md`. That is settled for Phase 0 and for every box that is Python. It cannot hold indefinitely: the **Polyglot box** in the candidate table reimplements a service in Go, Rust or TypeScript and therefore needs a second process. How the sidebar then reaches a non-Python box — proxied through FastAPI, a second Vite proxy target, or separate origins — is deferred to when that box is scoped, and is part of that box's lesson rather than a decision to take now.
+_Why revised:_ the 2026-12-10 answer said adding a box was "one entry", but drafting `SPEC.md` showed it actually took three shared edits — the catalog entry, an `include_router` line in `main.py`, and a frontend slug-to-component map. Two alternatives were weighed: **per-box manifest files** scanned at startup (not taken — the list of boxes would no longer be readable in one place), and **keeping three explicit edits** (not taken — three places to forget, and it breaks the stated rule). The original objection to auto-discovery still holds for the *list of boxes*, which is why that stays hand-written; only the wiring from a known slug to its code is by convention. Revisit at roughly eight boxes, alongside question 13.
+
+**8. Shared vs. isolated backends — one FastAPI app now; the Polyglot box forces the question.** _(2026-12-10)_ Every box lives in the single FastAPI app — one module per box under `backend/app/boxes/`, one Uvicorn process on port 8000, as recorded in the repo layout and dev topology in `TECH_STACK.md`. That is settled for Phase 0 and for every box that is Python. It cannot hold indefinitely: the **Polyglot box** in the candidate table reimplements a service in Go, Rust or TypeScript and therefore needs a second process. How the sidebar then reaches a non-Python box — proxied through FastAPI, a second Vite proxy target, or separate origins — is deferred to when that box is scoped, and is part of that box's lesson rather than a decision to take now.
 
 **9. Testing policy — from the first box that persists data.** _(2026-12-10)_ No tests in Phase 0 or for the "Hello / Echo" box; the shell is small enough to verify by looking at it. Once a box stores data that can be silently corrupted, tests are part of "done" — and writing them is treated as that box's second lesson, not as overhead.
 

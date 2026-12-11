@@ -461,3 +461,85 @@ Yes, please apply the standard to docs/PROMPT_LOG.md and AGENTS.md as described,
 ````text
 what fonts will you use when creating UIs for this project?
 ````
+
+---
+
+## #012 — Write SPEC.md for the MVP
+
+- **Started:** 2026-12-11 11:35 CET
+- **Completed:** 2026-12-11 12:30 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/SPEC.md` (new), `docs/INTENT.md`, `docs/TECH_STACK.md`, `docs/STATUS.md`, `AGENTS.md`
+- **Notes:** "MVP" taken to mean Phase 0. Brand colours were checked against WCAG with a script before choosing text shades. The endpoint rename was applied to living docs only; closed log entries keep `/api/projects`.
+
+### Turn 1 — 11:35 CET — request
+
+````text
+Read docs/INTENT.md and write docs/SPEC.md with the requirements and the design for the MVP. Use the brand skill. List any concerns at the top.
+````
+
+### Turn 2 — 12:17 CET — decisions on the spec's concerns
+
+**Context — concerns listed at the top of `SPEC.md`:**
+- **1** — adding a box touches three shared files (`catalog.py`, `main.py`, a frontend registry); accept, or revisit question 7 → revisit ✅ chosen
+- **2** — white text on Cerulean/Raspberry fails WCAG AA; use darker fills `#0C617D` / `#C8113D` for small text ✅ chosen
+- **3** — the agent's recommendation: rename `GET /api/projects` to `GET /api/boxes` ✅ chosen
+- **4** — seed only Hello / Echo, or add one or two `planned` candidates → only Hello / Echo ✅ chosen
+- **Agent's choices** — Google Fonts `<link>` (not `@fontsource`), dark mode via OS setting with no toggle, domains not colour-coded, own text shades for Sea Green/Marigold ✅ chosen
+
+````text
+1. please revisit question 7 (how boxes get registered) 2. please follow what the spec proposes. 3. please follow your recommendation. 4. only Hello / Echo is ok. Your choices are ok.
+````
+
+Note: the human's numbers 1–4 map to the four concerns in the agent's reply (`SPEC.md` concerns 1, 2, 4 and 5), not to `SPEC.md`'s own numbering.
+
+### Turn 3 — 12:28 CET — question 7 answered (multiple choice)
+
+**Context — options the agent offered for box registration:**
+- **Catalog drives all** — `catalog.py` stays the one list; `main.py` loops `BOXES` and imports `routers/<slug>.py` when `has_api`; frontend finds `boxes/<slug>/index.vue` via `import.meta.glob` ✅ chosen
+- **Per-box manifests** — each box folder carries a `box.json`, scanned at startup; `catalog.py` goes away ❌ declined
+- **Keep three explicit edits** — `catalog.py` + `include_router` in `main.py` + frontend `registry.js` ❌ declined
+
+Answer: "Catalog drives all (Recommended)".
+
+
+---
+
+## #013 — Cross-check SPEC.md against TECH_STACK.md
+
+- **Started:** 2026-12-11 12:40 CET
+- **Completed:** 2026-12-11 13:05 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/TECH_STACK.md`, `docs/SPEC.md`, `docs/INTENT.md`, `docs/STATUS.md`
+- **Notes:** Fourteen gaps, no hard contradictions. The one real design flaw was H: shell and box routers shared `app/routers/`, so a box slug could shadow a shell module. `INTENT.md` was also edited (folder diagram, questions 7 and 8) so it would not contradict the move to `app/boxes/`, though the prompt named only TECH_STACK and SPEC.
+
+### Turn 1 — 12:40 CET — request
+
+````text
+Please read and analyze the newly generated docs/SPEC.md and compare it with docs/TECH_STACK.md.
+
+Check if there are any discrepancies, missing technologies, or conflicts between the two files. Specifically look for:
+1. Unlisted Technologies: Any libraries, frameworks, tools, or APIs mentioned in SPEC.md that are not documented in TECH_STACK.md.
+2. Architectural Conflicts: Any implementation patterns in SPEC.md that contradict the core architecture decisions in TECH_STACK.md (e.g., state management, communication protocols, styling).
+3. Versioning/Dependency Gaps: Any specified versions in SPEC.md that need to be captured in TECH_STACK.md.
+
+Please present your findings in a structured Markdown table:
+| Spec Section / Item | Tech Stack Status | Conflict / Gap Found | Proposed Update |
+
+Do not modify docs/TECH_STACK.md directly. Present the analysis first and ask for my approval before making any changes.
+````
+
+### Turn 2 — 13:03 CET — approved, with H resolved
+
+**Context — findings the agent presented (`TECH_STACK.md` unless noted):**
+- **A** Uvicorn → Decided as `uvicorn[standard]` · **B** Ruff/ESLint/Prettier → Decided for Phase 0 · **C** Vite → Decided (`import.meta.glob`) · **D** Vue Router 4 → Decided, `createWebHistory`, SPA fallback noted for deployment · **E** Pydantic v2 → Decided ✅ chosen
+- **F** contract: request/response shapes + FastAPI default 422 body · **G** styling: global `tokens.css` handles dark mode ✅ chosen
+- **H** shell and box routers share `app/routers/` (slug collision) — split into `app/routers/` + `app/boxes/` ✅ chosen; reserve slugs `catalog`/`health` instead ❌ declined
+- **I** layout adds `pages/`, `styles/`, `api.js`, `registry.js` · **J** `tests/` marked as later · **K** `schemas/` = shell-level only ✅ chosen
+- **L** version policy (lockfiles exact, majors on install) · **M** commit `package-lock.json` · **N** `requires-python` + `.python-version` ✅ chosen
+- **O** (`SPEC.md`) `api.js` `getProjects()` → `getBoxes()` ✅ chosen
+
+````text
+Please apply A–N to docs/TECH_STACK.md and fix O and H in docs/SPEC.md. For H, please use separate app/boxes/ and app/routers/ folders.
+````
+

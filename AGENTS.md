@@ -6,6 +6,7 @@ SIDENOTE: this repo is for a personal learning project.
 
 - `docs/INTENT.md`: what we're building
 - `docs/TECH_STACK.md`: the stack
+- `docs/SPEC.md`: MVP requirements and design
 - `docs/STATUS.md`: what's done so far
 - `docs/PROMPT_LOG.md`: every prompt the human has given an agent on this project
 
