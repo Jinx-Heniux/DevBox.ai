@@ -543,3 +543,56 @@ Do not modify docs/TECH_STACK.md directly. Present the analysis first and ask fo
 Please apply A–N to docs/TECH_STACK.md and fix O and H in docs/SPEC.md. For H, please use separate app/boxes/ and app/routers/ folders.
 ````
 
+
+---
+
+## #014 — Re-found the intent: an app marketplace built with Vue + FastAPI
+
+- **Started:** 2026-12-12 12:22 CET
+- **Completed:** 2026-12-12 13:26 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/INTENT.md`, `docs/TECH_STACK.md`, `docs/STATUS.md`, `docs/SPEC.md` (superseded banner only)
+- **Open threads:** `docs/SPEC.md` rewrite for the marketplace Phase 0 ⏸ deferred to its own task (banner added); new open questions #21 (where app code lives), #22 (manifest vs. form), #23 (reachability checks)
+- **Notes:** The prompt named three files; `SPEC.md` got a banner so it would not silently contradict them. Agent-chosen details the human accepted with the drafts: the five category names, Hello / Echo as a separate process on port 8001, server-side search. Unplanned while writing: "authentication" removed from `TECH_STACK.md` out-of-scope list, since it is now Phase 2
+
+### Turn 1 — 12:22 CET — request
+
+````text
+I have further analyzed my project intent. I feel that the project intent currently described in docs/INTENT.md is inconsistent with my actual, original intention.
+
+My actual intention is that I am currently learning the frontend framework Vue and the backend development technology FastAPI. Therefore, I want to use them to develop a website named DevBox.ai, and the development process itself will be my journey of learning Vue and FastAPI.
+
+In order to learn more technologies in the future—such as different frontend technologies (React, TypeScript, etc.) and different backend technologies (Go, Java, Rust, etc.)—I will develop various applications using these new technologies and learn them through the process of building. Then, I want to register these applications into DevBox.ai.
+
+This DevBox.ai website will act like an application marketplace. Application developers and providers can register and manage their applications, while users can search, select, display, and use these registered applications. This is completely analogous to an e-commerce platform or a cloud portal (such as Microsoft Azure, AWS, Google Cloud, etc.).
+
+Furthermore, I still want this DevBox.ai website to be a single-page web application (SPA) with a left sidebar.
+
+Please read the docs/INTENT.md, docs/TECH_STACK.md, and docs/STATUS.md files first to understand the current project state.
+
+Then, please complete the following tasks:
+
+Task 1: Analyze my updated project intent. Write a short architectural summary comparing the OLD intent (multi-domain boxes) with the NEW intent (App Marketplace with Vue/FastAPI). Show me this summary and outline your documentation update plan first.
+
+Task 2: After I approve your plan, update the following files accordingly:
+1. docs/INTENT.md: Redefine the core concept, the marketplace analogy, and the role of "applications" instead of "boxes".
+2. docs/TECH_STACK.md: Align the tech stack strictly to Vue and FastAPI as the primary host platform, while keeping the architecture open for future multi-tech application registrations.
+3. docs/STATUS.md: Adjust the milestones and current status to reflect this new starting line.
+
+Please present the draft updates in the terminal and ask for my confirmation before writing them to the files.
+````
+
+### Turn 2 — 12:41 CET — plan approved, five decisions answered
+
+**Context — plan the agent proposed:** rewrite `INTENT.md` around applications + marketplace analogy; `TECH_STACK.md` as host platform with "registered apps: any stack", contract `/api/categories` + `/api/apps`; `STATUS.md` new starting line with Phase 0 (shell + read-only catalog), Phase 1 (SQLite + registration), Phase 2 (accounts + roles), Phase 3 (first external app); superseded banner on `SPEC.md`. **Decisions offered:**
+- **1 Roles** — (a) author plays both roles, simulated ✅ chosen · (b) real multi-user accounts ⏸ deferred to Phase 2
+- **2 "Use"** — (a) launch link to the app's own URL ✅ chosen · (b) iframe ⏸ deferred · (c) proxy under `/apps/<slug>` ❌ declined
+- **3** keep the AI-native SDLC as a first-class goal ✅ chosen
+- **4 Taxonomy** — (a) domains → categories ❌ · (b) tech tags only ❌ · (c) short category list + tech-stack tags ✅ chosen
+- **5** keep Hello / Echo as the first seeded app ✅ chosen
+
+````text
+I approved your plan and please go ahead with my answers to the five decisions: 1. (a) 2. (a) 3. ok, keep it 4. (c) 5. ok keep it
+````
+
+### Turn 3 — 13:26 CET — drafts approved ("yes, please go ahead")

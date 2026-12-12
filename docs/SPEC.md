@@ -1,5 +1,7 @@
 # Spec: DevBox.ai MVP
 
+> **Superseded 2026-12-12.** Written for the earlier "boxes" design. The intent is now an application marketplace (`INTENT.md`, `PROMPT_LOG.md` #014). The visual design (§5) and the general Vue/FastAPI conventions still largely apply; everything about boxes, domains, `catalog.py`-driven code mounting and the box API does not. To be rewritten for the new Phase 0 before scaffolding.
+
 > Companion to [`INTENT.md`](./INTENT.md) (why) and [`TECH_STACK.md`](./TECH_STACK.md) (with what). This file says **what the MVP does and how it is built**. Visual rules come from the project `brand` skill (`.claude/skills/brand`).
 >
 > **MVP means Phase 0 — the shell**, as defined in `INTENT.md` → "Proposed outcome". Nothing past Phase 0 is specified here.

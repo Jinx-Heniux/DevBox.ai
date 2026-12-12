@@ -6,104 +6,137 @@
 
 ## Intent
 
-Build **DevBox.ai**, a personal learning platform: a single-page web application with a left sidebar that hosts a growing collection of small, self-contained sub-projects ("boxes"). Each box is a small, hands-on project that teaches **one idea** — an algorithm, a protocol, a model, a deployment, a control. Every box belongs to exactly one of the six domains below; its sub-domain is a label on the box, not a level in the sidebar.
+Build **DevBox.ai**, an **application marketplace**: a single-page web application with a left sidebar where applications are registered, browsed, searched and launched. It works like the marketplace in a cloud portal (Azure, AWS, Google Cloud) or the catalog of an online shop — providers list what they offer; users find it, read about it, and use it.
 
-The subject is **computing as a whole**, not web development. The Vue + FastAPI shell is the delivery vehicle, not the syllabus.
+DevBox.ai is built with **Vue** (frontend) and **FastAPI** (backend), and **building it is how the author learns those two technologies.** Its features — catalog, search, forms, persistence, accounts — are each a natural next lesson in Vue or FastAPI.
 
-The application itself is the first lesson. Every later box is added to a shell that already exists, so the cost of starting the *next* experiment stays near zero.
+The applications it lists are built **separately**, each one the vehicle for learning a different technology — React, TypeScript, Go, Java, Rust, and whatever comes next. An application is not part of DevBox.ai's code: it has its own codebase, its own process and its own stack. DevBox.ai holds only a *record* of it — what it is, what it is built with, who provides it, and where to launch it. Every new technology learned therefore produces something that lands in one durable, browsable place instead of a forgotten repo.
+
+Two learning tracks, one home:
+
+| Track | Technology | Vehicle |
+|---|---|---|
+| **The platform** | Vue + FastAPI | DevBox.ai itself |
+| **The applications** | anything else | one app per technology, registered in DevBox.ai |
 
 Equally important: the entire lifecycle — requirements, design, implementation, testing, review, documentation — is carried out through an **AI-native SDLC**, with an **AI agent** as the primary implementer and the human as the director, reviewer, and decision-maker. Learning *how to work this way* is a first-class goal, not a side effect.
 
-**On terminology.** This document says "AI agent", not "AI coding agent" or "AI assistant". The agent works in two modes and both matter: **implementer** (acts on the repo — writes code, runs commands, edits docs) and **tutor/reviewer** (explains a concept, critiques a design, challenges a wrong answer). Several domains below have little code to write and are almost entirely the second mode. "Assistant" is too passive for the first; "coding agent" excludes the second. A specific tool is named only in `TECH_STACK.md`, which is where tool decisions are recorded and revised.
+**On terminology.** This document says "AI agent", not "AI coding agent" or "AI assistant". The agent works in two modes and both matter: **implementer** (acts on the repo — writes code, runs commands, edits docs) and **tutor/reviewer** (explains a concept, critiques a design, challenges a wrong answer). "Assistant" is too passive for the first; "coding agent" excludes the second. A specific tool is named only in `TECH_STACK.md`.
+
+### The marketplace analogy
+
+| Cloud portal / shop | DevBox.ai |
+|---|---|
+| Marketplace / product catalog | the app catalog |
+| Product listing page | an app's detail page |
+| Vendor / seller | **provider** — whoever registers and maintains an app |
+| Customer | **user** — whoever browses and launches apps |
+| Product categories | app categories |
+| "Create" / "Buy" button | **Launch** — opens the app at its own URL |
+| Seller dashboard | provider area — register, edit, retire apps (Phase 1) |
+
+What the analogy deliberately does **not** carry over: payments, billing, ratings and reviews, quotas, provisioning. DevBox.ai never runs, hosts or deploys an app; it points to one that is already running.
+
+Today the author is both provider and user. The two roles exist in the design from the start, so that real accounts (Phase 2) change *who may do what*, not the shape of the app.
 
 ## Problem
 
-Learning software engineering by reading tutorials produces knowledge that evaporates. Typical failure modes:
+1. **Side projects scatter.** Learning a technology by building something works, but each project lands in its own repo and is forgotten within a month. Nothing accumulates, and there is nowhere to show the collection.
+2. **Tutorials stay shallow.** A Vue or FastAPI tutorial teaches syntax, not how a real application fits together — routing, forms, search, persistence, auth, the frontend/backend contract. Those are learned by building something with real features.
+3. **Integration is never practised.** Separate tutorials never meet. A platform that must describe, list and launch apps written in other stacks forces the boundary problems — URLs, metadata, contracts between independent systems — that are the hard and valuable part.
+4. **No feedback loop.** Code written for a tutorial is never reviewed, refactored or maintained, so habits do not improve.
+5. **AI-assisted work is unpractised.** Working effectively with AI agents — writing intent, scoping tasks, reviewing generated output, keeping an agent's context accurate — is a distinct skill with no safe, low-stakes venue to build it.
 
-1. **Tutorial sprawl.** Each new technology means a new throwaway repo, new boilerplate, new setup. Most of the effort goes into scaffolding, not into the thing being learned, and nothing accumulates.
-2. **No shared context.** A React tutorial, a FastAPI tutorial, and a Postgres tutorial never meet. The integration — the part that is actually hard and actually valuable — is never practiced.
-3. **No feedback loop.** Code written for a tutorial is never reviewed, never refactored, never maintained. Mistakes are not surfaced, so habits do not improve.
-4. **AI-assisted work is unpracticed.** Working effectively with AI agents is a distinct skill — writing intent, scoping tasks, reviewing generated output, keeping an agent's context accurate. There is no safe, low-stakes venue to build that skill deliberately.
-
-What is missing is a **single durable home** where each new technology is added as a module next to everything learned before, and where the act of building is itself a rehearsal of AI-assisted engineering.
+What is missing is a **durable home that is itself a real project**: building it teaches Vue and FastAPI, and every later project in another technology has somewhere to land.
 
 ## Proposed outcome
 
-### Phase 0 — the shell (first deliverable)
+### Milestones
 
-A small, working, end-to-end application:
+Each phase ships a working application and one coherent Vue/FastAPI lesson. Scope for the current phase lives in `SPEC.md`; progress in `STATUS.md`.
 
-- **Frontend**: a Vue SPA with a persistent left sidebar listing available sub-projects, and a main content area that renders the selected one. Client-side routing; the URL reflects the selected box so links are shareable and reload-safe.
-- **Backend**: a FastAPI service exposing a JSON API, with auto-generated OpenAPI docs at `/docs`.
-- **Integration**: the sidebar's contents are served by the backend (`GET /api/domains`, `GET /api/boxes`), so adding a box is a data change rather than a frontend rewrite. One trivial end-to-end box ships with it — a "Hello / Echo" box that posts input to the backend and renders the response — proving the full request path works.
-- **Repo hygiene**: one repository, clear `frontend/` and `backend/` separation, a documented one-command local startup for each, and `docs/` kept current.
-
-Phase 0 is done when a newcomer can clone the repo, follow the README, see the sidebar in a browser, click a box, and watch a real response come back from FastAPI.
-
-### The domains
-
-Everything computer-related, split six ways. Sub-domains are labels on a box, never levels in the sidebar.
-
-| ID | Domain | Sub-domains |
+| Phase | What ships | Main lesson |
 |---|---|---|
-| `cs` | Computer Science | Theoretical Foundations · Systems & Hardware · Networking & Protocols · Distributed Systems |
-| `se` | Software Engineering | Programming · Architecture & Design · Quality & Delivery · Interfaces & UX |
-| `ai-data` | AI & Data | Data Engineering · Data Science · Artificial Intelligence · Machine Learning |
-| `cloud` | Cloud | Cloud Computing · Cloud Native · Platform & SRE |
-| `it-sec` | IT & Security | IT Operations · Identity & Access · Cybersecurity |
-| `craft` | Practice & Craft | AI-native SDLC · Prompting & context · Review & documentation |
+| **0 — Shell + read-only catalog** | Sidebar layout; Home, Browse and App detail pages; category filter and text search; a seeded catalog; Launch links. Hello / Echo as the first registered app | Components, routing, `fetch`, list rendering; path and query parameters, Pydantic response models |
+| **1 — Registration** | SQLite; a provider area to register, edit and retire apps; validation on both sides | Forms, client + server validation, an ORM, CRUD endpoints, tests |
+| **2 — Accounts and roles** | Sign-in; provider vs. user; providers manage only their own apps | Auth, route guards, Pinia for session state |
+| **3 — The first foreign app** | An app built in another technology, registered and launched from DevBox.ai | The registration contract meets a stack the portal knows nothing about |
 
-`craft` is the project's own method treated as a subject. Without it, success criterion 2 has nowhere to live.
+Phases are an order, not a schedule. After Phase 3, growth is driven by the apps: each new technology is a new app, and DevBox.ai grows only when an app needs something it lacks.
 
-**Classification rules** — the taxonomy exists to make "what's next?" answerable, not to be correct:
+**Phase 0 is done when** a newcomer can clone the repo, follow the README, open DevBox.ai, browse or search the catalog, open Hello / Echo's detail page, click **Launch**, and use the app — a separate process — in a new tab.
 
-- **One primary domain per box.** Chosen by what the box *teaches*, not what it *uses*. A chat box built on Kubernetes is still `cs` if the lesson is WebSockets.
-- **Tiebreaks.** Theory and protocols → `cs`; running and administering the same thing → `it-sec`. A CI pipeline → `se`; the target it deploys to → `cloud`.
-- **Coverage is not a goal.** An empty domain is a prompt, not a debt. Boxes are chosen because they're interesting, then classified — not commissioned to fill a cell.
-- **The taxonomy is revisable.** Reclassifying a box is a one-field edit by design (see "Sidebar and box structure").
+### What an application is
 
-### Ongoing — the boxes
+Anything with a URL that the author built to learn something. DevBox.ai stores one record per app:
 
-After the shell exists, each learning topic becomes a new box. Candidates (ordered loosely by increasing difficulty, not committed to):
-
-| Box | Domain | What it teaches |
-|---|---|---|
-| Markdown notes | `se` | CRUD, persistence, forms, validation |
-| Snippet manager | `ai-data` | Database modelling, search, pagination |
-| Live chat / ticker | `cs` | WebSockets, streaming, async Python |
-| Auth playground | `it-sec` | Sessions vs. JWT, password hashing, route guards |
-| Chart dashboard | `ai-data` | Data visualisation, aggregation endpoints |
-| File upload | `se` | Multipart handling, storage, background jobs |
-| LLM playground | `ai-data` | Calling a model API, streaming responses, prompt design |
-| Polyglot box | `se` | The same small service reimplemented in a second language (e.g. Go, Rust, TypeScript) for comparison |
-| Big-O playground | `cs` | Complexity made visible — sort and search races on generated data |
-| Deploy box | `cloud` | Hosting the app for real: separate origins, CORS, environment config (question 12) |
-| Agent comparison | `craft` | The same box built twice by two different agents, diffed and written up |
-
-### Sidebar and box structure
-
-**Hierarchy lives in the data from day one; the sidebar stays flat until it hurts.** Every box records its domain from the first commit, but the sidebar renders one flat list until there are roughly eight boxes, then groups by domain — a frontend-only change with no data migration. Sub-domain never becomes a nav level, and **boxes never nest inside boxes**: at most two visual levels, domain then box.
-
-**Folders stay flat and slug-keyed. They deliberately do not mirror the taxonomy.**
-
-```
-frontend/src/boxes/          backend/app/
-├── hello-echo/              ├── main.py
-├── markdown-notes/          ├── catalog.py      # DOMAINS + BOXES registries
-└── big-o-playground/        ├── routers/        # shell endpoints only
-    ↑ flat; slug == URL      └── boxes/          # one module per box
-                                 ├── hello_echo.py
-                                 └── markdown_notes.py
-```
-
-Reclassifying a box is then one field in `catalog.py`, not a directory move plus import rewrites — and the hard constraint "self-contained and removable" stays literally true.
-
-| Endpoint | Returns |
+| Field | Meaning |
 |---|---|
-| `GET /api/domains` | `[{ id, title, blurb, order }]` |
-| `GET /api/boxes` | `[{ slug, title, description, domain, subdomain, status, has_api }]` |
+| `slug` | stable id, used in URLs |
+| `name`, `summary`, `description` | what it is — a name, one line, a longer text |
+| `category` | exactly one of the categories below |
+| `tech` | tags for the stack it is built with, e.g. `react`, `typescript`, `go` |
+| `provider` | who registered and maintains it |
+| `launch_url` | where it runs; **Launch** opens this |
+| `repo_url` | its source code — optional |
+| `status` | `planned`, `building` or `live`, so the catalog shows the roadmap, not only what is finished |
 
-`status` is `planned`, `building`, or `done`, so the sidebar shows the roadmap rather than only what is finished.
+**The record is the whole contract.** DevBox.ai never imports an app's code; an app never depends on DevBox.ai to run.
+
+### Categories and tech tags
+
+Two ways to find an app, answering two different questions:
+
+- **Category — "what does it do?"** Exactly one per app, from a short list owned by DevBox.ai.
+- **Tech tags — "what is it built with?"** Any number per app. Since every app exists to teach a technology, "show me everything I built in Rust" is a first-class query.
+
+| ID | Category |
+|---|---|
+| `dev-tools` | Developer Tools |
+| `productivity` | Productivity |
+| `ai-data` | AI & Data |
+| `games` | Games & Fun |
+| `demos` | Demos & Samples |
+
+**Rules:** classify by what an app *does*, never by what it is built with — that is what tags are for. Tags are lowercase common names (`fastapi`, not `FastAPI`). An empty category is fine. Recategorising an app is a one-field edit; the list itself is revisable.
+
+### Candidate applications
+
+Not committed; each is a reason to learn a stack.
+
+| App | Stack to learn | Category |
+|---|---|---|
+| Hello / Echo | FastAPI + plain HTML — the sample, ships in Phase 0 | `demos` |
+| Markdown notes | React + TypeScript | `productivity` |
+| URL shortener | Go | `dev-tools` |
+| Snippet manager | Java + Spring Boot | `dev-tools` |
+| Image resizer | Rust | `dev-tools` |
+| Chart dashboard | Svelte, or React + a charting library | `ai-data` |
+| LLM playground | any — streaming and a model API | `ai-data` |
+| A small game | TypeScript + Canvas | `games` |
+
+### The SPA and its sidebar
+
+The sidebar is the portal's navigation, as in a cloud console — not a list of apps:
+
+```text
+DevBox.ai
+──────────────────
+Home
+Browse apps
+Categories
+  Developer Tools
+  Productivity
+  AI & Data
+  Games & Fun
+  Demos & Samples
+──────────────────
+Provider            ← Phase 1
+  My apps
+  Register an app
+```
+
+The main area shows the selected page. The URL always reflects what is on screen (`/apps`, `/apps?category=demos`, `/apps/hello-echo`), so links are shareable and reload-safe. **Launch** opens the app in a new browser tab at its own URL; DevBox.ai stays where it was.
 
 ### Process outcome
 
@@ -111,96 +144,118 @@ A worked, documented example of an AI-native SDLC on a real (if small) codebase:
 
 - Intent written before code (this document).
 - Work scoped into tasks an agent can complete and a human can review in one sitting.
-- `AGENTS.md` maintained as the agent's standing instructions; `docs/STATUS.md` maintained as the shared memory of what is actually built.
-- Human review of every change — the goal is understanding, so *merged without being understood* counts as a failure.
+- `AGENTS.md` as the agent's standing instructions; `docs/STATUS.md` as the shared memory of what is built; `docs/PROMPT_LOG.md` as the record of how.
+- Human review of every change — *merged without being understood* counts as a failure.
 
 ## Affected users and systems
 
 **Users**
 
-- **Primary — the author (solo learner).** Writes intent, directs the agent, reviews and runs the code, decides what to learn next. Judged by the bar set in "Success criteria" below.
-- **Secondary — future readers.** Anyone browsing the public repo for a worked example of an AI-native SDLC or a Vue + FastAPI starter. They should be able to understand the project from `docs/` alone.
-- **Non-users.** No external end users, no customers, no production traffic. Nothing here needs to survive contact with the public internet.
+- **Primary — the author**, in three roles: *learner* (building the portal in Vue and FastAPI), *provider* (registering apps built in other stacks), *user* (browsing and launching them). Judged by "Success criteria" below.
+- **Modelled roles — provider and user.** In the design from Phase 0, simulated until Phase 2: no sign-in, the provider area visible to everyone, `provider` a plain text field.
+- **Secondary — future readers.** Anyone browsing the public repo for a worked example of an AI-native SDLC or a Vue + FastAPI application. They should understand the project from `docs/` alone.
+- **Non-users.** No external providers, customers or production traffic.
 
 **Systems**
 
-- **Frontend app** — Vue SPA, built and served as static assets in production.
-- **Backend service** — FastAPI (Python), serving the JSON API.
-- **Persistence** — none in Phase 0. Introduced (SQLite first) by whichever box needs it first.
+- **Portal frontend** — Vue SPA, built and served as static assets in production.
+- **Portal backend** — FastAPI (Python), serving the catalog API.
+- **Persistence** — a seeded in-code catalog in Phase 0; SQLite from Phase 1.
+- **Registered applications** — independent processes in any stack, reached only through their `launch_url`. Locally, each runs on its own `localhost` port. The Hello / Echo sample lives in this repo under `apps/hello-echo/`.
 - **Version control / CI** — GitHub; CI added once there is something worth gating.
-- **AI agent** — operates on the repo under the instructions in `AGENTS.md`, which is a tool-agnostic convention read by several agents. Currently Claude Code; the specific tool and model are recorded in `TECH_STACK.md`, not here, so that swapping it is a stack decision rather than an intent change.
+- **AI agent** — operates on the repo under `AGENTS.md`, a tool-agnostic convention. The specific tool is recorded in `TECH_STACK.md`, so swapping it is a stack decision, not an intent change.
 - **Local dev environment** — WSL2 on Windows; Linux-compatible tooling and paths.
-- **Hosting** — out of scope for Phase 0; revisited once there is something worth deploying.
+- **Hosting** — out of scope for now; see question 12.
 
 ## Constraints
 
 **Hard**
 
-- Frontend is **Vue**; backend is **FastAPI**. These are fixed for the shell so that learning effort goes into the boxes, not into re-litigating the foundation.
-- The sidebar + content SPA layout is the app's defining shape. New boxes plug into it; they don't replace it.
-- Each box must be **self-contained and removable** — deleting one must not break the shell or any other box.
-- **Boxes do not nest.** The sidebar is at most two levels deep (domain, then box). A topic too large for one box becomes several sibling boxes, not a tree.
-- Must run locally on WSL2 with no paid services required.
+- **The portal is Vue + FastAPI.** Fixed — learning these two is why the portal exists.
+- **Registered apps may use any stack.** That is their purpose; the portal assumes nothing about an app's language or framework.
+- The left-sidebar SPA layout is the portal's defining shape.
+- **The portal and its apps are decoupled.** The app record is the only contract. Stopping or deregistering an app never breaks the portal; an app never imports portal code; the portal never builds, runs or hosts an app.
+- Must run locally on WSL2 with no paid services.
 
 **Soft / guiding**
 
-- **Start small, stay small.** Phase 0 ships the smallest thing that genuinely works end to end. No state management library, no database, no auth, no Docker until a box actually needs it.
+- **Start small, stay small.** Each phase ships the smallest thing that works end to end. No database before Phase 1, no auth or state library before Phase 2, no Docker until something needs it.
 - **Comprehensibility over cleverness.** If the author cannot explain a piece of code, it does not stay — even if it works.
-- **One concept at a time.** A box should introduce one primary new idea, not five.
-- **The map is not the territory.** The six domains exist to make "what should I learn next?" answerable. They are not a syllabus to complete, a progress bar, or a reason to build a box that does not interest the author.
-- **Depth is chosen per box, before it starts.** Some topics deserve a quick taste and a move on; others deserve digging into the awkward edges. Neither is the default — the call is made when the box is scoped, and written down in that box's notes, so "finished" means something specific rather than "lost interest".
-- **A task is whatever fits one sitting.** No fixed rule about whether a unit of work is a whole box or a single layer. The agent's task is as large as the author can review properly in one session; if a diff turns out too big to understand, that is a signal to split the *next* one, not to wave it through.
-- **Documentation is part of done.** `docs/STATUS.md` is updated when work completes; `docs/TECH_STACK.md` is updated when a dependency enters or leaves.
-- **Agent-friendly repo.** Conventional structure, explicit naming, instructions in `AGENTS.md`, so an agent arriving with no prior context can orient itself quickly.
-- **Solo pace.** No deadlines. Progress is measured in boxes completed and understood.
+- **One new idea at a time.** In the portal, a step introduces one main Vue or FastAPI idea; in an app, the technology *is* the idea.
+- **The marketplace is a learning vehicle, not a product.** Features of real marketplaces (ratings, billing, recommendations) are built only if they teach something the author wants to learn.
+- **Depth is chosen per app, before it starts** — a quick taste or a deep dig, written down in the app's notes, so "finished" means something specific.
+- **A task is whatever fits one sitting.** If a diff is too big to understand, split the *next* one rather than waving it through.
+- **Documentation is part of done.** `STATUS.md` updated when work completes; `TECH_STACK.md` when a dependency enters or leaves.
+- **Agent-friendly repo.** Conventional structure, explicit naming, instructions in `AGENTS.md`.
+- **Solo pace.** No deadlines. Progress is measured in features and apps understood.
 
 ## Success criteria
 
-Four things, all of which should be true. They are listed in the order that matters: a repo full of code nobody understands fails criterion 1 no matter how good it looks.
+Four things, in the order that matters.
 
-1. **A shelf of boxes the author can still explain.** Not "boxes that run" — boxes whose workings could be sketched on a whiteboard months later, from memory, without reopening the code. Retained understanding is the actual output of this project; the running software is the by-product.
-2. **Fluency at directing an agent.** By the end there should be a repeatable personal method for the AI-native SDLC: how to write intent, how to size a task, what to look for when reviewing generated code, how to keep an agent's context accurate. The boxes are the material; this is the subject.
-3. **It is still alive.** The strongest signal that the shell did its job is that there is a new box months from now — because starting the next experiment stayed cheap. Durability beats any single deliverable.
-4. **It is worth showing someone.** A public repo that a stranger could read and learn from: current docs, code that is clear rather than clever, and a visible worked example of AI-assisted engineering.
+1. **A portal and a shelf of apps the author can still explain.** The workings of DevBox.ai and the core of each registered app could be sketched on a whiteboard months later, from memory. Retained understanding of Vue, FastAPI and each app's technology is the real output; the software is the by-product.
+2. **Fluency at directing an agent.** A repeatable personal method for the AI-native SDLC: writing intent, sizing a task, reviewing generated code, keeping an agent's context accurate.
+3. **It is still alive.** A newly registered app months from now — because giving the next project a home stayed cheap.
+4. **It is worth showing someone.** A public repo a stranger could learn from: current docs, clear code, a visible worked example of AI-assisted engineering — and a catalog that shows the technologies learned.
 
-**Explicit non-goals.** Velocity, line count, box count for its own sake, feature completeness in any box, and production readiness. A box abandoned once its lesson was learned is a success, not a loose end.
+**Explicit non-goals.** Velocity, line count, app count for its own sake, feature parity with real marketplaces, production readiness. An app abandoned once its lesson was learned is a success; it stays in the catalog with its status.
 
 ## Questions and answers
 
-Resolve as they become blocking; record the answers here rather than in chat history. Numbering is stable — a resolved question keeps its number and stays visible, so the reasoning behind a decision does not vanish the moment it is made.
+Resolve as they become blocking; record the answers here. Numbering is stable — a resolved question keeps its number and stays visible.
+
+On 2026-12-12 the intent changed from a collection of in-repo learning "boxes" to an application marketplace (`PROMPT_LOG.md` #014). Answers that no longer apply are marked **Superseded**, not deleted.
 
 ### Resolved
 
-**1. Frontend language — JavaScript.** _(2026-12-10)_ Plain JS, not TypeScript. Fewer moving parts and a faster route to a working screen; Vue's own documentation and tutorials assume it. This deliberately overrides the earlier lean toward TypeScript in `TECH_STACK.md`: the friction TS adds lands on *every* box, and Phase 0's job is to prove the shell works, not to fight the type checker. Migrating the app to TypeScript later becomes a box in its own right — and a better lesson than starting there, because the before-and-after is visible.
+**1. Frontend language — JavaScript.** _(2026-12-10)_ Plain JS, not TypeScript, for the portal. Fewer moving parts and a faster route to a working screen; Vue's documentation assumes it. _Since 2026-12-12 this covers the portal only_ — a registered app may well use TypeScript as its lesson. Migrating the portal to TS later remains an option, and a better lesson for having a before-and-after.
 
-**2. UI styling — hand-written CSS.** _(2026-12-10)_ Scoped CSS in single-file components, with CSS custom properties for a small set of design tokens. Building the sidebar layout by hand with flexbox and grid teaches exactly the thing a utility framework or component library would hide. Tailwind or a component library (PrimeVue, Vuetify, Naive UI) is reconsidered only when a box genuinely needs complex widgets — data tables, date pickers — and when it is, adopting it is itself the lesson.
+**2. UI styling — hand-written CSS.** _(2026-12-10)_ Scoped CSS in single-file components, with CSS custom properties for design tokens. Building the layout by hand teaches what a utility framework or component library would hide. A library is reconsidered only when a feature needs complex widgets — and adopting it is then the lesson.
 
-**3. State management — Pinia when state outlives a single box.** _(2026-12-10)_ `TECH_STACK.md` already records the trigger: component-local state plus props and events is sufficient for a sidebar and a content pane, and Pinia is the Vue-native choice "if and when shared cross-box state appears". Concretely, that means the first time state must be shared *between* boxes or survive navigation between them — realistically a session or token from the auth playground box. Before then it is boilerplate without benefit. The hard constraint that each box be self-contained and removable makes genuine cross-box state rare by design, so this may stay unneeded for a long time.
+**3. State management — Pinia from Phase 2.** _(2026-12-10, revised 2026-12-12)_ Component state plus props and events is enough for a read-only catalog and for forms. Pinia arrives with the first state that must survive navigation between pages: the signed-in session in Phase 2.
 
-**4. Python environment manager — `uv`.** _(2026-12-10)_ Not `venv` + `pip`, despite the earlier lean. One tool for Python versions, environments and packages; `pyproject.toml`-based; fast enough that environment management stops being a thing to think about. It is where the ecosystem is heading, and the concepts underneath (virtual environments, lockfiles, dependency resolution) are learned either way. Needs installing on the dev machine before backend scaffolding starts.
+**4. Python environment manager — `uv`.** _(2026-12-10)_ One tool for Python versions, environments and packages; `pyproject.toml`-based; lockfiles by default. The portal backend and the Hello / Echo sample are separate `uv` projects. Must be installed before backend scaffolding.
 
-**7. Box registration — the catalog drives everything.** _(2026-12-10, revised 2026-12-11)_ `backend/app/catalog.py` holds two plain lists, `DOMAINS` and `BOXES`, and is the sidebar's single source of truth, served by `GET /api/domains` and `GET /api/boxes`. It is also the **only shared file that names a box**. Everything else is found from the slug by convention: `main.py` loops over `BOXES` and mounts `app/boxes/<slug>.py` for each box with `has_api`, and the frontend picks up `src/boxes/<slug>/index.vue` by folder name. Adding a box is its own folders plus one catalog entry; deleting it is the reverse.
+**9. Testing policy — from the first feature that persists data.** _(2026-12-10, re-anchored 2026-12-12)_ No tests in Phase 0. From Phase 1 (registration and SQLite) tests are part of "done" — stored data can be silently corrupted in a way a rendered page cannot.
 
-_Why revised:_ the 2026-12-10 answer said adding a box was "one entry", but drafting `SPEC.md` showed it actually took three shared edits — the catalog entry, an `include_router` line in `main.py`, and a frontend slug-to-component map. Two alternatives were weighed: **per-box manifest files** scanned at startup (not taken — the list of boxes would no longer be readable in one place), and **keeping three explicit edits** (not taken — three places to forget, and it breaks the stated rule). The original objection to auto-discovery still holds for the *list of boxes*, which is why that stays hand-written; only the wiring from a known slug to its code is by convention. Revisit at roughly eight boxes, alongside question 13.
+**10. Task granularity — whatever fits one sitting.** _(2026-12-10)_ See "Constraints".
 
-**8. Shared vs. isolated backends — one FastAPI app now; the Polyglot box forces the question.** _(2026-12-10)_ Every box lives in the single FastAPI app — one module per box under `backend/app/boxes/`, one Uvicorn process on port 8000, as recorded in the repo layout and dev topology in `TECH_STACK.md`. That is settled for Phase 0 and for every box that is Python. It cannot hold indefinitely: the **Polyglot box** in the candidate table reimplements a service in Go, Rust or TypeScript and therefore needs a second process. How the sidebar then reaches a non-Python box — proxied through FastAPI, a second Vite proxy target, or separate origins — is deferred to when that box is scoped, and is part of that box's lesson rather than a decision to take now.
+**12. Deployment — eventually, as its own milestone.** _(2026-12-10)_ Deferred, not ruled out. Launch links make it concrete: an app is launchable only where its URL is reachable, so locally that means `localhost` ports. Known consequences of real hosting — separate origins, CORS for the portal API, environment config, SPA fallback — are accepted as that milestone's content.
 
-**9. Testing policy — from the first box that persists data.** _(2026-12-10)_ No tests in Phase 0 or for the "Hello / Echo" box; the shell is small enough to verify by looking at it. Once a box stores data that can be silently corrupted, tests are part of "done" — and writing them is treated as that box's second lesson, not as overhead.
+**15. Who are providers and users — the author, in both roles, simulated.** _(2026-12-12)_ No sign-in until Phase 2. The provider area is visible to everyone and `provider` is a text field. Real multi-user accounts are Phase 2's lesson.
 
-**10. Task granularity — whatever fits one sitting.** _(2026-12-10)_ No rule that a task must be a whole box or a single layer. See "Constraints" above.
+**16. What "use an app" means — a launch link.** _(2026-12-12)_ **Launch** opens `launch_url` in a new tab. Embedding an app in an iframe beside the sidebar is _deferred_, possibly as a per-app opt-in. Reverse-proxying apps under `/apps/<slug>` is _declined_: it would put the portal in the path of every app's traffic and break the decoupling constraint.
 
-**12. Deployment — eventually, as its own box.** _(2026-12-10)_ Hosting is a technology worth learning, so it is deferred to a future box rather than ruled out. Until then the architecture is not contorted to anticipate it — but choices that would make deployment unnecessarily painful are avoided, and the known consequences (static frontend on a separate origin from the API, CORS, environment-based configuration) are accepted as that box's content.
+**17. Taxonomy — categories plus tech tags.** _(2026-12-12)_ A short category list for "what does it do?", free-form tags for "what is it built with?". Replaces the six learning domains. See "Categories and tech tags".
 
-**13. Sidebar grouping — at roughly eight boxes.** _(2026-12-10)_ Recorded identically in the `TECH_STACK.md` decision log and in `STATUS.md`, so this is settled rather than open. Every box carries `domain`, `subdomain` and `status` from its first commit, which makes switching the sidebar from a flat list to domain groups a frontend-only change with no data migration. The trigger is ~8 boxes, or sooner if scanning the list becomes annoying — whichever comes first.
+**18. Hello / Echo — kept, as the first registered app.** _(2026-12-12)_ A minimal FastAPI app serving one HTML page and `POST /api/echo`, living in `apps/hello-echo/` and running as its own process. Deliberately separate from the portal backend, so Phase 0 already proves the launch path and the decoupling.
+
+**19. The AI-native SDLC stays a first-class goal.** _(2026-12-12)_ It was not mentioned in the re-founded intent, and was kept on purpose. `AGENTS.md`, `PROMPT_LOG.md` and success criterion 2 depend on it.
+
+### Superseded (2026-12-12)
+
+**6. What is the first real box after Hello / Echo?** Replaced by the milestones. The first app in another technology is Phase 3; which stack it uses is question 20.
+
+**7. Box registration — the catalog drives everything.** Apps are registered as *data*, not code: a seed list in Phase 0, API and forms in Phase 1. No slug-convention mounting of code is needed, because the portal no longer contains app code.
+
+**8. Shared vs. isolated backends.** Answered by the new intent: every app is its own process by definition. The portal backend serves only the portal.
+
+**13. Sidebar grouping at roughly eight boxes.** The sidebar is now portal navigation; categories appear in it from Phase 0.
+
+**14. Does `craft` work as a domain?** Domains are gone. The AI-native SDLC lives in `docs/` and in question 19, not in the catalog.
 
 ### Deliberately deferred
 
-**6. What is the first real box after "Hello / Echo"?** Left open on purpose. The shell gets finished first; the choice is made once there is something to add a box *to*. The notes/CRUD box remains the obvious candidate, with the LLM playground the most thematically relevant alternative.
+**11. Review ritual — what does "the author understood this change" mean?** Settle during the first change that needs real review. Candidates: the agent explains and the author interrogates; a short "what I learned" note per phase or app; reading every line of the diff.
 
-**11. Review ritual — what does "the author understood this change" mean?** Unresolved until there is real code to review; deciding the ritual before experiencing the problem would produce ceremony rather than a habit. The candidates on the table: the agent explains the change and the author must be able to interrogate it; a short "what I learned" write-up per box, in the author's own words; or simply running the app and reading every line of the diff. Settle this during the first box that needs real review.
+**20. Which technology does the first foreign app use?** Chosen when Phase 2 is done. The candidate table is a starting point.
 
 ### Still open
 
-**5. API shape** — plain REST is assumed. Is there a box later that justifies trying GraphQL or gRPC for contrast?
+**5. API shape** — plain REST for the portal. GraphQL or gRPC for contrast may fit better as the lesson of an *app* than as a change to the portal.
 
-**14. Does `craft` work as a domain, or is it a category error?** The other five classify *technologies*; `craft` classifies *how the project itself is built*, and its boxes may turn out to be write-ups rather than running code. Revisit once there is one real `craft` box — if it fits awkwardly in the sidebar, it may belong in `docs/` instead.
+**21. Where does an app's code live?** Each in its own repo, or under `apps/` in this one? Hello / Echo sits in `apps/` as a sample. Separate repos keep the decoupling honest but risk the scattering of problem 1; one repo keeps everything together but blurs the boundary.
+
+**22. How does an app describe itself?** Typed into the portal's form (the Phase 1 default), or a manifest file in the app's own repo (e.g. `devbox.json`) that the portal imports?
+
+**23. Should the portal check that an app is reachable before showing Launch?** Useful once apps run on their own ports and are often stopped; costs a background check and a new status.
