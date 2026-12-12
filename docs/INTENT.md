@@ -3,259 +3,238 @@
 > Status: Draft — living document. Update this file when the intent changes, not when the code changes (that's `STATUS.md`).
 >
 > Follows Anthropic's intent template — *Intent · Problem · Proposed outcome · Affected users and systems · Constraints · Open questions* — in that order, with two local changes: **Success criteria** is added before the questions, and **Open questions** is renamed **Questions and answers** because resolved questions stay in the document rather than being deleted.
+>
+> **Re-founded 2026-12-12** (`PROMPT_LOG.md` #015). DevBox.ai is a real product, not a learning project. Earlier framings — a shelf of learning "boxes" (#001–#013), then a learning marketplace (#014) — are superseded; their surviving decisions are listed under "Questions and answers".
 
 ## Intent
 
-Build **DevBox.ai**, an **application marketplace**: a single-page web application with a left sidebar where applications are registered, browsed, searched and launched. It works like the marketplace in a cloud portal (Azure, AWS, Google Cloud) or the catalog of an online shop — providers list what they offer; users find it, read about it, and use it.
+Build **DevBox.ai**, an **open-source application marketplace and deployment portal**: a single-page web application with a left sidebar where open-source applications are listed, tried and deployed.
 
-DevBox.ai is built with **Vue** (frontend) and **FastAPI** (backend), and **building it is how the author learns those two technologies.** Its features — catalog, search, forms, persistence, accounts — are each a natural next lesson in Vue or FastAPI.
+- **Providers** — app developers and maintainers — register their applications, showcase them, manage their listings and releases, and offer **public demo instances** that anyone can try.
+- **Users** search and browse the catalog, try an app through its public demo instance, and deploy **private instances** of their own, over which they have full control: start, stop, upgrade, configure, delete.
 
-The applications it lists are built **separately**, each one the vehicle for learning a different technology — React, TypeScript, Go, Java, Rust, and whatever comes next. An application is not part of DevBox.ai's code: it has its own codebase, its own process and its own stack. DevBox.ai holds only a *record* of it — what it is, what it is built with, who provides it, and where to launch it. Every new technology learned therefore produces something that lands in one durable, browsable place instead of a forgotten repo.
-
-Two learning tracks, one home:
-
-| Track | Technology | Vehicle |
-|---|---|---|
-| **The platform** | Vue + FastAPI | DevBox.ai itself |
-| **The applications** | anything else | one app per technology, registered in DevBox.ai |
-
-Equally important: the entire lifecycle — requirements, design, implementation, testing, review, documentation — is carried out through an **AI-native SDLC**, with an **AI agent** as the primary implementer and the human as the director, reviewer, and decision-maker. Learning *how to work this way* is a first-class goal, not a side effect.
-
-**On terminology.** This document says "AI agent", not "AI coding agent" or "AI assistant". The agent works in two modes and both matter: **implementer** (acts on the repo — writes code, runs commands, edits docs) and **tutor/reviewer** (explains a concept, critiques a design, challenges a wrong answer). "Assistant" is too passive for the first; "coding agent" excludes the second. A specific tool is named only in `TECH_STACK.md`.
+It works like the marketplace in a cloud portal — Microsoft Azure, AWS, Google Cloud — with one fundamental difference: **every application is open source and free.** DevBox.ai never charges for an app. Money is involved only when a user deploys a private instance onto a cloud platform, and then the user pays that cloud provider directly for the infrastructure.
 
 ### The marketplace analogy
 
-| Cloud portal / shop | DevBox.ai |
+| Cloud portal | DevBox.ai |
 |---|---|
-| Marketplace / product catalog | the app catalog |
-| Product listing page | an app's detail page |
-| Vendor / seller | **provider** — whoever registers and maintains an app |
-| Customer | **user** — whoever browses and launches apps |
-| Product categories | app categories |
-| "Create" / "Buy" button | **Launch** — opens the app at its own URL |
-| Seller dashboard | provider area — register, edit, retire apps (Phase 1) |
+| Marketplace catalog | the app catalog — browse, search, filter |
+| Product listing | an app's detail page: description, screenshots, licence, source, releases |
+| Vendor / publisher | **provider** |
+| Customer | **user** |
+| "Try it" / sandbox | **public demo instance** — DevBox-hosted, time-limited, shared by no one |
+| "Create resource" | **deploy a private instance** |
+| Resource blade / console | the instance page: status, endpoint, logs, lifecycle actions |
+| Billing | **none from DevBox.** Infrastructure is billed by the user's own cloud provider |
 
-What the analogy deliberately does **not** carry over: payments, billing, ratings and reviews, quotas, provisioning. DevBox.ai never runs, hosts or deploys an app; it points to one that is already running.
-
-Today the author is both provider and user. The two roles exist in the design from the start, so that real accounts (Phase 2) change *who may do what*, not the shape of the app.
+What the analogy deliberately does **not** carry over: DevBox.ai sells nothing, takes no commission, and does not resell cloud capacity.
 
 ## Problem
 
-1. **Side projects scatter.** Learning a technology by building something works, but each project lands in its own repo and is forgotten within a month. Nothing accumulates, and there is nowhere to show the collection.
-2. **Tutorials stay shallow.** A Vue or FastAPI tutorial teaches syntax, not how a real application fits together — routing, forms, search, persistence, auth, the frontend/backend contract. Those are learned by building something with real features.
-3. **Integration is never practised.** Separate tutorials never meet. A platform that must describe, list and launch apps written in other stacks forces the boundary problems — URLs, metadata, contracts between independent systems — that are the hard and valuable part.
-4. **No feedback loop.** Code written for a tutorial is never reviewed, refactored or maintained, so habits do not improve.
-5. **AI-assisted work is unpractised.** Working effectively with AI agents — writing intent, scoping tasks, reviewing generated output, keeping an agent's context accurate — is a distinct skill with no safe, low-stakes venue to build it.
+1. **Finding good open-source software is scattered.** Apps live across GitHub, GitLab, personal sites and awesome-lists, with inconsistent descriptions and no way to compare or try them side by side.
+2. **Trying an app costs too much.** Evaluating an open-source app usually means cloning it, reading its README, and getting its dependencies running — just to discover whether it is worth it.
+3. **Running it properly requires ops skill.** Deploying to a cloud means containers, networking, TLS, secrets, storage and upgrades. Many people who would benefit from self-hosting never get there.
+4. **Providers lack a showcase.** Open-source authors have no common place to present an app with a working demo and a one-click path for others to deploy it.
+5. **Commercial marketplaces are built around selling.** Cloud marketplaces are designed to bill, and their catalogs mix free and paid offerings with vendor lock-in.
 
-What is missing is a **durable home that is itself a real project**: building it teaches Vue and FastAPI, and every later project in another technology has somewhere to land.
+DevBox.ai closes the gap from *"I found an interesting open-source app"* to *"I have my own instance running, under my control"*.
 
 ## Proposed outcome
 
+### Core concepts
+
+| Concept | Meaning |
+|---|---|
+| **App** | A listed open-source application: name, summary, description, category, tech tags, licence (SPDX), source repository, provider |
+| **Release** | A deployable version of an app: an OCI container image pinned by digest, plus a **`devbox.yaml` manifest** declaring ports, environment variables, secrets, volumes, resources and health check (from M1) |
+| **Public demo instance** | A DevBox-hosted instance of a release, offered by the provider for anyone to try. Isolated, resource-capped, and automatically expired |
+| **Private instance** | An instance a user deploys and owns, with full management rights |
+| **Deployment target** | Where a private instance runs: a **self-host bundle** the user runs themselves, or **the user's own cloud account**, on a cloud the user chooses |
+
+### Roles
+
+- **User** — browses, tries demos, deploys and manages private instances.
+- **Provider** — any signed-in user who registers an app. Manages their own apps, releases and public demos.
+- **Admin / moderator** — reviews reports, takes down apps or instances that break the rules.
+
 ### Milestones
 
-Each phase ships a working application and one coherent Vue/FastAPI lesson. Scope for the current phase lives in `SPEC.md`; progress in `STATUS.md`.
+Phases are an order, not a schedule. Scope for the current milestone lives in `SPEC.md`; progress in `STATUS.md`.
 
-| Phase | What ships | Main lesson |
-|---|---|---|
-| **0 — Shell + read-only catalog** | Sidebar layout; Home, Browse and App detail pages; category filter and text search; a seeded catalog; Launch links. Hello / Echo as the first registered app | Components, routing, `fetch`, list rendering; path and query parameters, Pydantic response models |
-| **1 — Registration** | SQLite; a provider area to register, edit and retire apps; validation on both sides | Forms, client + server validation, an ORM, CRUD endpoints, tests |
-| **2 — Accounts and roles** | Sign-in; provider vs. user; providers manage only their own apps | Auth, route guards, Pinia for session state |
-| **3 — The first foreign app** | An app built in another technology, registered and launched from DevBox.ai | The registration contract meets a stack the portal knows nothing about |
-
-Phases are an order, not a schedule. After Phase 3, growth is driven by the apps: each new technology is a new app, and DevBox.ai grows only when an app needs something it lacks.
-
-**Phase 0 is done when** a newcomer can clone the repo, follow the README, open DevBox.ai, browse or search the catalog, open Hello / Echo's detail page, click **Launch**, and use the app — a separate process — in a new tab.
-
-### What an application is
-
-Anything with a URL that the author built to learn something. DevBox.ai stores one record per app:
-
-| Field | Meaning |
+| Milestone | What ships |
 |---|---|
-| `slug` | stable id, used in URLs |
-| `name`, `summary`, `description` | what it is — a name, one line, a longer text |
-| `category` | exactly one of the categories below |
-| `tech` | tags for the stack it is built with, e.g. `react`, `typescript`, `go` |
-| `provider` | who registered and maintains it |
-| `launch_url` | where it runs; **Launch** opens this |
-| `repo_url` | its source code — optional |
-| `status` | `planned`, `building` or `live`, so the catalog shows the roadmap, not only what is finished |
+| **M0 — Catalog and accounts** | Sidebar portal; browse, search and app detail; sign-in; providers register and manage app listings; admin takedown; audit log |
+| **M1 — Packaging and self-host** | Releases with `devbox.yaml` and pinned image digests; manifest validation and licence check; **"Deploy it yourself" bundle** (generated Compose file) — the first private-instance path |
+| **M2 — Public demo instances** | DevBox-hosted runtime on Kubernetes; per-instance isolation, quotas, automatic expiry, per-instance subdomain and TLS; abuse controls |
+| **M3 — Private instances in the user's cloud** | User connects a cloud account with federated, short-lived credentials and picks the cloud; DevBox provisions and manages the instance there; lifecycle actions in the portal |
+| **M4 — Operate at scale** | More cloud adapters, upgrades between releases, backups, logs and metrics per instance |
 
-**The record is the whole contract.** DevBox.ai never imports an app's code; an app never depends on DevBox.ai to run.
+**M0 is done when** a visitor can browse and search the catalog, a signed-in provider can register, edit, publish and unpublish an app listing, an admin can take a listing down, and every write is in the audit log — all covered by automated tests running in CI.
 
 ### Categories and tech tags
 
-Two ways to find an app, answering two different questions:
+Two ways to find an app:
 
-- **Category — "what does it do?"** Exactly one per app, from a short list owned by DevBox.ai.
-- **Tech tags — "what is it built with?"** Any number per app. Since every app exists to teach a technology, "show me everything I built in Rust" is a first-class query.
+- **Category — "what does it do?"** Exactly one per app, from a list owned by DevBox.ai.
+- **Tech tags — "what is it built with?"** Any number, lowercase common names (`go`, `postgres`, `react`).
+
+Initial categories, revisable:
 
 | ID | Category |
 |---|---|
 | `dev-tools` | Developer Tools |
 | `productivity` | Productivity |
-| `ai-data` | AI & Data |
-| `games` | Games & Fun |
-| `demos` | Demos & Samples |
-
-**Rules:** classify by what an app *does*, never by what it is built with — that is what tags are for. Tags are lowercase common names (`fastapi`, not `FastAPI`). An empty category is fine. Recategorising an app is a one-field edit; the list itself is revisable.
-
-### Candidate applications
-
-Not committed; each is a reason to learn a stack.
-
-| App | Stack to learn | Category |
-|---|---|---|
-| Hello / Echo | FastAPI + plain HTML — the sample, ships in Phase 0 | `demos` |
-| Markdown notes | React + TypeScript | `productivity` |
-| URL shortener | Go | `dev-tools` |
-| Snippet manager | Java + Spring Boot | `dev-tools` |
-| Image resizer | Rust | `dev-tools` |
-| Chart dashboard | Svelte, or React + a charting library | `ai-data` |
-| LLM playground | any — streaming and a model API | `ai-data` |
-| A small game | TypeScript + Canvas | `games` |
+| `ai-ml` | AI & Machine Learning |
+| `data` | Data & Analytics |
+| `content` | Content & Media |
+| `collaboration` | Communication & Collaboration |
+| `security` | Security & Identity |
+| `ops` | Monitoring & Operations |
 
 ### The SPA and its sidebar
 
-The sidebar is the portal's navigation, as in a cloud console — not a list of apps:
+The sidebar is the portal's navigation, as in a cloud console:
 
 ```text
 DevBox.ai
 ──────────────────
 Home
-Browse apps
-Categories
-  Developer Tools
-  Productivity
-  AI & Data
-  Games & Fun
-  Demos & Samples
+Marketplace
+Categories ▸
 ──────────────────
-Provider            ← Phase 1
+My instances        ← M1/M2
+──────────────────
+Provider
   My apps
   Register an app
+──────────────────
+Admin               ← admins only
 ```
 
-The main area shows the selected page. The URL always reflects what is on screen (`/apps`, `/apps?category=demos`, `/apps/hello-echo`), so links are shareable and reload-safe. **Launch** opens the app in a new browser tab at its own URL; DevBox.ai stays where it was.
+Every page has a URL that reflects what is on screen, so links are shareable and reload-safe.
 
-### Process outcome
+### Engineering practice
 
-A worked, documented example of an AI-native SDLC on a real (if small) codebase:
+DevBox.ai is built through an **AI-native SDLC**: an AI agent is the primary implementer; the human is the product owner, director, reviewer and decision-maker. This is kept as an **engineering practice**, not a learning goal:
 
-- Intent written before code (this document).
-- Work scoped into tasks an agent can complete and a human can review in one sitting.
-- `AGENTS.md` as the agent's standing instructions; `docs/STATUS.md` as the shared memory of what is built; `docs/PROMPT_LOG.md` as the record of how.
-- Human review of every change — *merged without being understood* counts as a failure.
+- Intent before spec, spec before code.
+- Work scoped into changes a human can review in one sitting.
+- `AGENTS.md` holds the agent's standing instructions and guardrails; `STATUS.md` is the shared record of what is built; `PROMPT_LOG.md` records every instruction given.
+- **No change merges without human review and approval.** The human must be able to explain what a change does and why it is safe.
+
+### Future product ideas — not committed
+
+- **In-product deployment assistant.** An AI feature that helps users configure and troubleshoot deployments (e.g. explaining a failed provision, suggesting manifest values). Distinct from the agent that builds DevBox.ai, and with its own risks: prompt injection through app manifests and READMEs, and an LLM able to trigger infrastructure changes. See question 35.
+- Ratings and reviews, provider verification badges, organisations and teams.
 
 ## Affected users and systems
 
 **Users**
 
-- **Primary — the author**, in three roles: *learner* (building the portal in Vue and FastAPI), *provider* (registering apps built in other stacks), *user* (browsing and launching them). Judged by "Success criteria" below.
-- **Modelled roles — provider and user.** In the design from Phase 0, simulated until Phase 2: no sign-in, the provider area visible to everyone, `provider` a plain text field.
-- **Secondary — future readers.** Anyone browsing the public repo for a worked example of an AI-native SDLC or a Vue + FastAPI application. They should understand the project from `docs/` alone.
-- **Non-users.** No external providers, customers or production traffic.
+- **Users** — developers, self-hosters, small teams and curious visitors looking for open-source software to try and run.
+- **Providers** — open-source maintainers who want a showcase, a working demo and an easy deploy path for their app.
+- **Admins / moderators** — initially the project owner.
+- **The project owner** — product owner and reviewer of every change.
 
 **Systems**
 
-- **Portal frontend** — Vue SPA, built and served as static assets in production.
-- **Portal backend** — FastAPI (Python), serving the catalog API.
-- **Persistence** — a seeded in-code catalog in Phase 0; SQLite from Phase 1.
-- **Registered applications** — independent processes in any stack, reached only through their `launch_url`. Locally, each runs on its own `localhost` port. The Hello / Echo sample lives in this repo under `apps/hello-echo/`.
-- **Version control / CI** — GitHub; CI added once there is something worth gating.
-- **AI agent** — operates on the repo under `AGENTS.md`, a tool-agnostic convention. The specific tool is recorded in `TECH_STACK.md`, so swapping it is a stack decision, not an intent change.
-- **Local dev environment** — WSL2 on Windows; Linux-compatible tooling and paths.
-- **Hosting** — out of scope for now; see question 12.
+- **Portal frontend** — Vue SPA, TypeScript.
+- **Control-plane API** — FastAPI: catalog, accounts, releases, instances.
+- **Workers** — background jobs for provisioning, expiry and reconciliation (from M2).
+- **Database** — PostgreSQL.
+- **Identity** — OAuth/OIDC sign-in (GitHub first).
+- **Demo runtime** — DevBox-hosted Kubernetes cluster for public demo instances (M2).
+- **Cloud adapters** — one per supported cloud, provisioning into the user's own account (M3).
+- **Secrets management** — for platform secrets and any stored credentials.
+- **Container images** — built and hosted by providers; referenced by digest.
+- **CI** — GitHub Actions from the first commit.
+- **AI agent** — builds the repo under `AGENTS.md`. Tool recorded in `TECH_STACK.md`.
+- **Local dev environment** — WSL2 on Windows with Docker.
 
 ## Constraints
 
 **Hard**
 
-- **The portal is Vue + FastAPI.** Fixed — learning these two is why the portal exists.
-- **Registered apps may use any stack.** That is their purpose; the portal assumes nothing about an app's language or framework.
-- The left-sidebar SPA layout is the portal's defining shape.
-- **The portal and its apps are decoupled.** The app record is the only contract. Stopping or deregistering an app never breaks the portal; an app never imports portal code; the portal never builds, runs or hosts an app.
-- Must run locally on WSL2 with no paid services.
+- **Only open-source apps.** Every listed app declares an OSI-approved licence and a public source repository.
+- **DevBox.ai charges nothing.** No payments, commissions or resold capacity. Infrastructure costs are between a user and their cloud provider.
+- **Security is a product requirement.** DevBox runs third-party code and may act inside users' cloud accounts. Isolation, least privilege, tenancy scoping and auditability are not optional. See `SECURITY.md`.
+- **Users stay in control.** A private instance belongs to its owner; deleting it, or disconnecting a cloud account, is always possible from the portal.
+- **No long-lived cloud credentials where federation is available.** Cloud access uses short-lived, federated credentials scoped to what DevBox needs.
+- **Portal is Vue + FastAPI.** The left-sidebar SPA layout is the portal's defining shape.
+- **EU data protection.** Personal data is minimised, deletable on request, and documented.
 
 **Soft / guiding**
 
-- **Start small, stay small.** Each phase ships the smallest thing that works end to end. No database before Phase 1, no auth or state library before Phase 2, no Docker until something needs it.
-- **Comprehensibility over cleverness.** If the author cannot explain a piece of code, it does not stay — even if it works.
-- **One new idea at a time.** In the portal, a step introduces one main Vue or FastAPI idea; in an app, the technology *is* the idea.
-- **The marketplace is a learning vehicle, not a product.** Features of real marketplaces (ratings, billing, recommendations) are built only if they teach something the author wants to learn.
-- **Depth is chosen per app, before it starts** — a quick taste or a deep dig, written down in the app's notes, so "finished" means something specific.
-- **A task is whatever fits one sitting.** If a diff is too big to understand, split the *next* one rather than waving it through.
-- **Documentation is part of done.** `STATUS.md` updated when work completes; `TECH_STACK.md` when a dependency enters or leaves.
+- **Ship in milestones.** Each milestone is usable on its own; nothing is built for a later milestone except data-model decisions that would be expensive to change.
+- **Boring technology.** Prefer well-understood, widely-operated components over novel ones.
+- **Everything as code.** Infrastructure, configuration and policies live in the repo and are reviewed like code.
+- **Tests are part of done**, from the first commit.
+- **Documentation is part of done.** `STATUS.md`, `TECH_STACK.md` and `SECURITY.md` are updated with the change that affects them.
 - **Agent-friendly repo.** Conventional structure, explicit naming, instructions in `AGENTS.md`.
-- **Solo pace.** No deadlines. Progress is measured in features and apps understood.
 
 ## Success criteria
 
-Four things, in the order that matters.
+1. **Users get from discovery to a running instance.** Trying an app takes one click; deploying a private instance takes minutes, without writing infrastructure code.
+2. **Providers choose to list here.** Registering an app and a release is straightforward enough that maintainers do it unprompted.
+3. **It is safe to run.** No cross-tenant data access, no leaked credentials, abuse of demo instances contained by quotas and expiry, and incidents traceable through the audit log.
+4. **It stays free.** No path in the product charges users; demo hosting costs stay within a known budget.
+5. **It is maintainable by a small team with an AI agent.** Current docs, tests in CI, reviewed changes, reproducible infrastructure.
 
-1. **A portal and a shelf of apps the author can still explain.** The workings of DevBox.ai and the core of each registered app could be sketched on a whiteboard months later, from memory. Retained understanding of Vue, FastAPI and each app's technology is the real output; the software is the by-product.
-2. **Fluency at directing an agent.** A repeatable personal method for the AI-native SDLC: writing intent, sizing a task, reviewing generated code, keeping an agent's context accurate.
-3. **It is still alive.** A newly registered app months from now — because giving the next project a home stayed cheap.
-4. **It is worth showing someone.** A public repo a stranger could learn from: current docs, clear code, a visible worked example of AI-assisted engineering — and a catalog that shows the technologies learned.
-
-**Explicit non-goals.** Velocity, line count, app count for its own sake, feature parity with real marketplaces, production readiness. An app abandoned once its lesson was learned is a success; it stays in the catalog with its status.
+**Explicit non-goals.** Payments or billing of any kind; proprietary or paid apps; reselling cloud capacity; hosting private instances on DevBox-owned infrastructure; becoming a general-purpose PaaS.
 
 ## Questions and answers
 
 Resolve as they become blocking; record the answers here. Numbering is stable — a resolved question keeps its number and stays visible.
 
-On 2026-12-12 the intent changed from a collection of in-repo learning "boxes" to an application marketplace (`PROMPT_LOG.md` #014). Answers that no longer apply are marked **Superseded**, not deleted.
-
 ### Resolved
 
-**1. Frontend language — JavaScript.** _(2026-12-10)_ Plain JS, not TypeScript, for the portal. Fewer moving parts and a faster route to a working screen; Vue's documentation assumes it. _Since 2026-12-12 this covers the portal only_ — a registered app may well use TypeScript as its lesson. Migrating the portal to TS later remains an option, and a better lesson for having a before-and-after.
+**4. Python environment manager — `uv`.** _(2026-12-10, still valid)_ One tool for Python versions, environments and packages; lockfiles by default.
 
-**2. UI styling — hand-written CSS.** _(2026-12-10)_ Scoped CSS in single-file components, with CSS custom properties for design tokens. Building the layout by hand teaches what a utility framework or component library would hide. A library is reconsidered only when a feature needs complex widgets — and adopting it is then the lesson.
+**11. Review ritual.** _(resolved 2026-12-12)_ Every change goes through a pull request reviewed and approved by the project owner. The agent's PR description states what changed, why, the risks, and the test evidence. Changes touching security-sensitive areas also get a security review (see `AGENTS.md`).
 
-**3. State management — Pinia from Phase 2.** _(2026-12-10, revised 2026-12-12)_ Component state plus props and events is enough for a read-only catalog and for forms. Pinia arrives with the first state that must survive navigation between pages: the signed-in session in Phase 2.
+**17. Taxonomy — categories plus tech tags.** _(2026-12-12, list revised for the product)_ One category per app for "what does it do", free-form tags for "what is it built with".
 
-**4. Python environment manager — `uv`.** _(2026-12-10)_ One tool for Python versions, environments and packages; `pyproject.toml`-based; lockfiles by default. The portal backend and the Hello / Echo sample are separate `uv` projects. Must be installed before backend scaffolding.
+**21. Where does an app's code live?** _(resolved 2026-12-12)_ In the provider's own repository. DevBox.ai stores a reference to it and pins release images by digest. This repo contains only reference example apps under `examples/`.
 
-**9. Testing policy — from the first feature that persists data.** _(2026-12-10, re-anchored 2026-12-12)_ No tests in Phase 0. From Phase 1 (registration and SQLite) tests are part of "done" — stored data can be silently corrupted in a way a rendered page cannot.
+**22. How does an app describe itself?** _(resolved 2026-12-12)_ Listing metadata is entered in the portal (M0). Deployability is declared by a **`devbox.yaml` manifest** in the app's repository, attached to each release (M1).
 
-**10. Task granularity — whatever fits one sitting.** _(2026-12-10)_ See "Constraints".
+**24. Who hosts and pays for public demo instances?** _(2026-12-12)_ **DevBox-hosted**, with strict quotas and automatic expiry. Provider-hosted demos at a registered URL were declined. DevBox therefore carries demo hosting cost; see question 29.
 
-**12. Deployment — eventually, as its own milestone.** _(2026-12-10)_ Deferred, not ruled out. Launch links make it concrete: an app is launchable only where its URL is reachable, so locally that means `localhost` ports. Known consequences of real hosting — separate origins, CORS for the portal API, environment config, SPA fallback — are accepted as that milestone's content.
+**25. First deployment target for private instances?** _(2026-12-12)_ **A self-host bundle first** (M1) — a generated Compose file the user runs on their own machine or server, at zero cost to DevBox — **then the user's own cloud account** (M3). Hosting private instances on DevBox-owned infrastructure was declined.
 
-**15. Who are providers and users — the author, in both roles, simulated.** _(2026-12-12)_ No sign-in until Phase 2. The provider area is visible to everyone and `provider` is a text field. Real multi-user accounts are Phase 2's lesson.
+**26. Which cloud first?** _(2026-12-12)_ **Decided by users.** The user picks the cloud when connecting an account. The platform is designed around per-cloud adapters; which adapter is built first follows user demand (question 33).
 
-**16. What "use an app" means — a launch link.** _(2026-12-12)_ **Launch** opens `launch_url` in a new tab. Embedding an app in an iframe beside the sidebar is _deferred_, possibly as a per-app opt-in. Reverse-proxying apps under `/apps/<slug>` is _declined_: it would put the portal in the path of every app's traffic and break the decoupling constraint.
+**27. Frontend language and UI components — TypeScript and a component library.** _(2026-12-12)_ Supersedes questions 1 and 2. A product UI — forms, tables, wizards, consoles — benefits from both; the earlier reasons against them were about learning. The library is open (question 30).
 
-**17. Taxonomy — categories plus tech tags.** _(2026-12-12)_ A short category list for "what does it do?", free-form tags for "what is it built with?". Replaces the six learning domains. See "Categories and tech tags".
+**28. Security documentation — a dedicated `docs/SECURITY.md`.** _(2026-12-12)_ Threat model, security rules and review triggers, kept current alongside the code.
 
-**18. Hello / Echo — kept, as the first registered app.** _(2026-12-12)_ A minimal FastAPI app serving one HTML page and `POST /api/echo`, living in `apps/hello-echo/` and running as its own process. Deliberately separate from the portal backend, so Phase 0 already proves the launch path and the decoupling.
+**19. AI-native SDLC — kept, as an engineering practice.** _(2026-12-10, reframed 2026-12-12)_ The prompt log, `AGENTS.md` and human-directed, agent-implemented workflow stay. They are justified by traceability and quality, not by learning.
 
-**19. The AI-native SDLC stays a first-class goal.** _(2026-12-12)_ It was not mentioned in the re-founded intent, and was kept on purpose. `AGENTS.md`, `PROMPT_LOG.md` and success criterion 2 depend on it.
+**3. State management — Pinia from M0.** _(revised 2026-12-12)_ The signed-in session is needed from M0, so Pinia arrives with it.
+
+**9. Testing — from the first commit.** _(revised 2026-12-12)_ Backend, frontend and end-to-end tests run in CI from the start.
 
 ### Superseded (2026-12-12)
 
-**6. What is the first real box after Hello / Echo?** Replaced by the milestones. The first app in another technology is Phase 3; which stack it uses is question 20.
-
-**7. Box registration — the catalog drives everything.** Apps are registered as *data*, not code: a seed list in Phase 0, API and forms in Phase 1. No slug-convention mounting of code is needed, because the portal no longer contains app code.
-
-**8. Shared vs. isolated backends.** Answered by the new intent: every app is its own process by definition. The portal backend serves only the portal.
-
-**13. Sidebar grouping at roughly eight boxes.** The sidebar is now portal navigation; categories appear in it from Phase 0.
-
-**14. Does `craft` work as a domain?** Domains are gone. The AI-native SDLC lives in `docs/` and in question 19, not in the catalog.
-
-### Deliberately deferred
-
-**11. Review ritual — what does "the author understood this change" mean?** Settle during the first change that needs real review. Candidates: the agent explains and the author interrogates; a short "what I learned" note per phase or app; reading every line of the diff.
-
-**20. Which technology does the first foreign app use?** Chosen when Phase 2 is done. The candidate table is a starting point.
+Answers from the learning framings that no longer apply: **1** (JavaScript, replaced by 27), **2** (hand-written CSS without a library, replaced by 27 — brand tokens remain), **6**, **7**, **8**, **13**, **14** (box design), **10** (task size, folded into 11), **12** (deployment as a learning box — hosting DevBox itself is now question 29), **15** (simulated roles — real accounts from M0), **16** (launch links only — replaced by public demo instances), **18** (Hello / Echo as a portal app — it becomes a reference example under `examples/`), **20** (first foreign app), **23** (reachability checks — replaced by instance health checks).
 
 ### Still open
 
-**5. API shape** — plain REST for the portal. GraphQL or gRPC for contrast may fit better as the lesson of an *app* than as a change to the portal.
+**5. API style.** REST with OpenAPI, versioned under `/api/v1`, is assumed. Do instance status updates need server-sent events or WebSockets in the portal (M2)?
 
-**21. Where does an app's code live?** Each in its own repo, or under `apps/` in this one? Hello / Echo sits in `apps/` as a sample. Separate repos keep the decoupling honest but risk the scattering of problem 1; one repo keeps everything together but blurs the boundary.
+**29. Where does DevBox.ai itself run, and what is the demo hosting budget?** Which provider hosts the portal and the demo cluster, and what monthly spend caps the demo quotas?
 
-**22. How does an app describe itself?** Typed into the portal's form (the Phase 1 default), or a manifest file in the app's own repo (e.g. `devbox.json`) that the portal imports?
+**30. Which Vue component library?** Candidates: PrimeVue, Vuetify, Naive UI, Element Plus. Must support theming with the brand tokens, accessible forms and data tables.
 
-**23. Should the portal check that an app is reachable before showing Launch?** Useful once apps run on their own ports and are often stopped; costs a background check and a new status.
+**31. Job runner for provisioning workflows.** A Redis-backed queue (ARQ or Celery) versus a durable workflow engine (Temporal). Decide before M2.
+
+**32. Infrastructure-as-code tool for cloud adapters.** OpenTofu versus Pulumi. Decide before M3.
+
+**33. Which cloud adapter ships first?** Follows user demand (question 26).
+
+**34. Moderation policy and terms of service.** What may be listed, how reports are handled, takedown timelines, and the terms users and providers accept.
+
+**35. In-product AI deployment assistant.** Worth building? Under what guardrails?
+
+**36. DevBox.ai's own licence.** As an open-source portal, which licence — MIT, Apache-2.0, or AGPL-3.0?

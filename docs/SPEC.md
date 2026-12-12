@@ -1,38 +1,10 @@
-# Spec: DevBox.ai MVP
+# Spec: DevBox.ai — M0, Catalog and accounts
 
-> **Superseded 2026-12-12.** Written for the earlier "boxes" design. The intent is now an application marketplace (`INTENT.md`, `PROMPT_LOG.md` #014). The visual design (§5) and the general Vue/FastAPI conventions still largely apply; everything about boxes, domains, `catalog.py`-driven code mounting and the box API does not. To be rewritten for the new Phase 0 before scaffolding.
-
-> Companion to [`INTENT.md`](./INTENT.md) (why) and [`TECH_STACK.md`](./TECH_STACK.md) (with what). This file says **what the MVP does and how it is built**. Visual rules come from the project `brand` skill (`.claude/skills/brand`).
+> Companion to [`INTENT.md`](./INTENT.md) (why), [`TECH_STACK.md`](./TECH_STACK.md) (with what) and [`SECURITY.md`](./SECURITY.md) (what we protect). This file says **what M0 does and how it is built**. Visual rules come from the project `brand` skill (`.claude/skills/brand`).
 >
-> **MVP means Phase 0 — the shell**, as defined in `INTENT.md` → "Proposed outcome". Nothing past Phase 0 is specified here.
+> Status: **Draft, 2026-12-12** — rewritten for the real-product intent (`PROMPT_LOG.md` #015). Replaces the earlier box-shell spec. Awaiting owner review before scaffolding.
 >
-> Status: Reviewed by the author, 2026-12-11. Ready for scaffolding.
-
----
-
-## Concerns
-
-Raised when the spec was drafted and settled by the author on 2026-12-11. The decision is recorded under each so the reasoning stays visible.
-
-### Settled
-
-1. **Adding a box touched three shared files, not one.** As first drafted, a box with a backend needed its entry in `backend/app/catalog.py`, an `include_router` line in `backend/app/main.py`, and an entry in a frontend registry mapping the slug to its Vue component. `TECH_STACK.md` §4 says only `catalog.py` should change. **Decided:** question 7 revisited. The catalog drives everything: `main.py` mounts box routers by looping over `BOXES`, and the frontend finds box components by folder name. Adding a box is its folders plus one catalog entry (§6). Per-box manifest files and keeping three explicit edits were the alternatives not taken.
-
-2. **White text on Cerulean and Raspberry fails WCAG AA.** The brand pairs both with white text, but the contrast is 3.96:1 (Cerulean) and 3.62:1 (Raspberry); AA needs 4.5:1 for normal-size text. **Decided:** use darker fills, `#0C617D` (6.95:1) and `#C8113D` (5.83:1), wherever white text is smaller than 18.66px bold or 24px regular; keep the brand values for large text, icons and non-text marks.
-
-3. **Six domains, five brand colours.** **Decided:** domains are not colour-coded in the MVP; domain is a neutral monospace label. The question comes back when the sidebar groups by domain (question 13, at about eight boxes).
-
-4. **Naming drift: "projects" vs "boxes".** **Decided:** the endpoint is renamed from `GET /api/projects` to `GET /api/boxes` so it matches `BOXES`, `/box/:slug` and `boxes/`. Applied across `INTENT.md`, `TECH_STACK.md`, `STATUS.md` and this file.
-
-5. **What goes in the catalog on day one.** **Decided:** only `hello-echo` (status `done`). The UI supports `planned` boxes, but none are listed, because the candidates in `INTENT.md` are not committed to and question 6 is deferred.
-
-6. **Fonts load from Google Fonts at runtime.** A third-party request per page load and system fallback fonts when offline; the alternative was self-hosting through `@fontsource/*`. **Decided:** Google Fonts `<link>`, no npm dependency.
-
-7. **Dark mode is not in `INTENT.md`.** **Decided:** follow the operating system setting (`prefers-color-scheme`), no manual toggle.
-
-8. **Text shades for the bright colours.** The brand gives no values. **Decided:** the values in §5.3, each clearing 4.5:1.
-
-9. **Phone width is not mentioned in `INTENT.md`.** **Decided:** a stacked layout below 768px; no hamburger menu.
+> M0 is fully specified. Later milestones appear only where the M0 data model or API must leave room for them (§3.3, §4.3).
 
 ---
 
@@ -40,15 +12,17 @@ Raised when the spec was drafted and settled by the author on 2026-12-11. The de
 
 ### In
 
-- A Vue SPA with a persistent left sidebar and a main content area.
-- A FastAPI backend serving the catalog of domains and boxes, a health check, and the echo endpoint.
-- One box, **Hello / Echo**, that proves the full request path.
-- A home page, a placeholder page for boxes not built yet, and a not-found page.
-- A `README.md` that gets a newcomer from clone to running app.
+- Portal SPA with the left sidebar: Home, Marketplace (browse, search, filter), App detail.
+- Sign-in with GitHub; sign-out; current-user session.
+- Providers register app listings, edit them, publish and unpublish them, and see their own listings (including drafts).
+- Admins take down a listing, with a reason.
+- Audit log of every write.
+- Postgres with migrations; CI with lint, type checks, tests and security checks.
+- `README.md` from clone to running stack.
 
-### Out
+### Out (later milestones)
 
-Everything listed in `TECH_STACK.md` §8, plus: tests (question 9), sidebar grouping by domain (question 13), a theme toggle, search, user accounts, persistence of any kind.
+Releases, manifests and self-host bundles (M1) · public demo instances (M2) · private instances and cloud connections (M3) · upgrades, backups, metrics (M4) · reports from users, ratings, screenshots upload, organisations · further sign-in providers · a public deployment of DevBox itself.
 
 ---
 
@@ -60,218 +34,166 @@ IDs are stable so they can be cited in commits and reviews.
 
 | ID | Requirement |
 |---|---|
-| FR-1 | The app shows a left sidebar on every page, listing every box in the catalog. |
-| FR-2 | The sidebar list comes from `GET /api/boxes`. The frontend holds no hard-coded box list. |
-| FR-3 | Each sidebar item shows the box title and its status (`planned`, `building`, `done`). |
-| FR-4 | Selecting a box navigates to `/box/:slug` and renders that box in the main area. The selected item is visibly marked. |
-| FR-5 | Reloading the browser on `/box/:slug`, or opening that URL directly, shows the same box. |
-| FR-6 | A box page shows a header with the box title, description, domain and sub-domain. |
-| FR-7 | A box whose status is not `done`, or which has no frontend component, shows a placeholder: title, description, status, and the sentence "This box has not been built yet." |
-| FR-8 | An unknown slug shows a not-found page that names the slug and links home. The sidebar stays visible. |
-| FR-9 | `/` shows a home page: what DevBox.ai is, how many boxes exist, and a prompt to pick one from the sidebar. |
-| FR-10 | If the catalog request fails, the sidebar shows "Could not load boxes." and a **Try again** button. The rest of the page still renders. |
-| FR-11 | `GET /api/domains` returns the six domains from `INTENT.md` in their defined order. The MVP UI does not use it yet (it exists so grouping needs no API change). |
-| FR-12 | `GET /api/health` returns `{"status": "ok"}`. |
-| FR-13 | **Hello / Echo:** the user types text and presses **Send**. The page shows what the backend returned: the text, its length, and the time the backend received it. |
-| FR-14 | Echo input is 1–500 characters after trimming. The Send button is disabled for empty input; the backend rejects invalid input with HTTP 422 and the box shows the reason inline. |
-| FR-15 | While a request is in flight, the Send button shows "Sending…" and is disabled. |
-| FR-16 | OpenAPI docs are available at `http://localhost:8000/docs`. |
+| FR-1 | Every page shows the left sidebar: Home, Marketplace, Categories, and — when signed in — Provider (My apps, Register an app); Admin for admins. |
+| FR-2 | `/apps` lists **published** apps as cards: name, summary, category, tech tags, provider handle. |
+| FR-3 | Search by text (`q`) over name, summary, description and tags; filter by category and by tech tag; filters combine with AND and are reflected in the URL. |
+| FR-4 | Results are paginated (default 24 per page) and sorted by most recently published, or by name. |
+| FR-5 | `/apps/:slug` shows the app detail: name, summary, description (Markdown, sanitised), category, tags, licence, source repository link, homepage link, provider, last updated. Unpublished or taken-down apps return not found to everyone except their provider and admins. |
+| FR-6 | **Sign in with GitHub.** First sign-in creates a user from the GitHub profile (id, handle, display name, avatar URL, email if granted). |
+| FR-7 | Sign-out ends the server-side session. |
+| FR-8 | Any signed-in user can register an app: slug, name, summary (≤ 140 chars), description (Markdown, ≤ 20 000 chars), category, up to 10 tech tags, licence (SPDX id from the OSI-approved list), source repository URL (https), optional homepage URL. New apps start as **draft**. |
+| FR-9 | Slugs are unique, lowercase, 3–40 characters, `[a-z0-9-]`, not starting or ending with `-`, and not on a reserved list (`new`, `admin`, `api`, `me`, …). A slug cannot be changed after first publish. |
+| FR-10 | A provider sees all their own apps at `/provider/apps`, with status `draft`, `published`, `unpublished` or `taken_down`. |
+| FR-11 | A provider can edit, publish and unpublish their own apps, and delete an app only while it is a draft. A provider cannot modify another provider's app. |
+| FR-12 | An admin can take down any app with a required reason; the provider sees the status and the reason. Only an admin can reverse a takedown. |
+| FR-13 | Every write (create, update, publish, unpublish, delete, takedown, restore, sign-in) records an audit event: actor, action, target, timestamp, request IP, and changed fields. |
+| FR-14 | Categories come from `GET /api/v1/categories`; the frontend holds no hard-coded list. |
+| FR-15 | OpenAPI docs at `/docs` in development. |
 
 ### 2.2 Non-functional
 
 | ID | Requirement |
 |---|---|
-| NFR-1 | Runs locally on WSL2 with no paid services and no accounts. |
-| NFR-2 | One command starts each side: `npm run dev` in `frontend/`, `uv run uvicorn app.main:app --reload` in `backend/` (both documented in `README.md`). |
-| NFR-3 | The browser talks to one origin (Vite on 5173), which proxies `/api/*` to 8000. No CORS configuration. |
-| NFR-4 | Every response body is declared with a Pydantic response model, so `/docs` is the accurate contract. |
-| NFR-5 | Removing a box (its folders and its catalog entry, see §6) leaves the shell and other boxes working. No shared file other than `catalog.py` names a box. |
-| NFR-6 | Text meets WCAG AA contrast (4.5:1 normal, 3:1 large) in both themes. All controls are keyboard-reachable with a visible focus ring. |
-| NFR-7 | No horizontal page scroll at widths down to 360px. |
-| NFR-8 | The author can explain every file. Anything that cannot be explained is removed (`INTENT.md` → "Comprehensibility over cleverness"). |
+| NFR-1 | **Authorisation on the server** for every request; owned-data access only through owner-scoped service functions (`SECURITY.md` rules 2–3). |
+| NFR-2 | Sessions: random opaque ID in an `HttpOnly`, `Secure` (except localhost), `SameSite=Lax` cookie; stored server-side; 14-day absolute expiry; rotated on sign-in. |
+| NFR-3 | CSRF: state-changing requests require the `X-CSRF-Token` header matching the session's token. |
+| NFR-4 | Rate limits on sign-in and write endpoints. |
+| NFR-5 | Security headers: CSP, `X-Content-Type-Options`, `Referrer-Policy`, `Frame-Options: DENY`. |
+| NFR-6 | Every request and response body declared with Pydantic models; frontend types generated from the OpenAPI schema. |
+| NFR-7 | Every schema change is an Alembic migration. |
+| NFR-8 | No secrets in the repo; configuration via environment; `.env.example` documents every variable. |
+| NFR-9 | Tests: every endpoint has API tests, including permission and cross-tenant cases; key UI flows covered by Playwright. All gates in `TECH_STACK.md` §7 pass in CI. |
+| NFR-10 | WCAG AA contrast in both themes; keyboard reachable with visible focus; no horizontal scroll down to 360px. |
+| NFR-11 | Catalog list responds in under 300 ms at the 95th percentile with 10 000 apps (local benchmark). |
+| NFR-12 | Local stack starts with `docker compose up -d` plus one command per side. Requires no paid services. |
 
 ### 2.3 Acceptance
 
-Phase 0 is done when, on a fresh clone, following only `README.md`:
+M0 is done when, on a fresh clone, following only `README.md`:
 
-1. Both servers start with one command each.
-2. `http://localhost:5173` shows the sidebar with **Hello / Echo** marked `done`.
-3. Clicking it changes the URL to `/box/hello-echo`, and sending "hello" shows "hello", length 5, and a timestamp from the backend.
-4. Reloading on that URL shows the same box.
-5. `http://localhost:5173/box/nope` shows the not-found page.
-6. Stopping the backend and reloading shows the sidebar error with **Try again**; restarting the backend and pressing it restores the list.
-7. `http://localhost:8000/docs` lists all four endpoints.
+1. Postgres, backend and frontend start; migrations apply; seed categories load.
+2. A visitor browses `/apps`, searches, filters by category and tag, and opens a detail page.
+3. Signing in with GitHub creates a user; the Provider section appears.
+4. The user registers an app (draft), sees it under My apps, publishes it, and it appears in the marketplace.
+5. A second user cannot edit, publish or delete it (API returns 403/404; UI offers no action).
+6. An admin takes it down with a reason; it disappears from the marketplace; the provider sees the reason.
+7. The audit log contains every step above.
+8. CI is green on the pull request that completes M0.
 
 ---
 
-## 3. Architecture
+## 3. Data model
 
+### 3.1 M0 tables
+
+| Table | Columns (main) |
+|---|---|
+| `users` | `id` (UUID), `github_id` (unique), `handle`, `display_name`, `avatar_url`, `email` (nullable), `is_admin`, `created_at`, `last_sign_in_at` |
+| `sessions` | `id` (opaque, hashed at rest), `user_id`, `csrf_token`, `created_at`, `expires_at`, `ip`, `user_agent` |
+| `categories` | `id` (slug, e.g. `dev-tools`), `title`, `blurb`, `sort_order` |
+| `apps` | `id` (UUID), `slug` (unique), `provider_id` → users, `name`, `summary`, `description`, `category_id` → categories, `tags` (text[]), `license` (SPDX), `repo_url`, `homepage_url`, `status`, `takedown_reason`, `published_at`, `created_at`, `updated_at`; full-text search vector |
+| `audit_events` | `id`, `actor_id` (nullable), `action`, `target_type`, `target_id`, `ip`, `changes` (JSONB), `created_at` — append-only |
+
+App `status`: `draft → published ⇄ unpublished`; any non-draft `→ taken_down` (admin) `→ unpublished` (admin restore). Only drafts can be deleted.
+
+### 3.2 Seed data
+
+The eight categories from `INTENT.md` → "Categories and tech tags". No seeded apps in production; a development seed script creates sample apps for local work.
+
+### 3.3 Reserved for later milestones (not built in M0)
+
+So the M0 schema does not need reworking:
+
+- **`releases`** (M1): `app_id`, `version`, `image_ref`, `image_digest`, `manifest` (JSONB, validated against `schemas/devbox.schema.json`), `scan_status`, `created_at`.
+- **`instances`** (M2/M3): `id`, `release_id`, `owner_id` (null for public demos), `kind` (`public_demo` | `private`), `target_id`, `state`, `endpoint_url`, `expires_at`, `created_at`.
+- **`deployment_targets`** (M3): `id`, `owner_id`, `kind` (`aws` | `azure` | `gcp` | …), federated-trust configuration, `created_at`. No long-lived credentials where federation exists.
+
+**Instance state machine** (implemented in M2):
+
+```text
+requested → provisioning → running ⇄ stopping/stopped/starting
+any non-terminal state → deleting → deleted
+provisioning | starting | stopping → failed → (retry) | deleting
+public demos: expires_at reached → deleting
 ```
-browser ──► localhost:5173  Vite dev server
-              ├─ SPA assets (Vue, Vue Router)
-              └─ /api/* ──proxy──► localhost:8000  Uvicorn → FastAPI
-                                     ├─ routers/catalog.py    GET /api/domains, /api/boxes   ┐ shell
-                                     ├─ routers/health.py     GET /api/health               ┘
-                                     └─ boxes/hello_echo.py   POST /api/echo                ← a box;
-                                          ▲                      mounted because its BOXES entry has has_api=True
-                                   catalog.py  (DOMAINS, BOXES — plain lists)
-```
 
-The catalog is the single source of truth for what boxes exist, and the only shared file that names a box. Everything else finds a box by convention from its slug:
+---
 
-| Side | Convention | Found by |
+## 4. API
+
+All routes under `/api/v1`. Errors: 422 with FastAPI's default body; otherwise `{ "detail": "..." }`.
+
+### 4.1 Public
+
+| Endpoint | Response |
+|---|---|
+| `GET /health` | `{ "status": "ok" }` |
+| `GET /categories` | `[{ id, title, blurb }]` |
+| `GET /apps?q=&category=&tag=&sort=&page=&page_size=` | `{ items: [AppSummary], total, page, page_size }` — published only |
+| `GET /apps/{slug}` | `AppDetail`; 404 unless published, or the caller is its provider or an admin |
+
+### 4.2 Authenticated
+
+| Endpoint | Who | Purpose |
 |---|---|---|
-| Backend | `backend/app/boxes/<slug with - → _>.py`, exporting `router` | `main.py` loops over `BOXES` where `has_api` is true and imports the module with `importlib` |
-| Frontend | `frontend/src/boxes/<slug>/index.vue` | `boxes/registry.js` uses Vite's `import.meta.glob("./*/index.vue")` and keys the result by folder name |
+| `GET /auth/github/login` | anyone | Redirect to GitHub (state parameter stored server-side) |
+| `GET /auth/github/callback` | anyone | Complete sign-in, set session cookie, redirect to the SPA |
+| `POST /auth/logout` | signed in | End session |
+| `GET /me` | signed in | Current user, roles, CSRF token |
+| `GET /me/apps` | signed in | Own apps, all statuses |
+| `POST /apps` | signed in | Create draft (FR-8, FR-9) → 201 |
+| `PATCH /apps/{slug}` | provider | Update fields |
+| `POST /apps/{slug}/publish` · `/unpublish` | provider | Status change; 409 if not allowed from current status |
+| `DELETE /apps/{slug}` | provider | Drafts only, else 409 |
+| `POST /admin/apps/{slug}/takedown` | admin | `{ reason }` |
+| `POST /admin/apps/{slug}/restore` | admin | Back to `unpublished` |
+| `GET /admin/audit?target_id=&actor_id=&page=` | admin | Audit events |
 
-Mismatches are handled on purpose. A box marked `has_api` with no router module stops the backend at startup with an `ImportError` naming the module — loud, early, and obvious. A box with no frontend component shows the placeholder (FR-7). A box module or component folder with no catalog entry is simply never reached.
+Non-owners get **404** for another provider's unpublished app (no existence leak) and **403** for writes on a published app they do not own.
 
-Shell code and box code live in separate folders on both sides — `app/routers/` versus `app/boxes/` in the backend, `components/` and `pages/` versus `boxes/` in the frontend — so a box slug can never collide with a shell module. A box called `health` would load `app/boxes/health.py`, not the health check.
+### 4.3 Reserved (shape sketched, not built)
 
----
-
-## 4. Backend design
-
-### 4.1 Files
-
-```
-backend/
-├── pyproject.toml          # fastapi, uvicorn[standard]; dev: ruff
-├── uv.lock
-└── app/
-    ├── main.py             # FastAPI(); mounts shell routers, then loops BOXES for box modules
-    ├── catalog.py          # DOMAINS and BOXES as lists of Pydantic models
-    ├── schemas/
-    │   └── catalog.py      # Domain, Box, Status
-    ├── routers/            # shell endpoints only
-    │   ├── catalog.py      # /api/domains, /api/boxes
-    │   └── health.py       # /api/health
-    └── boxes/              # one module per box with a backend
-        └── hello_echo.py   # /api/echo — owns its own request/response models
-```
-
-A box's request and response models live in the box's own module in `app/boxes/`, not in `schemas/`, so deleting the box deletes its models too. `schemas/` holds only shell-level models.
-
-### 4.2 Models
-
-```python
-Status = Literal["planned", "building", "done"]
-
-class Domain(BaseModel):
-    id: str          # "cs", "se", "ai-data", "cloud", "it-sec", "craft"
-    title: str
-    blurb: str
-    order: int
-
-class Box(BaseModel):
-    slug: str        # kebab-case; equals the URL segment and the frontend folder name
-    title: str
-    description: str # one sentence, shown in the sidebar tooltip and box header
-    domain: str      # must match a Domain.id
-    subdomain: str   # must be one of that domain's sub-domains in INTENT.md
-    status: Status
-    has_api: bool = False  # true → main.py mounts app/boxes/<slug_with_underscores>.py
-```
-
-The mounting loop in `main.py` is the whole mechanism, and it should stay this short:
-
-```python
-for box in BOXES:
-    if box.has_api:
-        module = importlib.import_module(f"app.boxes.{box.slug.replace('-', '_')}")
-        app.include_router(module.router, prefix="/api")
-```
-
-`catalog.py` checks at import time that every `Box.domain` exists in `DOMAINS` and that slugs are unique, and raises on startup if not. That is two `assert`-style checks, not a framework.
-
-### 4.3 Seed data
-
-`DOMAINS`, in order:
-
-| order | id | title | blurb |
-|---|---|---|---|
-| 1 | `cs` | Computer Science | How computers and networks work underneath. |
-| 2 | `se` | Software Engineering | Writing, structuring and shipping software. |
-| 3 | `ai-data` | AI & Data | Storing, analysing and learning from data. |
-| 4 | `cloud` | Cloud | Running software on other people's computers. |
-| 5 | `it-sec` | IT & Security | Operating systems and keeping them safe. |
-| 6 | `craft` | Practice & Craft | How this project itself is built. |
-
-`BOXES`:
-
-| slug | title | description | domain | subdomain | status | has_api |
-|---|---|---|---|---|---|---|
-| `hello-echo` | Hello / Echo | Send text to the backend and see it come back. | `se` | Architecture & Design | `done` | `true` |
-
-### 4.4 Endpoints
-
-| Method and path | Request | 200 response | Errors |
-|---|---|---|---|
-| `GET /api/health` | — | `{"status": "ok"}` | — |
-| `GET /api/domains` | — | `list[Domain]`, sorted by `order` | — |
-| `GET /api/boxes` | — | `list[Box]`, in catalog order | — |
-| `POST /api/echo` | `{"text": str}` | `{"text": str, "length": int, "received_at": str}` | 422 |
-
-Echo rules: `text` is trimmed, then must be 1–500 characters (Pydantic `Field(min_length=1, max_length=500)` after a strip validator). `length` counts characters of the trimmed text. `received_at` is ISO 8601 in UTC, e.g. `2026-12-11T10:42:07Z`.
-
-Errors use FastAPI's default 422 body. The frontend reads `detail[0].msg` for the inline message.
+M1: `POST /apps/{slug}/releases`, `GET /apps/{slug}/releases`, `GET /releases/{id}/bundle`. M2/M3: `POST /instances`, `GET /instances`, `GET /instances/{id}`, `POST /instances/{id}/start|stop|restart`, `DELETE /instances/{id}`, `GET /instances/{id}/logs`; `POST /deployment-targets`, `DELETE /deployment-targets/{id}`.
 
 ---
 
-## 5. Frontend design
+## 5. Frontend
 
-### 5.1 Files
+### 5.1 Routes
 
-```
-frontend/src/
-├── main.js                 # createApp, router, global CSS import
-├── App.vue                 # AppLayout
-├── api.js                  # getBoxes(), postEcho(text) — thin fetch wrappers
-├── styles/
-│   └── tokens.css          # colours, type, spacing; light + dark
-├── router/
-│   └── index.js            # routes below
-├── components/
-│   ├── AppLayout.vue       # sidebar + main grid
-│   ├── AppSidebar.vue      # wordmark, box list, error state
-│   ├── StatusBadge.vue
-│   └── BoxHeader.vue       # title, description, domain · sub-domain
-├── pages/
-│   ├── HomePage.vue
-│   ├── BoxPage.vue         # looks up slug, renders component or placeholder
-│   └── NotFoundPage.vue
-└── boxes/
-    ├── registry.js         # import.meta.glob("./*/index.vue") → { slug: loader }
-    └── hello-echo/
-        └── index.vue
-```
-
-### 5.2 Routes and data flow
-
-| Path | Component | Notes |
+| Path | Page | Guard |
 |---|---|---|
-| `/` | `HomePage` | |
-| `/box/:slug` | `BoxPage` | |
-| `/:pathMatch(.*)*` | `NotFoundPage` | |
+| `/` | Home: what DevBox.ai is, search box, featured categories | — |
+| `/apps` | Marketplace: search, filters, paginated cards | — |
+| `/apps/:slug` | App detail | — |
+| `/provider/apps` | My apps table | signed in |
+| `/provider/apps/new` | Register an app | signed in |
+| `/provider/apps/:slug/edit` | Edit, publish, unpublish, delete | signed in (server checks ownership) |
+| `/admin` | Takedowns and audit log | admin |
+| `/:pathMatch(.*)*` | Not found | — |
 
-- `App.vue` fetches `GET /api/boxes` once on mount and passes the list to `AppSidebar` and to pages as a prop. No store (state stays component-local, per question 3).
-- `BoxPage` finds the box by slug in that list. Not in the list → render `NotFoundPage`. In the list but not `done`, or no `boxes/<slug>/index.vue` → placeholder (FR-7). Otherwise render the component from `registry.js` via `defineAsyncComponent`, so each box is a separate chunk.
-- While the catalog is loading, the sidebar shows three grey placeholder rows and `BoxPage` shows nothing. No spinner.
-- `api.js` throws on non-2xx; callers catch and show their own message.
+Sign-in is a link to `/api/v1/auth/github/login`; after the callback, the SPA loads `GET /me` into the Pinia session store.
 
-### 5.3 Visual design
+### 5.2 Behaviour
 
-All values live as custom properties in `tokens.css`. Components never use a raw hex value.
+- Filters and pagination live in the query string, so every view is shareable.
+- Forms validate on the client for fast feedback, and display the server's 422 messages per field.
+- Loading, empty and error states for every data view; a failed request offers **Try again**.
+- After any write, the relevant list is refetched; no optimistic updates in M0.
 
-**Type** — from Google Fonts, loaded with one `<link>` in `index.html` (with `preconnect` and `display=swap`).
+---
+
+## 6. Visual design
+
+All values live as custom properties in `src/styles/tokens.css`; the component library is themed from them. Components never use a raw hex value.
+
+**Type** — Google Fonts, one `<link>` with `preconnect` and `display=swap`.
 
 | Token | Font | Fallback | Used for |
 |---|---|---|---|
 | `--font-sans` | Instrument Sans 400, 500, 600 | `system-ui, sans-serif` | Everything by default |
 | `--font-serif` | Instrument Serif 400 italic | `Georgia, serif` | The tagline only |
-| `--font-mono` | JetBrains Mono 400 | `ui-monospace, monospace` | Slugs, domain IDs, echo output, length, timestamps |
-
-Sizes: 13 (badge, label), 15 (body, sidebar items), 20 (box description), 28 (page title), 36 (home heading). Line height 1.5 for body, 1.2 for headings. Weights: 400 body, 500 sidebar items and buttons, 600 headings.
+| `--font-mono` | JetBrains Mono 400 | `ui-monospace, monospace` | Slugs, tags, licence ids, timestamps |
 
 **Colour**
 
@@ -289,92 +211,56 @@ Sizes: 13 (badge, label), 15 (body, sidebar items), 20 (box description), 28 (pa
 | `--info` | `#0C617D` | `#27BAEA` | Links, focus ring |
 | `--alert` | `#C8113D` | `#F4809C` | Error text and error fills |
 
-Ratios are measured against `--bg`, the harder of the two surfaces.
+White text on Cerulean or Raspberry uses the darker fills `#0C617D` and `#C8113D` below 18.66px bold / 24px regular (brand values fail WCAG AA there). Dark mode follows `prefers-color-scheme`.
 
-**Status badges** — three things side by side, so they take the brand's first three colours as fills, with Midnight text in both themes:
+**App status badges** (Midnight text on fill): `published` Sea Green `#06D6A0` · `draft` Marigold `#FFC145` · `unpublished` Sea Mist `#CDD8DB` · `taken_down` Raspberry `#C8113D` with white text.
 
-| Status | Fill | Text | Contrast |
-|---|---|---|---|
-| `done` | Sea Green `#06D6A0` | Midnight | 6.4:1 |
-| `building` | Marigold `#FFC145` | Midnight | 7.5:1 |
-| `planned` | Coral `#F78C6B` | Midnight | 5.1:1 |
+**Layout** — CSS grid `264px 1fr`, 16px gap and padding on `--bg`. Sidebar: sticky `--panel` card, 12px radius, wordmark "DevBox.ai" and tagline *Open-source apps, ready to run* in `--font-serif`. Main: `--panel` card, 12px radius, 32px padding. Below 768px the sidebar collapses to a top bar with a menu button. Spacing scale 4, 8, 12, 16, 24, 32, 48. No gradients, no shadows, no single-edge borders.
 
-Badges are pills: 13px, weight 500, 2px × 8px padding, lowercase label.
-
-**Layout**
-
-- Page: CSS grid, `264px 1fr`, 16px gap, 16px outer padding, on `--bg`.
-- Sidebar: a `--panel` card, 12px radius, no outline, full viewport height minus padding, `position: sticky`. Top: the wordmark "DevBox.ai" (20px, 600) and below it the tagline *A shelf of small experiments* in `--font-serif`. Then the box list.
-- Sidebar item: 8px radius, 8px × 12px padding, title on the left, status badge on the right. Hover: `--bg` fill. **Active:** Sea Green at 18% opacity as a fill, text weight 600. No border on any edge (brand rule).
-- Main: a `--panel` card, 12px radius, 32px padding, content capped at 760px.
-- Below 768px: single column. The sidebar becomes a non-sticky card above the main card, and its list wraps into rows.
-- Spacing scale: 4, 8, 12, 16, 24, 32, 48.
-
-**Controls**
-
-- Primary button (Send): `--primary` fill, `--on-primary` text, 8px radius, 10px × 16px padding, weight 500. Disabled: 40% opacity.
-- Text input: `--bg` fill, no border, 8px radius, 10px × 12px padding. Focused: focus ring.
-- Focus ring on every control: 2px solid `--info` outline with 2px offset.
-- Echo result: a card in `--bg` with the returned text in `--font-mono`, and `length 5 · received 10:42:07 UTC` below in `--ink-muted` mono.
-- Inline error: `--alert` text, 15px, directly under the input.
-
-No gradients, no shadows, no single-edge borders, no full-width rule at the top of the page.
-
-### 5.4 Copy
-
-Plain business English, short labels, no exclamation marks.
+**Copy** — plain business English, short labels, no exclamation marks.
 
 | Place | Text |
 |---|---|
 | Home heading | DevBox.ai |
-| Home body | Small, self-contained projects, each teaching one idea. Pick one from the sidebar. |
-| Home count | 1 box so far. / N boxes so far. |
-| Placeholder | This box has not been built yet. |
-| Not found | There is no box called `nope`. · Back to home |
-| Sidebar error | Could not load boxes. · Try again |
-| Echo label / button | Text to send · Send · Sending… |
-| Echo empty result | Nothing sent yet. |
-
----
-
-## 6. Adding and removing a box
-
-**To add** a box with slug `my-box`:
-
-1. Create `frontend/src/boxes/my-box/index.vue`.
-2. If it has a backend: create `backend/app/boxes/my_box.py` exporting `router`.
-3. Add a `Box(...)` entry to `BOXES` in `backend/app/catalog.py`, with `has_api=True` if step 2 applies.
-
-Step 3 is the only edit to a shared file. A box can be listed as `planned` with only step 3 done (and `has_api` false); it then shows the placeholder.
-
-**To remove** it: delete its frontend folder and backend module, and its catalog entry. Removing only the entry hides the box without deleting its code.
+| Home body | Find open-source apps, try them, and run your own. Free, always. |
+| Empty search | No apps match these filters. · Clear filters |
+| Sign in | Sign in with GitHub |
+| Register | Register an app |
+| Draft notice | This app is a draft. Only you can see it. |
+| Takedown notice | This app was taken down by an administrator: *reason* |
+| Not found | There is no app called `slug`. · Back to marketplace |
+| Load error | Could not load apps. · Try again |
 
 ---
 
 ## 7. Build order
 
-Each step is meant to fit one review sitting, and matches "Next up" in `STATUS.md`.
+Each step is one reviewable pull request with its tests, and matches "Next up" in `STATUS.md`.
 
-1. Install `uv`.
-2. Scaffold `backend/` with `GET /api/health`.
-3. `catalog.py`, schemas, `GET /api/domains`, `GET /api/boxes`.
-4. Scaffold `frontend/` (Vue 3 + Vite, JavaScript, ESLint + Prettier, Vue Router), with the Vite proxy and `tokens.css`.
-5. Layout, sidebar, home, not-found and placeholder pages.
-6. Hello / Echo, both sides.
-7. `README.md`; run the acceptance list in §2.3.
+1. Decide the component library (`INTENT.md` question 30); install `uv`; register a GitHub OAuth app for development.
+2. Repo skeleton: `compose.yaml` (Postgres), `.env.example`, CI workflow with all gates, `README.md` stub.
+3. Backend skeleton: config, database session, Alembic, `GET /health`, test harness against Postgres.
+4. Categories and apps tables, seed, public catalog endpoints with search and pagination.
+5. Frontend skeleton: Vue + TS + Vite, router, Pinia, component library themed by `tokens.css`, generated API client, sidebar layout.
+6. Marketplace and app detail pages; Playwright smoke test.
+7. GitHub sign-in, sessions, CSRF, `GET /me`, session store.
+8. Provider flows: register, edit, publish, unpublish, delete; cross-tenant tests.
+9. Admin takedown/restore, audit log endpoint and page.
+10. Security review of M0 against `SECURITY.md` T1–T4, T10, T11; README complete; acceptance list §2.3.
 
 ---
 
 ## 8. Traceability
 
-| `INTENT.md` says | Covered by |
+| `INTENT.md` / `SECURITY.md` says | Covered by |
 |---|---|
-| Sidebar + content SPA, URL reflects the box | FR-1, FR-4, FR-5 |
-| Sidebar served by the backend | FR-2, FR-11 |
-| Hello / Echo proves the request path | FR-13 – FR-15 |
-| `/docs` available | FR-16 |
-| One-command startup, newcomer can follow README | NFR-2, §2.3 |
-| Self-contained and removable boxes | NFR-5, §6 |
-| `status` shows the roadmap | FR-3, FR-7 |
-| Flat sidebar until ~8 boxes | §5.3 (no grouping), FR-11 |
-| No state library, database, auth, Docker | §1 Out, §5.2 |
+| Browse and search the catalog | FR-2 – FR-5 |
+| Providers register and manage listings | FR-8 – FR-11 |
+| Only open-source apps | FR-8 (OSI licence, repo URL required) |
+| Admin / moderator role | FR-12 |
+| Auditability | FR-13 |
+| T1 account takeover | FR-6, NFR-2, NFR-4 |
+| T2 cross-tenant access | NFR-1, NFR-9, §4.2 |
+| T3 CSRF / XSS | NFR-3, NFR-5, FR-5 (sanitised Markdown) |
+| T10 / T11 secrets and dependencies | NFR-8, `TECH_STACK.md` §7 |
+| Room for releases and instances | §3.3, §4.3 |

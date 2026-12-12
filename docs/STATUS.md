@@ -4,52 +4,55 @@ _Last updated: 2026-12-12_
 
 ## Current phase
 
-**Phase 0 — shell + read-only catalog.** Planning restarted on 2026-12-12, when the intent changed from in-repo learning "boxes" to an application marketplace (`PROMPT_LOG.md` #014). No code written yet.
+**M0 — Catalog and accounts.** Planning. On 2026-12-12 DevBox.ai was re-founded as a real product — an open-source app marketplace with public demo and private instance deployment (`PROMPT_LOG.md` #015). No code written yet.
 
 ## Milestones
 
-| Phase | Scope | State |
+| Milestone | Scope | State |
 |---|---|---|
-| 0 | Shell + read-only catalog; Hello / Echo launchable | Planning |
-| 1 | Registration — SQLite, provider forms, tests | Not started |
-| 2 | Accounts and roles — sign-in, provider vs. user, Pinia | Not started |
-| 3 | First app built in another technology | Not started |
+| M0 | Catalog and accounts — browse, search, GitHub sign-in, provider listings, admin takedown, audit log | Spec drafted, awaiting review |
+| M1 | Packaging and self-host — releases, `devbox.yaml`, image digests, Compose bundle | Not started |
+| M2 | Public demo instances — DevBox-hosted Kubernetes, isolation, quotas, expiry | Not started |
+| M3 | Private instances in the user's own cloud — federated credentials, per-cloud adapters | Not started |
+| M4 | Operate at scale — more clouds, upgrades, backups, metrics | Not started |
 
 ## Done
 
-- [x] Repo initialised, `AGENTS.md` written — update triggers for all docs plus the prompt-logging rules
-- [x] `docs/PROMPT_LOG.md` — verbatim log of every prompt, one entry per task, with turn-level context
-- [x] Intent re-founded as an app marketplace — `INTENT.md`, `TECH_STACK.md` and `STATUS.md` rewritten; questions 15–19 resolved (roles, launch, taxonomy, Hello / Echo, AI-native SDLC kept); 6, 7, 8, 13, 14 superseded
-- [x] Carried over from the box design and still valid: Vue 3 + Vite + JavaScript, Vue Router (history mode), plain CSS + brand tokens and fonts, FastAPI + Pydantic v2 + Uvicorn, `uv`, Ruff / ESLint / Prettier, testing trigger, version policy
-
-_History:_ entries #001–#013 in `PROMPT_LOG.md` built the earlier box design — intent, stack, requirements interview, domain taxonomy, `SPEC.md` and its cross-check.
+- [x] Repo initialised; `AGENTS.md` with documentation and prompt-logging rules
+- [x] `docs/PROMPT_LOG.md` — verbatim log of every prompt, one entry per task
+- [x] Product re-founding (#015): `INTENT.md`, `TECH_STACK.md`, `SPEC.md` (M0) and `STATUS.md` rewritten; `SECURITY.md` created; `AGENTS.md` given engineering standards and infrastructure guardrails. Decisions: DevBox-hosted public demos (Q24); self-host bundle then user's own cloud for private instances (Q25); cloud chosen by users (Q26); TypeScript + component library (Q27); prompt log and AI-native SDLC kept as engineering practice (Q19)
+- [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Superseded
 
-- `docs/SPEC.md` — specified Phase 0 of the box design. Marked superseded; to be rewritten for the marketplace before scaffolding. Its visual-design section (§5) mostly carries over.
+- #001–#013 — the learning "boxes" design (six domains, box shell, Hello / Echo inside the portal)
+- #014 — the learning marketplace (seeded catalog, launch links, SQLite in Phase 1, JavaScript, hand-written CSS)
 
 ## Decisions that unblock scaffolding
 
-- **Portal = Vue + FastAPI; apps = any stack.** The app record is the only contract
-- **Apps are data, not code** — Phase 0 catalog is seeded in `backend/app/catalog.py`
-- **Launch = new tab to `launch_url`**; no iframe, no proxy
-- **Categories + tech tags** — five categories, free-form lowercase tags
-- **Hello / Echo is a separate process** in `apps/hello-echo/`, port 8001
-- **Frontend language: JavaScript**; **styling: hand-written CSS**; **lint + format from scaffold time**
-- **Python env: `uv`** — **must be installed on the dev machine first**
-- **Tests: none in Phase 0** — mandatory from Phase 1
+- **Vue 3 + TypeScript + Vite + Pinia**, component library themed with brand tokens — **library still to choose (Q30)**
+- **FastAPI + Postgres + SQLAlchemy 2.x + Alembic**, API under `/api/v1`
+- **GitHub OAuth** sign-in with server-side sessions (Proposed)
+- **Tests and CI from the first commit** — all gates in `TECH_STACK.md` §7
+- **Docker Compose** for local Postgres (Docker 29.7.2 installed)
+- **`uv`** — **must be installed on the dev machine first**
 
 ## Next up
 
-- [ ] Rewrite `docs/SPEC.md` for the marketplace Phase 0
-- [ ] Install `uv` on the dev machine
-- [ ] Scaffold `frontend/` — Vue 3 + Vite, JavaScript, ESLint + Prettier
-- [ ] Scaffold `backend/` — FastAPI + Uvicorn via `uv`, with `GET /api/health`
-- [ ] `backend/app/catalog.py` — `CATEGORIES` + `APPS` seed; `GET /api/categories`, `GET /api/apps` (search + filters), `GET /api/apps/{slug}`
-- [ ] Sidebar layout + Vue Router — Home, Browse, App detail, Not found
-- [ ] `apps/hello-echo/` — sample app on port 8001, seeded in the catalog with its `launch_url`
-- [ ] `README.md` — one-command startup for the portal frontend, portal backend and Hello / Echo
+Matches `SPEC.md` §7.
 
-## Not started
+- [ ] Owner review of `SPEC.md` (M0) and `SECURITY.md`
+- [ ] Choose the component library (Q30); install `uv`; register a development GitHub OAuth app
+- [ ] Repo skeleton — `compose.yaml`, `.env.example`, CI workflow, `README.md` stub
+- [ ] Backend skeleton — config, DB, Alembic, `GET /api/v1/health`, test harness
+- [ ] Catalog tables, seed categories, public catalog endpoints
+- [ ] Frontend skeleton — TS, router, Pinia, themed component library, generated API client, sidebar
+- [ ] Marketplace and app detail pages
+- [ ] GitHub sign-in, sessions, CSRF
+- [ ] Provider flows with cross-tenant tests
+- [ ] Admin takedown and audit log
+- [ ] M0 security review and acceptance run
 
-Phases 1–3. See "Explicitly out of scope for now" in `docs/TECH_STACK.md`.
+## Open questions blocking later milestones
+
+Q29 hosting and demo budget (before launch / M2) · Q31 job runner (M2) · Q32 IaC tool (M3) · Q33 first cloud adapter (M3) · Q34 moderation and terms (before launch) · Q36 DevBox.ai's own licence (before the repo is public as a product).

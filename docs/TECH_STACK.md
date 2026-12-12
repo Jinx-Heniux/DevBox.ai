@@ -1,280 +1,212 @@
 # Tech Stack: DevBox.ai
 
-> Companion to [`INTENT.md`](./INTENT.md). This file records **what we use and why**. Update it whenever a dependency, tool, or version decision enters or leaves the project.
+> Companion to [`INTENT.md`](./INTENT.md) and [`SECURITY.md`](./SECURITY.md). This file records **what we use and why**. Update it whenever a dependency, tool, or version decision enters or leaves the project.
 >
-> **Nothing is installed yet.** Everything below marked _Decided_ is a commitment; _Proposed_ is a default we will adopt unless a reason appears; _Open_ is an unresolved question tracked in `INTENT.md`.
+> **Nothing is installed in the repo yet.** _Decided_ is a commitment; _Proposed_ is a default we will adopt unless a reason appears; _Open_ is an unresolved question tracked in `INTENT.md`. The milestone column says when a component is first needed — nothing is introduced earlier.
 >
-> DevBox.ai is the **host platform**: everything in this file describes the portal unless it says otherwise. Registered applications may use any stack; §4 says what the portal requires of them, which is very little.
+> Re-founded 2026-12-12 for the real product (`PROMPT_LOG.md` #015). Choices whose only justification was learning have been revisited.
 
 ---
 
 ## 1. At a glance
 
-| Layer | Choice | Status |
-|---|---|---|
-| Frontend framework | Vue 3 (Composition API, `<script setup>`) | **Decided** |
-| Frontend build tool | Vite | **Decided** |
-| Frontend language | JavaScript (ES modules) | **Decided** |
-| Routing | Vue Router 4 (`createWebHistory`) | **Decided** |
-| State management | none until Phase 2 → Pinia | **Decided** (trigger) |
-| Styling | plain CSS + CSS custom properties | **Decided** |
-| Fonts | Instrument Sans, Instrument Serif, JetBrains Mono via Google Fonts `<link>` | **Decided** |
-| HTTP client | `fetch` (native) | Proposed |
-| Backend framework | FastAPI | **Decided** |
-| Backend language | Python 3.12 | **Decided** |
-| ASGI server | Uvicorn (`uvicorn[standard]`) | **Decided** |
-| Validation / schemas | Pydantic v2 (via FastAPI) | **Decided** |
-| Python env + packages | `uv` (+ `pyproject.toml`, `.python-version`) | **Decided** |
-| Lint + format | Ruff (backend); ESLint + Prettier (frontend) | **Decided for Phase 0** |
-| Database | seeded in-code catalog in Phase 0 → SQLite in Phase 1 | **Decided** |
-| ORM | SQLModel or SQLAlchemy 2.x | Open — chosen at Phase 1 |
-| Auth | Phase 2; approach open | Deferred |
-| Testing (frontend) | Vitest | Proposed, from Phase 1 |
-| Testing (backend) | pytest + `httpx` / `TestClient` | Proposed, from Phase 1 |
-| Version control | Git + GitHub | **Decided** |
-| CI | GitHub Actions | Deferred |
-| Containers | Docker | Deferred |
-| Deployment | host undecided | Deferred to a future milestone |
-| AI agent | Claude Code | **Decided** |
-| **Registered apps** | any stack; the app record is the only contract | **Decided** |
-| **Sample app (Hello / Echo)** | FastAPI + plain HTML, separate process, port 8001 | **Decided** |
+| Layer | Choice | Status | Needed from |
+|---|---|---|---|
+| Frontend framework | Vue 3 (Composition API, `<script setup>`) | **Decided** | M0 |
+| Frontend language | **TypeScript** (strict) | **Decided** | M0 |
+| Build tool | Vite | **Decided** | M0 |
+| Routing | Vue Router 4 (`createWebHistory`) | **Decided** | M0 |
+| State | Pinia | **Decided** | M0 |
+| UI components | a Vue component library, themed with brand tokens | **Decided**; library _Open_ (Q30) | M0 |
+| Styling | CSS custom properties (`tokens.css`) + library theming | **Decided** | M0 |
+| Fonts | Instrument Sans, Instrument Serif, JetBrains Mono | **Decided** | M0 |
+| API client | generated from OpenAPI (`openapi-typescript` + `openapi-fetch`) | Proposed | M0 |
+| Backend framework | FastAPI | **Decided** | M0 |
+| Backend language | Python 3.12 | **Decided** | M0 |
+| ASGI server | Uvicorn (`uvicorn[standard]`) | **Decided** | M0 |
+| Validation | Pydantic v2 (+ `pydantic-settings` for config) | **Decided** | M0 |
+| Python env + packages | `uv` | **Decided** | M0 |
+| Database | **PostgreSQL** | **Decided** | M0 |
+| ORM + migrations | SQLAlchemy 2.x (async) + Alembic | **Decided** | M0 |
+| Authentication | OAuth 2.0 / OIDC sign-in, **GitHub first**, via Authlib; server-side sessions | Proposed | M0 |
+| Containers (dev) | Docker + Docker Compose | **Decided** | M0 |
+| CI | GitHub Actions | **Decided** | M0 |
+| Lint + format | Ruff, mypy (backend); ESLint, Prettier, `vue-tsc` (frontend) | **Decided** | M0 |
+| Testing | pytest + httpx; Vitest + Vue Test Utils; Playwright (e2e) | **Decided** | M0 |
+| App packaging | OCI image (by digest) + `devbox.yaml` manifest | **Decided** | M1 |
+| Self-host bundle | generated Docker Compose file | **Decided** | M1 |
+| Image scanning | Trivy | Proposed | M1 |
+| Job queue / workflows | ARQ or Celery (Redis), or Temporal | _Open_ (Q31) | M2 |
+| Demo runtime | Kubernetes + gVisor sandbox, ingress + cert-manager | Proposed | M2 |
+| Cloud adapters | OpenTofu or Pulumi, one adapter per cloud | _Open_ (Q32) | M3 |
+| Secrets manager | e.g. Vault or the hosting cloud's KMS | _Open_ | M3 |
+| Observability | OpenTelemetry, Prometheus, Grafana; structured JSON logs | Proposed | M2 |
+| Hosting of DevBox itself | undecided | _Open_ (Q29) | before launch |
+| AI agent (builds the repo) | Claude Code | **Decided** | — |
 
 ---
 
 ## 2. Frontend
 
-### Vue 3 — **Decided**
+### Vue 3 + Vite — **Decided**
 
-The framework for the portal SPA.
+The portal SPA. Composition API with `<script setup lang="ts">`. Vite provides the dev server, the `/api` proxy and the production build.
 
-- Use the **Composition API** with `<script setup>` — this is current idiomatic Vue, and skills transfer to React hooks more readily than the old Options API.
-- **Why Vue over React/Svelte/Angular:** single-file components keep template, logic, and style in one readable unit; the learning curve is gentle; the official router and state libraries mean fewer ecosystem decisions to make while learning. Learning Vue is also one of the two reasons the portal exists (`INTENT.md`).
+### TypeScript — **Decided** (2026-12-12)
 
-### Vite — **Decided** (2026-12-11)
+Strict mode. Supersedes the 2026-12-10 JavaScript decision, which was made to keep learning friction low. A product UI with forms, tables and an evolving API contract benefits from type checking; `vue-tsc` runs in CI.
 
-Dev server and build tool. Effectively the default for new Vue projects (`npm create vue@latest`). Gives instant hot-module reload and a dev proxy, which we use to forward `/api/*` to FastAPI so the browser sees one origin and CORS stays out of Phase 0.
+**Typed API contract.** FastAPI's OpenAPI schema is the source of truth. Frontend types are generated from it (`openapi-typescript`), and calls go through a thin typed client (`openapi-fetch`, Proposed). A backend contract change that breaks the frontend fails the build.
 
-The portal uses Vite for its dev server, `/api` proxy and build, and nothing more. The box discovery of the earlier design (`import.meta.glob`) is gone, so Vite could be replaced without rewriting app code.
+### Component library — **Decided in principle**, library _Open_ (question 30)
 
-### JavaScript — **Decided** (2026-12-10)
+Supersedes the 2026-12-10 "hand-written CSS, no library" decision. The product needs data tables, forms with validation, dialogs, steppers and toasts; building these accessibly by hand is not where effort should go.
 
-Plain JavaScript with ES modules, not TypeScript. Scaffold with `npm create vue@latest` and decline TypeScript. Applies to the portal only; registered apps choose their own language.
+Requirements for the choice: Vue 3 + TypeScript support, theming that can consume `tokens.css`, accessible components (keyboard, ARIA), a data table with sorting and pagination, active maintenance. Candidates: PrimeVue, Vuetify, Naive UI, Element Plus.
 
-- **Why:** fewer moving parts and a faster route to a working screen. Vue's own documentation and tutorials assume JS, so there is no translation step while learning the framework itself.
-- **What we give up:** typed API responses would have caught frontend/backend drift at build time. Instead the contract is enforced by the backend's Pydantic response models and the OpenAPI schema at `/docs` — read by a human, not by a compiler.
-- **The migration could be a lesson.** Converting the portal to TypeScript later teaches more than starting there would, because the before-and-after is visible.
+### Styling and brand — **Decided**
 
-Resolved as open question #1 in `INTENT.md`.
+Brand tokens from the `brand` skill stay: colours, fonts, contrast fixes and dark mode via `prefers-color-scheme`, all defined as CSS custom properties in `src/styles/tokens.css` (values in `SPEC.md` §6). The component library is themed from those tokens; components never use raw colour values. Fonts load from Google Fonts via `<link>` (self-hosting reconsidered before launch for privacy).
 
-### Vue Router 4 — **Decided** (2026-12-11)
+### Vue Router 4 + Pinia — **Decided**
 
-Every page has a route, so the URL always reflects what is on screen. Makes links shareable and reloads behave correctly.
-
-- Routes: `/` (Home), `/apps` (Browse), `/apps/:slug` (App detail), and the catch-all `/:pathMatch(.*)*` for the not-found page.
-- Search and filters are **query parameters** (`/apps?q=&category=&tech=`), so a filtered view is a shareable URL.
-- **Launch is not a route.** It is an external link to the app's own URL (§4).
-- **HTML5 history mode** (`createWebHistory`), so URLs are `/apps/hello-echo` rather than `/#/apps/hello-echo`. History mode needs the server to answer every unknown path with `index.html`. Vite's dev server does this already. **Any future static host must be configured with an SPA fallback** — a known item for deployment (question 12 in `INTENT.md`).
-
-### State management — **none until Phase 2**
-
-Component-local state plus props/events is sufficient for a read-only catalog and for forms. **Pinia** is the Vue-native choice once state must survive navigation between pages — concretely, the signed-in session introduced in Phase 2. Adding it before then is boilerplate without benefit. Resolved as question #3 in `INTENT.md`.
-
-### Styling — plain CSS, **Decided** (2026-12-10)
-
-Scoped CSS in single-file components, with CSS custom properties for a small design-token set (colours, spacing, font sizes) so a later theme switch is a variable change.
-
-The tokens live in **one global stylesheet, `src/styles/tokens.css`**, imported once in `main.js`. It defines the light values on `:root` and redefines them inside `@media (prefers-color-scheme: dark)`, so dark mode is handled entirely there. Everything else is scoped CSS that refers to tokens and never to raw colour values. Token values are listed in `SPEC.md` §5.3.
-
-- **Why not Tailwind/a component library:** writing the sidebar layout by hand with flexbox/grid teaches layout; a library would hide exactly the thing worth learning. A UI library becomes reasonable once a feature needs complex widgets (data tables, date pickers) — and adopting it is then that feature's lesson, not a shortcut taken up front.
-
-Resolved as open question #2 in `INTENT.md`.
-
-### Fonts — Google Fonts `<link>`, **Decided** (2026-12-11)
-
-Instrument Sans (headings and body), Instrument Serif (tagline only) and JetBrains Mono (code, numbers, identifiers), as set by the project `brand` skill. Loaded with one `<link>` in `index.html`: no npm dependency, but a third-party request per page load and system fallback fonts when offline. Self-hosting through `@fontsource/*` packages was considered and not taken.
-
-### HTTP — _Proposed: native `fetch`_
-
-No `axios` until something concretely needs it (interceptors, upload progress). `fetch` is in the platform and is what the knowledge transfers to.
+History-mode routing; every page has a URL. Route guards protect provider and admin areas (the server still authorises every request). Pinia holds the session (current user and roles) from M0.
 
 ---
 
 ## 3. Backend
 
-### FastAPI — **Decided**
+### FastAPI, Pydantic v2, Uvicorn, Python 3.12, `uv` — **Decided**
 
-The portal's JSON API.
+FastAPI is the control-plane API. Pydantic models validate every request and declare every response, so the OpenAPI schema is an accurate contract. Configuration comes from environment variables through `pydantic-settings`; `.env` is git-ignored, `.env.example` committed. `uv` manages Python, the environment and dependencies, with `pyproject.toml`, `.python-version` and `uv.lock` committed.
 
-- **Why:** Pydantic models give request/response validation for free; OpenAPI docs are generated automatically at `/docs`, which doubles as a hand-testing UI; async support is built in; the type-hint-driven style teaches modern Python. Learning FastAPI is the other reason the portal exists.
+### PostgreSQL + SQLAlchemy 2.x + Alembic — **Decided** (2026-12-12)
 
-### Python 3.12 — **Decided**
+Postgres from M0, not SQLite: multi-user data, concurrent workers (M2), transactional instance state, JSON columns for manifests, and full-text search for the catalog. SQLAlchemy 2.x in async mode; every schema change is an Alembic migration, reviewed like code. Locally, Postgres runs in Docker Compose.
 
-3.12.3 is installed on the dev machine. Target 3.12+; use modern syntax (`list[str]`, `X | None`, `match`) rather than legacy `typing` equivalents.
+### Authentication — _Proposed: GitHub OAuth via Authlib_
 
-### Uvicorn — **Decided** (2026-12-11)
+Sign-in with GitHub first (the natural identity for open-source providers); further OIDC providers later. **No passwords stored.** After the OAuth callback, the backend creates a server-side session referenced by an `HttpOnly`, `Secure`, `SameSite=Lax` cookie. A hosted identity service (Keycloak, Auth0) was considered and not taken for M0 — one OAuth provider does not justify running or paying for one. See `SECURITY.md` T1.
 
-The ASGI server. `uvicorn app.main:app --reload` for development. A production server choice (Gunicorn + Uvicorn workers, or similar) is deferred along with deployment.
+### Background work — _Open_ (question 31), needed from M2
 
-Installed as **`uvicorn[standard]`**. The extra adds `uvloop` (faster event loop), `httptools` (faster HTTP parsing) and `watchfiles` (efficient file watching for `--reload`). None of them changes how code is written; plain `uvicorn` would also work.
-
-### Pydantic v2 — **Decided** (2026-12-11)
-
-Arrives with FastAPI. Version 2 specifically (`field_validator`, `StringConstraints`); v1 is not an option. Used for request bodies and response models. Response models are not optional decoration — they are what makes the OpenAPI schema (and therefore the frontend's contract) accurate.
-
-### Environment and package management — `uv`, **Decided** (2026-12-10)
-
-`uv` manages the Python version, the virtual environment, and the dependencies, with `pyproject.toml` + `uv.lock` committed. Not `venv` + `pip` + `requirements.txt`.
-
-- **Why:** one tool instead of three, fast enough that environment management stops being something to think about, and lockfiles by default — so the environment is reproducible rather than approximately reproducible.
-- **The fundamentals are not skipped.** `uv` creates an ordinary `.venv`; virtual environments, lockfiles and dependency resolution are all still on display, just not hand-assembled.
-- **Two projects.** `backend/` (the portal) and `apps/hello-echo/` (the sample app) are separate `uv` projects with separate lockfiles.
-- **Prerequisite:** `uv` is **not yet installed** on the dev machine. Installing it is the first step of backend scaffolding (`curl -LsSf https://astral.sh/uv/install.sh | sh`, or via the distro/pipx).
-- **Pinning Python:** `uv init` writes `requires-python = ">=3.12"` into `pyproject.toml` and a `.python-version` file; both are committed, so every machine resolves the same interpreter.
-- **Commands:** `uv sync` to materialise the environment, `uv add <pkg>` to add a dependency, `uv run uvicorn app.main:app --reload` to start the server without activating anything by hand.
-
-Resolved as open question #4 in `INTENT.md`.
-
-### Persistence
-
-**Phase 0:** the catalog is two seed lists, `CATEGORIES` and `APPS`, in `backend/app/catalog.py`.
-
-**Phase 1:** **SQLite**, decided. Registration is the portal's core feature, so persistence is a milestone, not something that waits for a box to need it. The ORM (SQLModel or SQLAlchemy 2.x) is chosen when Phase 1 is specified. The seed lists become initial database rows. Postgres only if something ever justifies it.
+Provisioning, expiry and reconciliation run in workers, never inside HTTP requests. Candidates: ARQ or Celery on Redis (simple), or Temporal (durable, resumable workflows). Decided when M2 is specified. M0 and M1 need no worker.
 
 ---
 
-## 4. Registered applications — any stack — **Decided** (2026-12-12)
+## 4. Packaging and deployment of apps
 
-- **What the portal stores:** the app record (`INTENT.md` → "What an application is"). **What it requires:** a reachable `launch_url`. No SDK, no required endpoints, no required language.
-- **Launch:** `<a href="{launch_url}" target="_blank" rel="noopener noreferrer">`. The browser goes straight to the app, so there is no CORS between the portal and an app, and no portal code runs inside one.
-- **Local ports:** portal frontend `5173`, portal backend `8000`, local apps `8001` and up, one port per app, recorded in its `launch_url`.
-- **Hello / Echo:** `apps/hello-echo/`, its own `uv` project (`pyproject.toml`, `uv.lock`, `.python-version`). One FastAPI file serves an HTML page and `POST /api/echo`. Started with `uv run uvicorn main:app --port 8001`. It shares no code with `backend/`.
-- **Not supported yet:** iframe embedding (deferred), reverse proxy (declined), reachability checks (question 23 in `INTENT.md`), manifest files (question 22).
+### Release = OCI image + `devbox.yaml` — **Decided** (M1)
+
+A release pins a container image **by digest** and attaches a `devbox.yaml` manifest from the app's repository, declaring: ports and the HTTP entrypoint, environment variables and secrets, persistent volumes, resource requests, health check, licence (SPDX) and source URL. The manifest has a versioned JSON Schema; the backend validates it on release.
+
+### Deployment targets
+
+| Target | How | Milestone |
+|---|---|---|
+| **Self-host bundle** | Portal generates a Docker Compose file (and `.env` template) from the manifest; the user runs it | M1 |
+| **Public demo** | DevBox-hosted Kubernetes; one namespace per instance, gVisor runtime class, default-deny network policy, quotas, TTL, per-instance subdomain with TLS | M2 |
+| **User's cloud** | Per-cloud adapter, IaC-driven, using federated short-lived credentials; the user chooses the cloud | M3 |
+
+Hosting **private** instances on DevBox-owned infrastructure is a non-goal (`INTENT.md` question 25).
 
 ---
 
 ## 5. Repository layout
 
-Planned shape for Phase 0.
+Planned shape for M0, with later additions marked.
 
 ```
 DevBox.ai/
 ├── AGENTS.md
-├── README.md                # how to run it (written in Phase 0)
-├── docs/                    # INTENT, TECH_STACK, SPEC, STATUS, PROMPT_LOG
-├── frontend/                # the portal UI — Vue + Vite SPA
+├── README.md
+├── docs/                    # INTENT, TECH_STACK, SPEC, STATUS, SECURITY, PROMPT_LOG
+├── .github/workflows/       # CI: lint, typecheck, test, build, audit, secret scan
+├── compose.yaml             # local dev: postgres (redis from M2)
+├── frontend/
 │   ├── src/
-│   │   ├── main.js          # createApp, router, imports styles/tokens.css
-│   │   ├── App.vue          # sidebar + main-area layout
-│   │   ├── api.js           # thin fetch wrappers
-│   │   ├── styles/          # tokens.css — the one global stylesheet
+│   │   ├── main.ts
+│   │   ├── App.vue          # sidebar + main area
+│   │   ├── api/             # generated OpenAPI types + typed client
+│   │   ├── stores/          # Pinia: session
 │   │   ├── router/
-│   │   ├── components/      # Sidebar, AppCard, CategoryBadge, TechTag, SearchBox
-│   │   └── pages/           # Home, Browse, AppDetail, NotFound
-│   ├── index.html
-│   ├── package.json
-│   └── package-lock.json    # committed, so the install is reproducible
-├── backend/                 # the portal API — FastAPI
+│   │   ├── styles/tokens.css
+│   │   ├── components/
+│   │   └── pages/           # marketplace, app detail, provider, admin, ...
+│   ├── tests/               # Vitest
+│   ├── e2e/                 # Playwright
+│   └── package.json, package-lock.json, tsconfig.json
+├── backend/
 │   ├── app/
 │   │   ├── main.py
-│   │   ├── catalog.py       # CATEGORIES + APPS seed data
-│   │   ├── routers/         # health, categories, apps
-│   │   └── schemas/         # Category, AppSummary, AppDetail
-│   ├── tests/               # from Phase 1
-│   ├── pyproject.toml
-│   ├── .python-version      # committed; pins the interpreter for uv
-│   └── uv.lock              # committed, so the env is reproducible
-└── apps/                    # sample apps — NOT part of the portal
-    └── hello-echo/          # own uv project; port 8001
+│   │   ├── config.py        # pydantic-settings
+│   │   ├── db/              # engine, session, models
+│   │   ├── auth/            # OAuth, sessions, permissions
+│   │   ├── routers/         # health, catalog, apps, me, admin
+│   │   ├── schemas/         # request/response models
+│   │   ├── services/        # business logic, owner-scoped data access
+│   │   └── audit.py
+│   ├── migrations/          # Alembic
+│   ├── tests/
+│   └── pyproject.toml, uv.lock, .python-version
+├── schemas/devbox.schema.json   # manifest schema (M1)
+├── workers/                 # provisioning workers (M2)
+├── deploy/                  # IaC / Helm for DevBox itself and the demo cluster (M2)
+└── examples/
+    └── hello-echo/          # reference app with Dockerfile + devbox.yaml (M1)
 ```
-
-**The rule that matters:** `frontend/` and `backend/` never import from `apps/`, and nothing in `apps/` imports from them. Removed from the old layout: `frontend/src/boxes/` with `registry.js`, `backend/app/boxes/`, and mounting code by slug convention.
 
 ---
 
 ## 6. How the pieces talk
 
-**Development**
+**Local development**
 
 ```
-browser → localhost:5173 (Vite dev server)
-             │
-             ├── app assets, HMR
-             └── /api/* ──proxy──→ localhost:8000 (Uvicorn → FastAPI, the portal API)
-
-browser → localhost:8001 (Hello / Echo) — opened directly by Launch, not through the proxy
+browser → localhost:5173 (Vite) ── /api/* ──proxy──→ localhost:8000 (FastAPI)
+                                                          │
+                                                          └──→ localhost:5432 (Postgres, Docker Compose)
+FastAPI ⇄ github.com (OAuth, using a dev OAuth app registered by the developer)
 ```
 
-Vite's dev proxy forwards `/api/*` to the backend. One origin from the browser's point of view, so **no CORS configuration is needed in Phase 0**. If the frontend is ever served from a different origin than the API, that changes — see open question #12 in `INTENT.md`.
+One origin in development, so no CORS configuration. API routes are versioned under **`/api/v1`**. The M0 contract is in `SPEC.md` §4.
 
-**The Phase 0 contract**
-
-| Endpoint | Request → 200 response |
-|---|---|
-| `GET /api/health` | → `{ "status": "ok" }` |
-| `GET /api/categories` | → `[{ id, title, blurb, order }]` |
-| `GET /api/apps` | optional `q`, `category`, `tech` → `[{ slug, name, summary, category, tech, provider, status }]` |
-| `GET /api/apps/{slug}` | → full record, including `description`, `launch_url`, `repo_url`; unknown slug → **404** `{ "detail": "App not found" }` |
-
-Search matches `q` case-insensitively as a substring of `name`, `summary` and `tech`, and filters combine with AND.
-
-**Errors.** Validation failures return HTTP 422 with **FastAPI's default body**, `{ "detail": [{ "loc", "msg", "type", … }] }`. The frontend relies on that shape (it shows `detail[0].msg`), so it is part of the contract: replacing FastAPI's error handler is a contract change.
-
-**Later.** Phase 1 adds `POST /api/apps`, `PATCH /api/apps/{slug}` and `DELETE /api/apps/{slug}`, with shapes specified in `SPEC.md` at that point. Hello / Echo's own `POST /api/echo` on port 8001 is **not** part of the portal contract.
+**Errors.** Validation failures return FastAPI's default 422 body. Other errors return `{ "detail": "<message>" }` with the appropriate status (401, 403, 404, 409).
 
 ---
 
-## 7. Testing — deferred, with a trigger — **Decided** (2026-12-10)
+## 7. Quality gates
 
-No tests in Phase 0 — the read-only shell is small enough to verify by looking at it. **From Phase 1 (registration) onward, tests are part of "done"**, on the grounds that stored data can be silently corrupted in a way a rendered page cannot. Resolved as open question #9 in `INTENT.md`.
+All run in CI on every pull request and must pass before merge:
 
-- **Backend:** `pytest` with FastAPI's `TestClient`. Test endpoints through HTTP, not internal functions.
-- **Frontend:** `Vitest` with `@vue/test-utils`. Test behaviour users can observe, not implementation details.
-- **End-to-end:** Playwright, if and when there is a flow worth protecting.
+- **Backend:** `ruff check`, `ruff format --check`, `mypy`, `pytest` (against a Postgres service container), Alembic migration check.
+- **Frontend:** `eslint`, `prettier --check`, `vue-tsc --noEmit`, `vitest`, production build.
+- **End-to-end:** Playwright against the composed stack (from the first user-facing flow).
+- **Security:** dependency audit (`pip-audit`, `npm audit`), secret scanning, and from M1 image scanning (Trivy).
+
+**Versions.** Lockfiles (`frontend/package-lock.json`, `backend/uv.lock`) hold exact versions. This file records major versions once installed; changing a major version gets a decision-log row.
 
 ---
 
 ## 8. Tooling and environment
 
-| Tool | Version / choice | Note |
+| Tool | Version | Note |
 |---|---|---|
-| OS | Linux (WSL2 on Windows) | Keep tooling and paths Linux-native |
-| Node.js | v26.13.1 installed | Vue/Vite toolchain |
-| npm | 11.20.0 installed | Package manager; no reason to add pnpm/yarn yet |
-| Python | 3.12.3 installed | Backend runtime |
-| uv | **not installed** | Python env + packages; install before backend scaffolding |
+| OS | Linux (WSL2 on Windows) | Linux-native paths and tooling |
+| Node.js | v26.13.1 installed | Frontend toolchain |
+| npm | 11.20.0 installed | |
+| Python | 3.12.3 installed | |
+| uv | **not installed** | Install before backend scaffolding |
+| Docker | 29.7.2 installed | Local Postgres; image builds |
+| Docker Compose | v5.5.0 installed | |
 | Git | 2.43.0 installed | Remote on GitHub |
-| Editor | user's choice | — |
-| AI agent | Claude Code | Primary implementer; see `AGENTS.md` |
-
-**Code quality tooling — Decided for Phase 0 (2026-12-11), set up at scaffold time.** Consistent formatting matters more when an agent is generating most of the code.
-
-- Frontend: **ESLint + Prettier**, accepted when `npm create vue@latest` offers them. Without TypeScript, the linter is the only automated guard on the frontend.
-- Backend: **Ruff** for linting and formatting (one fast tool replacing Black + isort + Flake8), added as a dev dependency with `uv add --dev ruff`.
-
-**Versions.** The lockfiles — `frontend/package-lock.json` and `backend/uv.lock`, both committed — are the source of truth for exact versions. This file records only the **major version** of each package, filled in when it is first installed; no versions are pinned in the docs before then. Changing a major version is a decision and gets a row in the decision log.
-
-| Package | Major version |
-|---|---|
-| Vue | 3 |
-| Vue Router | 4 |
-| Vite | _on install_ |
-| ESLint / Prettier | _on install_ |
-| FastAPI | _on install_ |
-| Uvicorn | _on install_ |
-| Pydantic | 2 |
-| Ruff | _on install_ |
+| AI agent | Claude Code | See `AGENTS.md` |
 
 ---
 
-## 9. Explicitly out of scope for now
+## 9. Explicitly out of scope
 
-Named so that "we haven't got there yet" is never confused with "we forgot".
-
-Docker / Compose · CI pipelines · Postgres or any hosted database · Redis or caching · background job queues (Celery, ARQ) · server-side rendering (Nuxt) · monorepo tooling · observability and metrics · hosting and domains · Kubernetes · iframe embedding of apps · reverse-proxying apps · app reachability monitoring · ratings, reviews, payments, billing · app manifest files.
-
-Authentication is not on this list: it is Phase 2.
-
-Each could become a later phase, or the lesson of an app.
+Payments, billing or metering of any kind · hosting private instances on DevBox infrastructure · proprietary apps · server-side rendering (Nuxt) · microservices split of the API · multi-region DevBox · organisations and teams (later idea) · in-product AI assistant (question 35).
 
 ---
 
@@ -282,7 +214,7 @@ Each could become a later phase, or the lesson of an app.
 
 Append a row when a status changes from _Open_/_Proposed_ to _Decided_, or when something is replaced.
 
-Rows before 2026-12-12 belong to the box design. They are not edited; rows below say which ones are superseded.
+Rows before 2026-12-12 belong to the earlier learning framings. They are not edited; later rows say which ones are superseded.
 
 | Date | Decision | Rationale |
 |---|---|---|
@@ -312,3 +244,12 @@ Rows before 2026-12-12 belong to the box design. They are not edited; rows below
 | 2026-12-12 | SQLite moves from "when a box needs it" to **Phase 1** | Registration is the core feature |
 | 2026-12-12 | Hello / Echo becomes a separate sample app in `apps/hello-echo/` (FastAPI, port 8001, own `uv` project) | Proves the launch path and the decoupling in Phase 0 |
 | 2026-12-12 | Pinia trigger re-anchored to Phase 2's session | Cross-box state no longer exists as a concept |
+| 2026-12-12 | **Re-founded as a real product** (#015): open-source app marketplace with public demo and private instance deployment. Supersedes the #014 learning-marketplace rows above | Learning is no longer a goal; choices justified only by learning are revisited |
+| 2026-12-12 | Frontend language **TypeScript** (strict), with types generated from OpenAPI | Supersedes the 2026-12-10 JavaScript row. A product UI and an evolving contract need type checking |
+| 2026-12-12 | **Component library** adopted in principle, themed with brand tokens; library open (Q30) | Supersedes the 2026-12-10 plain-CSS row. Tables, forms, dialogs and wizards should not be hand-built |
+| 2026-12-12 | **PostgreSQL + SQLAlchemy 2.x + Alembic from M0**, not SQLite | Supersedes the #014 SQLite row. Multi-user data, concurrent workers, transactional state |
+| 2026-12-12 | Pinia, Docker + Compose, GitHub Actions CI and full test tooling (pytest, Vitest, Playwright) **from M0**; mypy and `vue-tsc` added | Supersedes the 2026-12-09 "no state, no Docker" and 2026-12-10 testing rows. Tests and CI are part of done for a product |
+| 2026-12-12 | Sign-in via **GitHub OAuth** (Authlib), server-side sessions — _Proposed_ | Natural identity for open-source providers; no passwords stored. Hosted identity service not taken for M0 |
+| 2026-12-12 | Apps packaged as **OCI image by digest + `devbox.yaml`**; first private-instance target is a **self-host Compose bundle**, then the **user's own cloud** (cloud chosen by the user) | Decisions 2 and 3 of #015. Zero cost to DevBox first; per-cloud adapters follow demand |
+| 2026-12-12 | **Public demo instances DevBox-hosted** on Kubernetes with gVisor, quotas and TTL — runtime _Proposed_ | Decision 1 of #015. DevBox carries the demo cost (Q29) |
+| 2026-12-12 | API versioned under **`/api/v1`**; repo layout adds `compose.yaml`, `.github/workflows/`, `workers/`, `deploy/`, `examples/`; `apps/` removed | Product API needs a stable versioned contract; layout follows the milestones |

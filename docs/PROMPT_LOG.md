@@ -596,3 +596,55 @@ I approved your plan and please go ahead with my answers to the five decisions: 
 ````
 
 ### Turn 3 — 13:26 CET — drafts approved ("yes, please go ahead")
+
+---
+
+## #015 — Re-found the intent as a real product: an open-source app marketplace with instance deployment
+
+- **Started:** 2026-12-12 13:33 CET
+- **Completed:** 2026-12-12 14:01 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/INTENT.md`, `docs/TECH_STACK.md`, `docs/SPEC.md`, `docs/STATUS.md`, `AGENTS.md`, `docs/SECURITY.md` (new)
+- **Open threads:** owner review of the new `SPEC.md` (M0) and `SECURITY.md` ⏸ pending; component library (Q30) must be chosen before frontend scaffolding; Q29, Q31–Q36 open in `INTENT.md`; committing #014 separately was offered and not answered — #014 and #015 changes are both uncommitted
+- **Notes:** Third re-founding in two days (#001–#013 boxes, #014 learning marketplace, #015 product). Agent-chosen details written without a separate draft review, since the human approved the plan rather than drafts: the eight categories, GitHub OAuth as sign-in, `/api/v1`, M0–M4 milestone cut, M0 requirements and data model, `AGENTS.md` approval rules. These deserve the owner's review
+
+### Turn 1 — 13:33 CET — request
+
+````text
+I need to revise my project intent. 
+
+Previously, the primary intent of the project was to learn technologies. Now, my project intent is no longer about learning; instead, it is purely about creating the DevBox.ai website as a real product.
+
+This DevBox.ai website will function like an application marketplace. App developers and providers can register, showcase, and manage their applications; they can even deploy public app instances for users to try out and use. Users can search for and select registered applications, try out these public app instances, and furthermore, deploy their own private instances of these apps, gaining full control and management rights over them. 
+
+It resembles an e-commerce platform, or more accurately, an open-source cloud portal (such as Microsoft Azure, AWS, Google Cloud, etc.). The difference from traditional cloud platforms is that all these applications are open-source and free. Payment would only be involved if a user chooses to deploy an application instance to a specific cloud platform, where they might need to pay the corresponding hosting/infrastructure fees.
+
+Please read the docs/INTENT.md, AGENTS.md, docs/TECH_STACK.md, docs/SPEC.md, and docs/STATUS.md files to understand the current setup.
+
+Please complete this task in two phases:
+
+Phase 1: Analysis & Design Proposal
+Before modifying any files, please write a brief analysis in the terminal explaining:
+1. The architectural impact of introducing "private instance deployments" (e.g., what does this mean for our backend, containerization, and security?).
+2. How the role of our AI Agents (in AGENTS.md) should shift from "learning guides" to "production deployment assistants/DevOps co-pilots".
+3. A clear checklist of proposed updates for each of the 5 files.
+
+Phase 2: Execution
+Once I review and approve your Phase 1 proposal, you will update all 5 files (INTENT.md, TECH_STACK.md, SPEC.md, STATUS.md, AGENTS.md) to align perfectly with this real-product vision. 
+
+Please show me the Phase 1 proposal now.
+````
+
+### Turn 2 — 13:57 CET — proposal approved, six decisions answered
+
+**Context — proposal the agent made:** DevBox.ai becomes a control plane (job queue + workers, instance state machine, Postgres, auth and tenancy from day one, OCI image + `devbox.yaml` manifest, Kubernetes for hosted instances, IaC for user clouds, sandboxing, federated cloud credentials). Agent role split into (A) the repo-building agent working to production standards, in `AGENTS.md`, and (B) a possible in-product AI deploy assistant, recorded as a future idea in `INTENT.md`. Per-file checklists for all five docs. Also offered: commit #014 separately first (no answer given). **Decisions offered:**
+- **1 Public demo hosting** — (a) DevBox-hosted, quotas + auto-expiry ✅ chosen · (b) provider hosts, registers URL ❌ · (c) both ❌
+- **2 First private-instance target** — (a) DevBox-hosted Kubernetes ❌ · (b) bring-your-own-cloud ❌ alone · (c) self-host bundle, then (b) ✅ chosen
+- **3 First cloud** — Azure / AWS / GCP → none chosen: "decided by users"
+- **4** switch to TypeScript + a component library ✅ chosen
+- **5** keep prompt log and human-directed workflow ✅ chosen, as engineering practice, not a learning goal
+- **6** add `docs/SECURITY.md` ✅ chosen
+
+````text
+Yes, I approve your plan and please go ahead with my answers to the decisions: 1. (a) 2. (c) then (b) 3. decided by users 4. yes 5. yes, but as an engineering practice rather than a learning goal. 6. yes
+````

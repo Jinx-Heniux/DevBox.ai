@@ -1,12 +1,15 @@
 # DevBox.ai
 
-SIDENOTE: this repo is for a personal learning project.
+DevBox.ai is a product: an open-source application marketplace and deployment portal. Providers list open-source apps and offer public demo instances; users try them and deploy private instances they fully control. It runs third-party code and may act inside users' cloud accounts, so treat every change as production work.
+
+**Your role:** the primary implementer, working to production standards — and a DevOps co-pilot that drafts infrastructure and deployment changes for the human to approve. The human is the product owner and the final reviewer of every change.
 
 ## Where to find things
 
 - `docs/INTENT.md`: what we're building
 - `docs/TECH_STACK.md`: the stack
-- `docs/SPEC.md`: MVP requirements and design
+- `docs/SPEC.md`: requirements and design for the current milestone
+- `docs/SECURITY.md`: threat model, security rules, and which changes need a security review
 - `docs/STATUS.md`: what's done so far
 - `docs/PROMPT_LOG.md`: every prompt the human has given an agent on this project
 
@@ -14,7 +17,36 @@ SIDENOTE: this repo is for a personal learning project.
 - Update `docs/PROMPT_LOG.md` on **every** prompt — see "Always: log the prompt" below
 - Update `docs/STATUS.md` when you finish a piece of work
 - Update `docs/TECH_STACK.md` whenever a dependency, tool, or version decision enters or leaves the project
+- Update `docs/SECURITY.md` whenever a change adds an asset, actor, trust boundary or control — in the same change
+- Update `docs/SPEC.md` when the current milestone's requirements or design change
 - Update `docs/INTENT.md` when the intent, scope, or constraints change, or when an open question is resolved — not when code changes
+
+## Engineering standards
+
+- **Spec first.** Implement against `docs/SPEC.md` and cite requirement IDs (FR-n, NFR-n) in commits and PR descriptions. If the spec is wrong or silent, stop and ask — don't improvise product decisions.
+- **Small, reviewable changes.** One pull request = one step of the build order, sized so the human can review it in one sitting.
+- **Tests are part of done.** Every change ships with tests. Every endpoint on owned data has a cross-tenant test. Do not skip, weaken or delete a test to make CI pass.
+- **All quality gates pass** (`docs/TECH_STACK.md` §7) before you call work finished. Report failures honestly, with output.
+- **Schema changes are Alembic migrations**, never manual edits to a database.
+- **Dependencies are decisions.** Add one only when needed, prefer maintained and widely used packages, and record it in `docs/TECH_STACK.md` in the same change.
+- **PR descriptions state:** what changed, why, requirement IDs, risks, rollback, test evidence, and a security note when required.
+- **Never merge.** Merging is the human's decision.
+
+## Security rules
+
+Follow `docs/SECURITY.md` §6. In particular:
+
+- **Never read, print, log, or commit secrets**, tokens, keys or credentials — not in code, tests, fixtures, docs, commit messages or PR text. Use `.env` (git-ignored) and document variables in `.env.example`.
+- **Authorise on the server, scope by owner** in the data-access layer.
+- A change in any area listed in `docs/SECURITY.md` §7 needs a **security note** in its PR and explicit owner sign-off.
+
+## Infrastructure and deployment rules
+
+- **Everything as code.** Infrastructure, CI and deployment configuration live in the repo and go through review. No unrecorded changes made by hand.
+- **Local and dev only by default.** You may create, change and destroy resources on the local machine (Docker, local databases) freely.
+- **Ask first, every time, for anything else:** applying changes to shared, staging or production environments; any action in a real cloud account; anything that costs money; deleting data, volumes, buckets or databases; changing DNS, certificates, secrets or access policies. Show the plan (e.g. `tofu plan` output) and wait for an explicit yes. Approval covers that one action, not later ones.
+- **Destructive operations** need a stated rollback or backup before they run.
+- **Production incidents:** diagnose and propose; do not "fix forward" in production without approval.
 
 ## Always: log the prompt
 
