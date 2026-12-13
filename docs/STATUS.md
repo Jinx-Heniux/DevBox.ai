@@ -10,8 +10,8 @@ _Last updated: 2026-12-13_
 
 | Milestone | Scope | State |
 |---|---|---|
-| M0 | Catalog and accounts — browse, search, GitHub sign-in, provider listings, admin takedown, audit log | Spec drafted, awaiting review |
-| M1 | Packaging and self-host — releases, `devbox.yaml`, image digests and scans, maintainer verification, Compose bundle — **first public launch** | Not started |
+| M0 | Catalog and accounts — browse, search, GitHub sign-in, provider listings, reports, admin takedown, audit log | Spec build-ready pending owner decisions (`SPEC.md` §16) |
+| M1 | Packaging and self-host — releases, `devbox.yaml`, image digests and scans, maintainer verification, Compose bundle — **first public launch** | Spec drafted (`SPEC.md` §8), awaiting review |
 | M2 | Public demo instances — DevBox-hosted Kubernetes, isolation, quotas, expiry | Not started |
 | M3 | Private instances in the user's own cloud — federated credentials, per-cloud adapters | Not started |
 | M4 | Operate at scale — more clouds, upgrades, backups, metrics | Not started |
@@ -22,6 +22,7 @@ _Last updated: 2026-12-13_
 - [x] `docs/PROMPT_LOG.md` — verbatim log of every prompt, one entry per task
 - [x] Product re-founding (#015): `INTENT.md`, `TECH_STACK.md`, `SPEC.md` (M0) and `STATUS.md` rewritten; `SECURITY.md` created; `AGENTS.md` given engineering standards and infrastructure guardrails. Decisions: DevBox-hosted public demos (Q24); self-host bundle then user's own cloud for private instances (Q25); cloud chosen by users (Q26); TypeScript + component library (Q27); prompt log and AI-native SDLC kept as engineering practice (Q19)
 - [x] Intent refined by interview (#016), answers delegated to the agent and awaiting owner review: launch at M1 (Q37); community listings with maintainer verification (Q38); technical self-hosters first (Q39); scanned + signed images, demo egress blocked (Q40); measurable targets S1–S6 (Q41); EU region and a hard demo budget cap (Q29, partly). `SECURITY.md` T4, T5, T7 updated to match
+- [x] Full requirements and design spec (#017): `SPEC.md` rewritten to cover M0 and M1 build-ready, M2–M4 as design direction; cross-cutting security (SEC-n), privacy (PRIV-n) and UX (UX-n) requirements; brand colours measured against WCAG AA; 13 policy conflicts (C-1 – C-13) and 15 owner decisions (D-1 – D-15) recorded
 - [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Superseded
@@ -42,7 +43,8 @@ _Last updated: 2026-12-13_
 
 Matches `SPEC.md` §7.
 
-- [ ] Owner review of `SPEC.md` (M0) and `SECURITY.md`
+- [ ] Owner review of `SPEC.md` — answer decisions D-1 – D-15 (§16) and the conflicts in §15.1
+- [ ] After acceptance: update `SECURITY.md`, `TECH_STACK.md` and `INTENT.md` as listed in `SPEC.md` §15.3
 - [ ] Choose the component library (Q30); install `uv`; register a development GitHub OAuth app
 - [ ] Repo skeleton — `compose.yaml`, `.env.example`, CI workflow, `README.md` stub
 - [ ] Backend skeleton — config, DB, Alembic, `GET /api/v1/health`, test harness
@@ -51,7 +53,7 @@ Matches `SPEC.md` §7.
 - [ ] Marketplace and app detail pages
 - [ ] GitHub sign-in, sessions, CSRF
 - [ ] Provider flows with cross-tenant tests
-- [ ] Admin takedown and audit log
+- [ ] Reports, admin CLI, takedown and audit log
 - [ ] M0 security review and acceptance run
 
 ## Open questions blocking later milestones

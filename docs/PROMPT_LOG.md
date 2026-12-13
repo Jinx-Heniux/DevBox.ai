@@ -698,3 +698,50 @@ Please present these questions in the terminal and wait for my answers. Once I p
 ````text
 you can decide the anwsers for the questions and go ahead with your proposal
 ````
+
+---
+
+## #017 — Write the full requirements and design spec from INTENT.md
+
+- **Started:** 2026-12-13 11:50 CET
+- **Completed:** 2026-12-13 13:22 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/SPEC.md`, `docs/STATUS.md`
+- **Open threads:** owner decisions D-1 – D-15 and conflicts C-1 – C-13 in `SPEC.md` §15–§16 ⏸ pending; follow-on edits to `SECURITY.md`, `TECH_STACK.md`, `INTENT.md` listed in `SPEC.md` §15.3 ⏸ deferred until the spec is accepted; no UX standard exists in the repo, so the agent wrote one (`SPEC.md` §5) for the owner to confirm; committed on branch `docs/017-full-spec` (not on `main`), not pushed
+- **Notes:** The prompt was sent twice (the second time after `/context`) with identical text; both are recorded. "Existing codebase" has no code yet — only docs — so integration means fitting the intent into the planned layout and M0 design. Only the `brand` skill exists as a policy skill; security policy came from `SECURITY.md`
+
+### Turn 1 — 11:50 CET — request
+
+````text
+Read the docs/INTENT.md and produce a requirements and design spec for integrating it into our existing codebase. Apply the skills available to you so the plan conforms to our brand guidelines, security policies and UX standards. Document the spec fully as docs/SPEC.md, ready to hand to the engineering team. Describe clearly any areas of concern, especially where you cannot satisfy contradicting policies.
+````
+
+### Turn 2 — 12:49 CET — same request sent again
+
+````text
+Read the docs/INTENT.md and produce a requirements and design spec for integrating it into our existing codebase. Apply the skills available to you so the plan conforms to our brand guidelines, security policies and UX standards. Document the spec fully as docs/SPEC.md, ready to hand to the engineering team. Describe clearly any areas of concern, especially where you cannot satisfy contradicting policies.
+````
+
+### Turn 3 — 13:22 CET — commit requested
+
+````text
+commit the changes with message text "#017 — Write the full requirements and design spec from INTENT.md"
+````
+
+### Turn 4 — 13:24 CET — keep the commit on the branch
+
+**Context — the agent's question after committing `3681b2c` on `docs/017-full-spec`:**
+- fast-forward `main` to the commit ❌ declined
+- leave it on the branch for a pull request ✅ chosen
+
+````text
+just leave it now
+````
+
+### Turn 5 — 13:26 CET — amend the log into the commit
+
+**Context — the uncommitted change:** turn 4 of this entry in `docs/PROMPT_LOG.md`; "next change" is this turn's own log entry.
+
+````text
+please amend the current and next change into 3681b2c
+````
