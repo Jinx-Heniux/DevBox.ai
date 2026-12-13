@@ -2,7 +2,7 @@
 
 > Companion to [`INTENT.md`](./INTENT.md) (why), [`TECH_STACK.md`](./TECH_STACK.md) (with what) and [`SECURITY.md`](./SECURITY.md) (what we protect). This file says **what we build and how**. Visual rules come from the project `brand` skill (`.claude/skills/brand`).
 >
-> Status: **Draft, 2026-12-13** (`PROMPT_LOG.md` #017). Supersedes the M0-only draft of 2026-12-12 (#015); M0 requirement IDs FR-1 – FR-15 and NFR-1 – NFR-12 keep their numbers and meaning, with the changes listed in §1.3. **Not yet reviewed by the owner.** Do not start scaffolding until §16 has answers.
+> Status: **Draft, 2026-12-13** (`PROMPT_LOG.md` #017). Supersedes the M0-only draft of 2026-12-12 (#015); M0 requirement IDs FR-1 – FR-15 and NFR-1 – NFR-12 keep their numbers and meaning, with the changes listed in §1.3. **Partly reviewed:** the M0-blocking decisions D-1 – D-4, D-13 and D-14 were decided by the owner on 2026-12-13 (#021); the rest of §16 is open. M0 scaffolding may start; the frontend skeleton waits for the PrimeVue CSP spike (§3).
 
 ---
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | Summary and concerns | §1, §15, §16 | Read first. §15 lists the policy conflicts this spec cannot fully resolve |
 | Cross-cutting rules | §2 architecture · §3 security · §4 privacy · §5 UX standards · §6 visual design | Apply to every milestone |
-| **M0 — Catalog and accounts** | §7 | **Build-ready** once §16 is answered |
+| **M0 — Catalog and accounts** | §7 | **Build-ready**; the M0 decisions are made (§16). Frontend skeleton follows the PrimeVue CSP spike (§3) |
 | **M1 — Packaging and self-host (first public launch)** | §8 | **Build-ready** for engineering; launch also needs the gates in §8.9 |
 | M2 — Public demo instances | §9 | Design direction. Not build-ready; blocked by Q29, Q31 |
 | M3 — Private instances in the user's cloud | §10 | Design direction. Not build-ready; blocked by Q32, Q33 |
@@ -57,8 +57,8 @@ M4  upgrades, backups, metrics, more clouds
 | **Report a listing** added to M0 (FR-16, FR-17) | `SECURITY.md` T4 lists the report button as an M0 control; the old draft had it out of scope |
 | Markdown rendered **without `v-html`** (FR-5, SEC-7) | `SECURITY.md` T3 says "no `v-html` on user content" and also "Markdown rendered with a sanitiser"; only a VNode renderer satisfies both |
 | GitHub sign-in asks for **no OAuth scopes**; email not collected (FR-6) | `SECURITY.md` §8 "collect the minimum"; nothing in M0 or M1 needs email |
-| Provider avatars shown as **initials**, not loaded from GitHub (FR-6, PRIV-4) [P] | Loading `avatars.githubusercontent.com` sends every visitor's IP to GitHub |
-| Fonts **self-hosted** instead of loaded from Google's servers (§6.1) [P] | EU data-protection constraint; reverses a 2026-12-11 decision, so it needs owner approval (C-2) |
+| Provider avatars shown as **initials**, not loaded from GitHub (FR-6, PRIV-4), decided D-14 | Loading `avatars.githubusercontent.com` sends every visitor's IP to GitHub |
+| Fonts **self-hosted** instead of loaded from Google's servers (§6.1), decided D-2 | EU data-protection constraint; supersedes the 2026-12-11 decision (C-2) |
 | Audit storage split into an append-only event table and a deletable context table (FR-13, PRIV-3) | Reconciles "append-only" with "personal fields removed on account deletion" (§15.2) |
 | Admin bootstrap command (FR-19) | The old draft never said how the first admin is created |
 
@@ -110,7 +110,7 @@ backend/app/worker/            # job runner and job handlers (M1)
 backend/app/manifest/          # devbox.yaml schema loading, validation, Compose generation (M1)
 backend/app/cli.py             # admin bootstrap and operator commands (M0)
 frontend/src/components/markdown/  # allowlisted Markdown → VNode renderer (M0)
-frontend/public/fonts/         # self-hosted woff2 files, if D-2 is accepted (M0)
+frontend/public/fonts/         # self-hosted woff2 files (M0, D-2)
 schemas/devbox.schema.json     # manifest schema v1 (M1)
 examples/hello-echo/           # reference app: Dockerfile + devbox.yaml (M1)
 SECURITY policy file (repo root, GitHub format)  # before M1 launch (SECURITY.md §9)
@@ -149,7 +149,7 @@ font-src 'self'; connect-src 'self'; form-action 'self' https://github.com;
 frame-ancestors 'none'; base-uri 'none'; object-src 'none'
 ```
 
-`style-src 'self'` requires a component library that ships static CSS and does not inject `<style>` at runtime. This is a selection criterion for Q30 (§16, D-1). If the chosen library cannot meet it, the fallback is `style-src 'self' 'unsafe-inline'`, recorded as an accepted risk in `SECURITY.md` — scripts stay strict either way.
+`style-src 'self'` requires a component library that ships static CSS and does not inject `<style>` at runtime. The chosen library is **PrimeVue in unstyled mode**, styled entirely from our own CSS (D-1). A one-day spike before M0 step 5 confirms that no PrimeVue component injects styles at runtime. If the spike finds that it does, the fallback is `style-src 'self' 'unsafe-inline'`, recorded as an accepted risk in `SECURITY.md` — scripts stay strict either way.
 
 ---
 
@@ -171,7 +171,7 @@ No cookie banner is needed while the only cookie is the strictly necessary sessi
 
 ## 5. UX standards (all milestones)
 
-No UX standard exists in the repository, so this section sets one. It is a proposal (C-1).
+This is the project's UX standard, adopted by the owner on 2026-12-13 (D-4, #021). It applies to every UI change.
 
 | ID | Standard |
 |---|---|
@@ -205,7 +205,7 @@ All values live as custom properties in `frontend/src/styles/tokens.css`; the co
 | `--font-serif` | Instrument Serif 400 italic | `Georgia, serif` | The tagline and quotes only |
 | `--font-mono` | JetBrains Mono 400 | `ui-monospace, monospace` | Slugs, tags, licence ids, versions, digests, timestamps, numbers in tables |
 
-**Loading [P, D-2]:** the three families are the brand's Google Fonts families, but the `woff2` files are **self-hosted** from `frontend/public/fonts/` with `font-display: swap`, not loaded from `fonts.googleapis.com`. The fonts are under the SIL Open Font License, which allows this. Reason: loading from Google's servers sends each visitor's IP address to Google (a GDPR problem confirmed by EU courts) and would need CSP exceptions. See C-2.
+**Loading (decided, D-2):** the three families are the brand's Google Fonts families, but the `woff2` files are **self-hosted** from `frontend/public/fonts/` with `font-display: swap`, not loaded from `fonts.googleapis.com`. The fonts are under the SIL Open Font License, which allows this. Reason: loading from Google's servers sends each visitor's IP address to Google (a German regional court, Munich 2022, found this unlawful without consent) and would need CSP exceptions. See C-2.
 
 Type scale (rem, 16 px base): 0.875 small · 1 body · 1.25 h3 · 1.5 h2 · 2 h1. Line height 1.5 for body, 1.2 for headings.
 
@@ -703,12 +703,12 @@ Per §5. In addition: the Pinia session store loads `GET /me` once at start and 
 
 | # | Conflict | What this spec does | What it costs |
 |---|---|---|---|
-| **C-1** | **You asked for conformance with "UX standards", but none exist** — no skill, no document. Only the brand skill and `SECURITY.md` exist as policy. | §5 writes a UX standard (WCAG 2.2 AA plus product rules). | Until confirmed, this is the agent's standard, not the team's. If a real UX standard exists elsewhere, §5 and §6 need checking against it. |
-| **C-2** | **Brand "fonts from Google Fonts" vs EU data protection and strict CSP.** Loading from Google's servers sends visitor IPs to Google; EU courts have found this unlawful without consent. `TECH_STACK.md` (2026-12-11) chose the Google `<link>` and declined self-hosting. | Self-host the same font files (§6.1). The brand's families are kept; only the delivery changes. | Reverses a logged decision; adds woff2 files (or `@fontsource/*` packages) to the repo. If declined, the CSP must allow `fonts.googleapis.com` and `fonts.gstatic.com`, and the privacy notice must disclose Google as a recipient — or a consent banner is needed. |
-| **C-3** | **Brand colour pairings fail WCAG AA.** White on Cerulean is 3.96:1 and white on Raspberry 3.62:1 (AA needs 4.5:1 for normal text). The brand prescribes both. | Darker fills `#0C617D` and `#C8113D` for anything under 24 px (18.66 px bold); brand values kept for large text and decoration (§6.2). | The product shows two colours that are not in the brand palette. The `brand` skill should be updated to name them, or the owner accepts the deviation explicitly. |
-| **C-4** | **Brand "panels with no outline" and "no single-line borders" vs accessibility.** White panels on the light page are 1.11:1 and black on dark 1.29:1 — invisible to many low-vision users and in Windows forced-colours mode. WCAG 1.4.11 requires a 3:1 boundary on form controls. | "No outline" read as applying to panels only. Inputs and controls get a `--control-border` (3.9:1 / 5.4:1). Panels get a transparent outline that only forced-colours mode draws. Table rows use alternating backgrounds; only the table header has an underline. | Panels stay hard to distinguish for some users in normal mode; meeting that fully would need outlines or stronger surface contrast, which the brand forbids. The table header underline is arguably a single-line border. |
+| **C-1** | **You asked for conformance with "UX standards", but none exist** ✅ **Resolved by D-4 (#021).** — no skill, no document. Only the brand skill and `SECURITY.md` exist as policy. | §5 writes a UX standard (WCAG 2.2 AA plus product rules). | Until confirmed, this is the agent's standard, not the team's. If a real UX standard exists elsewhere, §5 and §6 need checking against it. |
+| **C-2** | **Brand "fonts from Google Fonts" vs EU data protection and strict CSP.** ✅ **Resolved by D-2 (#021).** Loading from Google's servers sends visitor IPs to Google; A German regional court (Munich, 2022) found this unlawful without consent. `TECH_STACK.md` (2026-12-11) chose the Google `<link>` and declined self-hosting. | Self-host the same font files (§6.1). The brand's families are kept; only the delivery changes. | Reverses a logged decision; adds woff2 files (or `@fontsource/*` packages) to the repo. If declined, the CSP must allow `fonts.googleapis.com` and `fonts.gstatic.com`, and the privacy notice must disclose Google as a recipient — or a consent banner is needed. |
+| **C-3** | **Brand colour pairings fail WCAG AA.** ✅ **Resolved by D-3 (#021).** Brand skill updated. White on Cerulean is 3.96:1 and white on Raspberry 3.62:1 (AA needs 4.5:1 for normal text). The brand prescribes both. | Darker fills `#0C617D` and `#C8113D` for anything under 24 px (18.66 px bold); brand values kept for large text and decoration (§6.2). | The product shows two colours that are not in the brand palette. The `brand` skill should be updated to name them, or the owner accepts the deviation explicitly. |
+| **C-4** | **Brand "panels with no outline" and "no single-line borders" vs accessibility.** ✅ **Resolved by D-3 (#021).** Residual cost below still applies. White panels on the light page are 1.11:1 and black on dark 1.29:1 — invisible to many low-vision users and in Windows forced-colours mode. WCAG 1.4.11 requires a 3:1 boundary on form controls. | "No outline" read as applying to panels only. Inputs and controls get a `--control-border` (3.9:1 / 5.4:1). Panels get a transparent outline that only forced-colours mode draws. Table rows use alternating backgrounds; only the table header has an underline. | Panels stay hard to distinguish for some users in normal mode; meeting that fully would need outlines or stronger surface contrast, which the brand forbids. The table header underline is arguably a single-line border. |
 | **C-5** | **Rich showcase vs strict CSP and privacy.** Problem 4 and the analogy table promise screenshots and attractive listings. Remote images in Markdown would let any provider log visitors' IPs and need `img-src *`. | Markdown images render as links (SEC-7). No screenshots in M0/M1. | Listings look plain at launch. Screenshots need an upload feature with DevBox-hosted object storage (new infrastructure, new asset, moderation load) — a later decision. |
-| **C-6** | **`TECH_STACK.md` says "M0 and M1 need no worker", but M1 scanning cannot run inside a web request** (image pulls and scans take minutes). | A minimal Postgres-backed job table and a worker process in M1 (§2.1). Q31 still decides the M2 engine. | Pulls part of Q31 forward. `TECH_STACK.md` §3 needs updating if accepted. |
+| **C-6** | **`TECH_STACK.md` said "M0 and M1 need no worker", but M1 scanning cannot run inside a web request** ✅ **Resolved by D-13 (#021).** (image pulls and scans take minutes). | A minimal Postgres-backed job table and a worker process in M1 (§2.1). Q31 still decides the M2 engine. | Pulls part of Q31 forward. `TECH_STACK.md` §3 needs updating if accepted. |
 | **C-7** | **Community-packaged releases.** S1 requires every *seeded* app to run in ≤ 10 minutes, but seeded apps are community listings whose upstream repos have no `devbox.yaml`. So someone other than the maintainer must write the manifest — and could point a well-known app's name at a malicious image. | Community releases need admin approval and are labelled "packaged by community member" everywhere (FR-34, FR-51). | Admin (the owner) reviews every community release by hand. Approval is a judgement on image provenance that a scan cannot make. |
 | **C-8** | **"Users stay in control: disconnecting a cloud account is always possible" vs `SECURITY.md` T9 "deletion removes everything tagged".** After a disconnect DevBox cannot delete anything, so resources keep running and costing the user money. | Disconnect is never blocked; the portal lists what is still running and how to remove it (FR-85). | A user can end up with orphaned, billed resources. The alternative — refusing to disconnect until instances are deleted — breaks the hard constraint. |
 | **C-9** | **Takedown vs user control.** An admin takedown stops new downloads and demos. What happens to private instances already running in users' clouds (M3) is not defined. | Proposed: DevBox never stops or deletes a user's private instance because of a takedown; it notifies the owner and disables upgrades and redeploys. Demos (DevBox's own infrastructure) are killed immediately. | If a takedown is for malware, users keep running it unless they act. Only the owner can weigh user control against harm here. |
@@ -731,25 +731,25 @@ Per §5. In addition: the Pinia session store loads `GET /me` once at start and 
 ### 15.3 Gaps and blockers
 
 - **Launch gates** in §8.9 (hosting provider, terms, licence, retention, privacy notice) are product work with no owner yet.
-- **Component library (Q30)** blocks frontend scaffolding. The CSP requirement in §3 adds a selection criterion.
+- **PrimeVue CSP spike** (D-1) must pass before the frontend skeleton (M0 step 5); otherwise the `style-src` fallback in §3 is recorded as an accepted risk.
 - **Rate limiting in Postgres** is enough for M0 and M1 traffic; it should be revisited if Redis arrives in M2.
 - **Demo model is ambiguous in `INTENT.md`.** "Offered by the provider for anyone to try" could mean one shared instance per app; "shared by no one" and S2 suggest one instance per visitor. §9 assumes per-visitor, which costs far more per try. To confirm before M2 is specified.
 - **GitHub only.** Verification and sign-in are GitHub-only; maintainers on GitLab or Codeberg can list but not verify in M1.
-- **Dependencies this spec implies** must be recorded in `TECH_STACK.md` when adopted: `markdown-it` (frontend Markdown parser), `jsonschema` (manifest validation), Trivy (already proposed), gitleaks (secret scanning), `@axe-core/playwright`, stylelint, and self-hosted fonts if D-2 is accepted.
+- **Dependencies this spec implies** are recorded in `TECH_STACK.md` (#020, #021): `markdown-it`, `jsonschema`, Trivy, gitleaks, `@axe-core/playwright` and stylelint as Proposed; PrimeVue and self-hosted fonts as Decided. M2/M3 tools (cosign, admission policy controller, egress proxy, Caddy) are added when those milestones are specified.
 - **Documents to update once the §16 decisions are made** (`PROMPT_LOG.md` #020 aligned everything that does not depend on them): `SECURITY.md` (community release approval, demo isolation details, PRIV-3 table split, SEC-16, data-protection changes, retention once confirmed), `TECH_STACK.md` (worker in M1, fonts, the dependencies above, extra quality gates), `INTENT.md` (new open questions for C-1, C-8, C-9, C-10 and the demo model in §9.1).
 
 ---
 
 ## 16. Decisions needed from the owner
 
-Each has a default this spec uses until told otherwise.
+Open decisions have a default this spec uses until told otherwise; per `AGENTS.md`, defaults are not implemented until confirmed. Decided rows record the owner's answer.
 
-| # | Decision | Default in this spec | Blocks |
+| # | Decision | Default or answer | Blocks |
 |---|---|---|---|
-| D-1 | Component library (Q30), now also required to work under `style-src 'self'` | Undecided; PrimeVue (unstyled mode with our CSS) is a likely fit | M0 step 5 |
-| D-2 | Self-host the brand fonts instead of loading from Google (C-2) | Self-host | M0 step 5 |
-| D-3 | Accept the darker Cerulean/Raspberry fills and the control-border token as brand deviations (C-3, C-4), and update the brand skill | Accept | M0 step 5 |
-| D-4 | Adopt §5 as the UX standard (C-1) | Adopt | M0 step 5 |
+| D-1 | Component library (Q30), now also required to work under `style-src 'self'` | **Decided 2026-12-13 (#021):** PrimeVue, unstyled mode, themed from `tokens.css`; CSP behaviour confirmed by a spike | M0 step 5 |
+| D-2 | Self-host the brand fonts instead of loading from Google (C-2) | **Decided 2026-12-13 (#021):** self-host | M0 step 5 |
+| D-3 | Accept the darker Cerulean/Raspberry fills and the control-border token as brand deviations (C-3, C-4), and update the brand skill | **Decided 2026-12-13 (#021):** accepted; brand skill updated | M0 step 5 |
+| D-4 | Adopt §5 as the UX standard (C-1) | **Decided 2026-12-13 (#021):** adopted as is, kept in this file | M0 step 5 |
 | D-5 | Require sign-in to start a demo (C-10) | Required | M2 |
 | D-6 | First M3 target is a VM running the Compose bundle (§10.2) | VM + Compose | M3 |
 | D-7 | Takedown does not touch users' private instances (C-9) | Does not touch | M3 |
@@ -758,8 +758,8 @@ Each has a default this spec uses until told otherwise.
 | D-10 | Scan policy: reject only fixable criticals (FR-33) | As stated | M1 |
 | D-11 | Retention periods (PRIV-5) | 90 d audit context, 30 d logs and backups | M1 launch |
 | D-12 | Account deletion leaves published listings as unowned community listings (FR-41) | As stated | M1 |
-| D-13 | Worker and job table in M1 (C-6) | Yes | M1 |
-| D-14 | No email collected in M0/M1; avatars shown as initials (FR-6) | As stated | M0 step 7 |
+| D-13 | Worker and job table in M1 (C-6) | **Decided 2026-12-13 (#021):** Postgres job table and worker in `backend/app/worker/`; Q31 still decides the M2 engine | M1 |
+| D-14 | No email collected in M0/M1; avatars shown as initials (FR-6) | **Decided 2026-12-13 (#021):** as stated | M0 step 7 |
 | D-15 | Confirm Q37 – Q41 and the €150 cap (C-13) | As in `INTENT.md` | M1 / M2 |
 
 ---
@@ -770,7 +770,7 @@ Each step is one reviewable pull request with its tests. Steps marked † touch 
 
 **M0**
 
-1. Decide D-1 – D-4 and D-14; install `uv`; register a development GitHub OAuth app.
+1. PrimeVue CSP spike (D-1); install `uv`; register a development GitHub OAuth app. (D-1 – D-4, D-13, D-14 decided in #021.)
 2. † Repo skeleton: `compose.yaml` (Postgres), `.env.example`, CI with every gate (lint, types, tests, audit, gitleaks), `README.md` stub.
 3. Backend skeleton: config, async DB session, Alembic, `GET /health`, test harness against Postgres, JSON logging with redaction.
 4. † Catalog tables, audit tables with restricted grants, seed categories, public catalog endpoints with search and pagination.

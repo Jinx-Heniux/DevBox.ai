@@ -145,7 +145,7 @@ DevBox.ai is built through an **AI-native SDLC**: an AI agent is the primary imp
 
 - **Portal frontend** — Vue SPA, TypeScript.
 - **Control-plane API** — FastAPI: catalog, accounts, releases, instances.
-- **Workers** — background jobs: release image scanning (from M1, pending owner decision D-13 in `SPEC.md`); provisioning, expiry and reconciliation (from M2).
+- **Workers** — background jobs: release image scanning (from M1, on a Postgres job table); provisioning, expiry and reconciliation (from M2).
 - **Database** — PostgreSQL.
 - **Identity** — OAuth/OIDC sign-in (GitHub first).
 - **Demo runtime** — DevBox-hosted Kubernetes cluster for public demo instances (M2).
@@ -244,6 +244,8 @@ The following were answered on 2026-12-13 (#016) by the agent, on the owner's de
 
 **41. What are the measurable success targets?** _(2026-12-13)_ S1–S6 under "Success criteria".
 
+**30. Which Vue component library?** _(resolved by the owner 2026-12-13, #021)_ **PrimeVue in unstyled mode**, themed from the brand tokens, subject to a spike confirming it works under a strict CSP. Vuetify, Element Plus and Naive UI were declined (`TECH_STACK.md` §2).
+
 ### Superseded (2026-12-12)
 
 Answers from the learning framings that no longer apply: **1** (JavaScript, replaced by 27), **2** (hand-written CSS without a library, replaced by 27 — brand tokens remain), **6**, **7**, **8**, **13**, **14** (box design), **10** (task size, folded into 11), **12** (deployment as a learning box — hosting DevBox itself is now question 29), **15** (simulated roles — real accounts from M0), **16** (launch links only — replaced by public demo instances), **18** (Hello / Echo as a portal app — it becomes a reference example under `examples/`), **20** (first foreign app), **23** (reachability checks — replaced by instance health checks).
@@ -253,8 +255,6 @@ Answers from the learning framings that no longer apply: **1** (JavaScript, repl
 **5. API style.** REST with OpenAPI, versioned under `/api/v1`, is assumed. Do instance status updates need server-sent events or WebSockets in the portal (M2)?
 
 **29. Where does DevBox.ai itself run, and what is the demo hosting budget?** _Partly answered 2026-12-13 (#016, agent decision awaiting owner review):_ an **EU region**; demos stop starting when a hard monthly cap is reached; a **starting cap of €150/month** is proposed for the owner to confirm before M2. **Still open:** which hosting provider, decided before the first public deployment (M1).
-
-**30. Which Vue component library?** Candidates: PrimeVue, Vuetify, Naive UI, Element Plus. Must support theming with the brand tokens, accessible forms and data tables.
 
 **31. Job runner for provisioning workflows.** A Redis-backed queue (ARQ or Celery) versus a durable workflow engine (Temporal). Decide before M2.
 

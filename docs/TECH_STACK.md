@@ -17,9 +17,12 @@
 | Build tool | Vite | **Decided** | M0 |
 | Routing | Vue Router 4 (`createWebHistory`) | **Decided** | M0 |
 | State | Pinia | **Decided** | M0 |
-| UI components | a Vue component library, themed with brand tokens | **Decided**; library _Open_ (Q30) | M0 |
+| UI components | **PrimeVue** (unstyled mode), themed from brand tokens | **Decided** (Q30, CSP spike pending) | M0 |
 | Styling | CSS custom properties (`tokens.css`) + library theming | **Decided** | M0 |
-| Fonts | Instrument Sans, Instrument Serif, JetBrains Mono | **Decided** | M0 |
+| Fonts | Instrument Sans, Instrument Serif, JetBrains Mono, **self-hosted** woff2 | **Decided** | M0 |
+| Markdown rendering | `markdown-it` (raw HTML off), rendered to VNodes through an allowlist | Proposed | M0 |
+| Accessibility testing | `@axe-core/playwright` | Proposed | M0 |
+| CSS lint | stylelint (no raw hex outside `tokens.css`) | Proposed | M0 |
 | API client | generated from OpenAPI (`openapi-typescript` + `openapi-fetch`) | Proposed | M0 |
 | Backend framework | FastAPI | **Decided** | M0 |
 | Backend language | Python 3.12 | **Decided** | M0 |
@@ -37,7 +40,9 @@
 | App packaging | OCI image (by digest) + `devbox.yaml` manifest | **Decided** | M1 |
 | Self-host bundle | generated Docker Compose file | **Decided** | M1 |
 | Image scanning | Trivy | Proposed | M1 |
-| Job queue / workflows | ARQ or Celery (Redis), or Temporal | _Open_ (Q31) | M2 |
+| Background jobs (M1) | Postgres `jobs` table (`SKIP LOCKED`) + worker process in `backend/app/worker/` | **Decided** | M1 |
+| Manifest validation | `jsonschema` against `schemas/devbox.schema.json` | Proposed | M1 |
+| Job queue / workflows (M2+) | ARQ or Celery (Redis), or Temporal | _Open_ (Q31) | M2 |
 | Demo runtime | Kubernetes + gVisor sandbox, ingress + cert-manager | Proposed | M2 |
 | Cloud adapters | OpenTofu or Pulumi, one adapter per cloud | _Open_ (Q32) | M3 |
 | Secrets manager | e.g. Vault or the hosting cloud's KMS | _Open_ | M3 |
@@ -59,15 +64,15 @@ Strict mode. Supersedes the 2026-12-10 JavaScript decision, which was made to ke
 
 **Typed API contract.** FastAPI's OpenAPI schema is the source of truth. Frontend types are generated from it (`openapi-typescript`), and calls go through a thin typed client (`openapi-fetch`, Proposed). A backend contract change that breaks the frontend fails the build.
 
-### Component library — **Decided in principle**, library _Open_ (question 30)
+### Component library — **Decided: PrimeVue, unstyled mode** (question 30, 2026-12-13)
 
 Supersedes the 2026-12-10 "hand-written CSS, no library" decision. The product needs data tables, forms with validation, dialogs, steppers and toasts; building these accessibly by hand is not where effort should go.
 
-Requirements for the choice: Vue 3 + TypeScript support, theming that can consume `tokens.css`, accessible components (keyboard, ARIA), a data table with sorting and pagination, active maintenance. Candidates: PrimeVue, Vuetify, Naive UI, Element Plus.
+Requirements for the choice: Vue 3 + TypeScript support, theming that can consume `tokens.css`, accessible components (keyboard, ARIA), a data table with sorting and pagination, active maintenance, and working under a strict CSP with `style-src 'self'` (`SPEC.md` §3). Candidates were PrimeVue, Vuetify, Naive UI and Element Plus. **PrimeVue** was chosen: its unstyled mode lets `tokens.css` drive all styling, it has the full component set (DataTable, Stepper, Toast, Dialog) and documented accessibility. Vuetify's Material look fights the brand; Element Plus is weaker on accessibility; Naive UI injects styles at runtime. A one-day spike confirms the CSP behaviour before the frontend skeleton; if it fails, the fallback in `SPEC.md` §3 applies.
 
 ### Styling and brand — **Decided**
 
-Brand tokens from the `brand` skill stay: colours, fonts, contrast fixes and dark mode via `prefers-color-scheme`, all defined as CSS custom properties in `src/styles/tokens.css` (values in `SPEC.md` §6). The component library is themed from those tokens; components never use raw colour values. Fonts load from Google Fonts via `<link>` (self-hosting reconsidered before launch for privacy).
+Brand tokens from the `brand` skill stay: colours, fonts, contrast fixes and dark mode via `prefers-color-scheme`, all defined as CSS custom properties in `src/styles/tokens.css` (values in `SPEC.md` §6). The component library is themed from those tokens; components never use raw colour values. Fonts are the brand's Google Fonts families, **self-hosted** as woff2 files from `frontend/public/fonts/` (SIL Open Font License), so visitors' browsers make no request to Google.
 
 ### Vue Router 4 + Pinia — **Decided**
 
@@ -89,9 +94,9 @@ Postgres from M0, not SQLite: multi-user data, concurrent workers (M2), transact
 
 Sign-in with GitHub first (the natural identity for open-source providers); further OIDC providers later. **No passwords stored.** After the OAuth callback, the backend creates a server-side session referenced by an `HttpOnly`, `Secure`, `SameSite=Lax` cookie. A hosted identity service (Keycloak, Auth0) was considered and not taken for M0 — one OAuth provider does not justify running or paying for one. See `SECURITY.md` T1.
 
-### Background work — _Open_ (question 31), needed from M2
+### Background work — M1 decided; M2 engine _Open_ (question 31)
 
-Provisioning, expiry and reconciliation run in workers, never inside HTTP requests. Candidates: ARQ or Celery on Redis (simple), or Temporal (durable, resumable workflows). Decided when M2 is specified. M0 and M1 need no worker.
+Provisioning, expiry and reconciliation run in workers, never inside HTTP requests. Candidates: ARQ or Celery on Redis (simple), or Temporal (durable, resumable workflows). Decided when M2 is specified. **M1** needs a worker for release image scanning (pulls and scans take minutes): a worker process in `backend/app/worker/` claims jobs from a Postgres `jobs` table with `SELECT … FOR UPDATE SKIP LOCKED`, using its own database role (`SPEC.md` NFR-30). No new infrastructure. M0 needs no worker.
 
 ---
 
@@ -132,7 +137,7 @@ DevBox.ai/
 │   │   ├── stores/          # Pinia: session
 │   │   ├── router/
 │   │   ├── styles/tokens.css
-│   │   ├── components/
+│   │   ├── components/      # incl. markdown/ (allowlisted Markdown → VNode renderer)
 │   │   └── pages/           # marketplace, app detail, provider, admin, ...
 │   ├── tests/               # Vitest
 │   ├── e2e/                 # Playwright
@@ -143,6 +148,9 @@ DevBox.ai/
 │   │   ├── config.py        # pydantic-settings
 │   │   ├── db/              # engine, session, models
 │   │   ├── auth/            # OAuth, sessions, permissions
+│   │   ├── manifest/        # devbox.yaml validation, Compose generation (M1)
+│   │   ├── worker/          # job runner and handlers (M1)
+│   │   ├── cli.py           # operator commands, e.g. admin grant
 │   │   ├── routers/         # health, catalog, apps, me, admin
 │   │   ├── schemas/         # request/response models
 │   │   ├── services/        # business logic, owner-scoped data access
@@ -151,7 +159,6 @@ DevBox.ai/
 │   ├── tests/
 │   └── pyproject.toml, uv.lock, .python-version
 ├── schemas/devbox.schema.json   # manifest schema (M1)
-├── workers/                 # provisioning workers (M2) — location under review: SPEC.md proposes backend/app/worker/ from M1 (D-13)
 ├── deploy/                  # IaC / Helm for DevBox itself and the demo cluster (M2)
 └── examples/
     └── hello-echo/          # reference app with Dockerfile + devbox.yaml (M1)
@@ -180,9 +187,9 @@ One origin in development, so no CORS configuration. API routes are versioned un
 
 All run in CI on every pull request and must pass before merge:
 
-- **Backend:** `ruff check`, `ruff format --check`, `mypy`, `pytest` (against a Postgres service container), Alembic migration check.
-- **Frontend:** `eslint`, `prettier --check`, `vue-tsc --noEmit`, `vitest`, production build.
-- **End-to-end:** Playwright against the composed stack (from the first user-facing flow).
+- **Backend:** `ruff check`, `ruff format --check`, `mypy`, `pytest` (against a Postgres service container), `alembic check` plus an upgrade → downgrade -1 → upgrade round trip, line coverage ≥ 85 % on `services/` and `auth/`.
+- **Frontend:** `eslint` (incl. `vue/no-v-html` as error), `prettier --check`, stylelint, `vue-tsc --noEmit`, `vitest`, a check that the generated API client matches the OpenAPI schema, production build.
+- **End-to-end:** Playwright against the composed stack (from the first user-facing flow), with axe on every page in both themes: no serious or critical violations.
 - **Security:** dependency audit (`pip-audit`, `npm audit`), secret scanning (gitleaks), and from M1 image scanning (Trivy).
 
 **Versions.** Lockfiles (`frontend/package-lock.json`, `backend/uv.lock`) hold exact versions. This file records major versions once installed; changing a major version gets a decision-log row.
@@ -254,3 +261,7 @@ Rows before 2026-12-12 belong to the earlier learning framings. They are not edi
 | 2026-12-12 | Apps packaged as **OCI image by digest + `devbox.yaml`**; first private-instance target is a **self-host Compose bundle**, then the **user's own cloud** (cloud chosen by the user) | Decisions 2 and 3 of #015. Zero cost to DevBox first; per-cloud adapters follow demand |
 | 2026-12-12 | **Public demo instances DevBox-hosted** on Kubernetes with gVisor, quotas and TTL — runtime _Proposed_ | Decision 1 of #015. DevBox carries the demo cost (Q29) |
 | 2026-12-12 | API versioned under **`/api/v1`**; repo layout adds `compose.yaml`, `.github/workflows/`, `workers/`, `deploy/`, `examples/`; `apps/` removed | Product API needs a stable versioned contract; layout follows the milestones |
+| 2026-12-13 | **Component library: PrimeVue, unstyled mode** (Q30) | Themed fully from `tokens.css`, full component set, documented accessibility, can meet `style-src 'self'`; confirmed by a CSP spike before the frontend skeleton. `SPEC.md` D-1, `PROMPT_LOG.md` #021 |
+| 2026-12-13 | **Fonts self-hosted** (woff2 under `frontend/public/fonts/`) | Supersedes the 2026-12-11 Google Fonts `<link>` row. No visitor IPs sent to Google (EU data protection), no CSP exceptions. D-2 |
+| 2026-12-13 | **Accessible brand variants**: `#0C617D` / `#C8113D` fills under 24 px, `#6B858E` control borders | Brand white-on-Cerulean/Raspberry pairings fail WCAG AA; brand skill updated. D-3 |
+| 2026-12-13 | **M1 worker on a Postgres job table** in `backend/app/worker/`; `workers/` at the repo root dropped | Supersedes "M0 and M1 need no worker" and the `workers/` path in the 2026-12-12 layout row. Scans cannot run in a request; no new infrastructure. Q31 still open for M2. D-13 |

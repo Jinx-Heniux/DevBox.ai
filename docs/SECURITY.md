@@ -62,7 +62,7 @@ Every arrow crosses a boundary and must authenticate and validate. **Boundary 4 
 |---|---|---|---|
 | T1 | Account takeover | OAuth/OIDC sign-in only (no passwords stored); server-side sessions in `HttpOnly`, `Secure`, `SameSite=Lax` cookies; session rotation on sign-in; rate-limited auth endpoints; GitHub access tokens used for one request, then revoked, never stored or logged | M0 |
 | T2 | Cross-tenant access (IDOR) | Every query on owned data is scoped by owner in the data-access layer, not in route handlers; tests that one user cannot read or modify another's resources | M0 |
-| T3 | CSRF and XSS in the portal | CSRF token on state-changing requests plus an `Origin` check; Vue's escaping, no `v-html` anywhere; Markdown rendered straight to elements through an allowlist; strict Content-Security-Policy (exact policy in `SPEC.md` §3) | M0 |
+| T3 | CSRF and XSS in the portal | CSRF token on state-changing requests plus an `Origin` check; Vue's escaping, no `v-html` anywhere; Markdown rendered straight to elements through an allowlist; strict Content-Security-Policy with `style-src 'self'`, confirmed for PrimeVue by a spike (exact policy in `SPEC.md` §3) | M0 |
 | T4 | Malicious or misleading listing | Licence (SPDX, OSI-approved) and public repo required; report button, rate-limited per user; admin takedown; all listing changes audit-logged; listings shown as *community* until the provider proves maintainer rights on the source repository, and only maintainer-verified apps may power public demos (M1) | M0 |
 | T5 | Malicious release image | Images pinned by digest, never by tag; vulnerability scan on every release; manifest schema validation; signature verification (e.g. cosign) required before a release may power a public demo (M2) | M1 |
 | T6 | Container escape / lateral movement from a demo | Sandboxed runtime (gVisor or Kata); one namespace per instance; default-deny network policies; no access to cluster API or cloud metadata; non-root, read-only root filesystem, no privileged containers | M2 |
@@ -103,7 +103,8 @@ A pull request touching any of these needs an explicit security note in its desc
 
 ## 8. Data protection
 
-- Collect the minimum: provider identity from the OAuth profile (id, handle, display name, email if granted).
+- Collect the minimum: GitHub sign-in requests no OAuth scopes; DevBox stores the GitHub id, handle and display name. No email is collected in M0 or M1 (decided 2026-12-13, #021).
+- Visitors' browsers make no requests to third parties: fonts are self-hosted, provider avatars are shown as initials rather than loaded from GitHub, and there is no analytics.
 - Users can delete their account; their private instances and cloud connections are removed first, their audit events are kept with personal fields removed.
 - Retention periods for logs and audit events are set before launch.
 

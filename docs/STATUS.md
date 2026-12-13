@@ -26,6 +26,7 @@ _Last updated: 2026-12-13_
 - [x] Self-review of `SPEC.md` against requirements and design practice (#018); findings L1–L11 recorded, L1 and L3 fixed in #020
 - [x] `SPEC.md` §1.1 removed; reserved-tables rule moved to §12 (#019)
 - [x] Docs aligned with `SPEC.md` where no owner decision is needed (#020): `AGENTS.md`, `STATUS.md`, `TECH_STACK.md`, `SECURITY.md` (boundaries 7–8, scanner and self-host bundle threats T13–T14), `INTENT.md`
+- [x] M0-blocking decisions made by the owner (#021): PrimeVue unstyled (D-1, Q30), self-hosted fonts (D-2), accessible brand variants with brand skill updated (D-3), `SPEC.md` §5 adopted as UX standard (D-4), Postgres job table worker in M1 (D-13), no email and initials for avatars (D-14)
 - [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Superseded
@@ -35,7 +36,9 @@ _Last updated: 2026-12-13_
 
 ## Decisions that unblock scaffolding
 
-- **Vue 3 + TypeScript + Vite + Pinia**, component library themed with brand tokens — **library still to choose (Q30)**
+- **Vue 3 + TypeScript + Vite + Pinia**, **PrimeVue** (unstyled mode) themed with brand tokens — CSP spike pending
+- **Self-hosted brand fonts**; accessible brand colour variants; `SPEC.md` §5 is the UX standard
+- **No email collected**; provider avatars shown as initials
 - **FastAPI + Postgres + SQLAlchemy 2.x + Alembic**, API under `/api/v1`
 - **GitHub OAuth** sign-in with server-side sessions (Proposed)
 - **Tests and CI from the first commit** — all gates in `TECH_STACK.md` §7
@@ -46,9 +49,9 @@ _Last updated: 2026-12-13_
 
 Matches the build order in `SPEC.md` §17.
 
-- [ ] Owner review of `SPEC.md` — answer decisions D-1 – D-15 (§16) and the conflicts in §15.1
+- [ ] Owner review of `SPEC.md` — remaining decisions D-5 – D-12, D-15 (§16) and the open conflicts in §15.1
 - [ ] After the decisions: align `SECURITY.md`, `TECH_STACK.md` and `INTENT.md` with them, as listed in `SPEC.md` §15.3
-- [ ] Choose the component library (Q30); install `uv`; register a development GitHub OAuth app
+- [ ] PrimeVue CSP spike; install `uv`; register a development GitHub OAuth app
 - [ ] Repo skeleton — `compose.yaml`, `.env.example`, CI workflow, `README.md` stub
 - [ ] Backend skeleton — config, DB, Alembic, `GET /api/v1/health`, test harness
 - [ ] Catalog tables, seed categories, public catalog endpoints
@@ -72,6 +75,6 @@ Matches the build order in `SPEC.md` §17.
 
 ## Open questions blocking later milestones
 
-Q5 status updates, polling proposed (M2) · Q30 component library (M0 frontend) · Q29 hosting and demo budget (before launch / M2) · Q31 job runner (M2) · Q32 IaC tool (M3) · Q33 first cloud adapter (M3) · Q34 moderation and terms (before launch) · Q36 DevBox.ai's own licence (before the repo is public as a product).
+Q5 status updates, polling proposed (M2) · Q29 hosting and demo budget (before launch / M2) · Q31 job runner (M2) · Q32 IaC tool (M3) · Q33 first cloud adapter (M3) · Q34 moderation and terms (before launch) · Q36 DevBox.ai's own licence (before the repo is public as a product).
 
 Other M1 launch gates (`SPEC.md` §8.9): retention periods confirmed, privacy notice published, repository security policy with private reporting, M1 security review with no open high or critical findings, catalog seeded.

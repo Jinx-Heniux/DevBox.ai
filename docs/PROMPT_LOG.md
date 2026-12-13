@@ -893,3 +893,44 @@ please give me your recommendation about the three options
 ````text
 ok, apply Tier A plus T13
 ````
+
+---
+
+## #021 — Decide the M0-blocking SPEC.md decisions (D-1 – D-4, D-14)
+
+- **Started:** 2026-12-13 15:00 CET
+- **Completed:** 2026-12-13 15:12 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/SPEC.md`, `docs/TECH_STACK.md`, `docs/INTENT.md`, `docs/SECURITY.md`, `docs/STATUS.md`, `.claude/skills/brand/SKILL.md`
+- **Open threads:** PrimeVue CSP spike before M0 step 5 ⏸ pending; remaining decisions D-5 – D-12, D-15 ⏸ open; new `INTENT.md` questions for C-8, C-9, C-10 and the demo model ⏸ deferred; #018 findings L2, L4 – L11 still open (L10 court-ruling wording fixed here); committed on `main` and pushed
+- **Notes:** The owner picked the agent's recommended option for all six decisions. Old decision-log rows were left untouched; new 2026-12-13 rows say what they supersede
+
+### Turn 1 — 15:00 CET — start the decision round
+
+**Context — step 2 of the agent's recommendation in #020:** answer the five decisions in `SPEC.md` §16 that block M0 — D-1 component library (Q30), D-2 self-host the brand fonts, D-3 brand colour deviations for WCAG AA, D-4 adopt §5 as the UX standard, D-14 no email and initials instead of GitHub avatars — optionally D-13 (worker in M1); then apply Tier B of #020 as Decided.
+
+````text
+now I want to start with "Step 2: answer the five decisions that block M0 before anything else."
+````
+
+### Turn 2 — 15:04 CET — decisions answered (multiple-choice)
+
+**Context — options offered for each decision; the owner chose the recommended option every time:**
+- **D-1 library** — PrimeVue, unstyled mode themed from `tokens.css`, CSP confirmed by a spike ✅ chosen · Vuetify ❌ · Element Plus ❌ · Naive UI ❌
+- **D-2 fonts** — self-host the brand fonts ✅ chosen · Google Fonts link, disclosed ❌ · system fonts only ❌
+- **D-3 colours** — accept darker fills `#0C617D` / `#C8113D` and `#6B858E` control border, and update the brand skill ✅ chosen · accept in `SPEC.md` only ❌ · keep brand as written ❌
+- **D-4 UX** — adopt `SPEC.md` §5 as is ✅ chosen · adopt and move to a UX skill ❌ · WCAG 2.2 AA only ❌
+- **D-14 data** — no email, initials instead of avatars ✅ chosen · no email, proxied avatars ❌ · email + avatars ❌
+- **D-13 worker** — Postgres job table and worker in M1 ✅ chosen · pull Q31 forward ❌ · decide later ❌
+
+_(Answers given through the question dialog; no free-text prompt.)_
+
+### Turn 3 — 15:08 CET — change plan approved ("yes, apply it")
+
+### Turn 4 — 15:12 CET — commit and push
+
+**Context — the agent's proposed commit:** on `main`, message "#021 — Decide the M0-blocking SPEC.md decisions (D-1 – D-4, D-14)" ✅ approved, plus push
+
+````text
+yes, commit it and push it as well
+````
