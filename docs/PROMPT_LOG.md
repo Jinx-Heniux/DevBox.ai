@@ -745,3 +745,50 @@ just leave it now
 ````text
 please amend the current and next change into 3681b2c
 ````
+
+---
+
+## #018 — Review SPEC.md against software engineering practice
+
+- **Started:** 2026-12-13 13:40 CET
+- **Completed:** 2026-12-13 14:08 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** —
+- **Open threads:** review findings not acted on ⏸ deferred — contradictions L1–L11 (e.g. worker vs DB access in NFR-30, dark-mode badge tokens, "My instances" milestone, missing notifications model); structural recommendations (split SPEC/DESIGN, glossary, priorities, verification methods, operations section) await the owner's decision
+- **Notes:** Self-review — the agent wrote the spec in #017; an independent reviewer agent was offered and not taken up. The prompt forbade file changes, which conflicted with the always-log rule in `AGENTS.md`; the agent asked, and the owner approved logging in turn 2. Turn 1 start time is approximate (not taken from `date` at the time)
+
+### Turn 1 — 13:40 CET — review request (no file changes)
+
+````text
+Please read docs/SPEC.md first.
+
+Then, review the document and evaluate whether its structure and content follow commonly accepted software engineering practices for requirements and software design specifications.
+
+Check the following aspects:
+- Document structure and organization.
+- Completeness of the requirements and design sections.
+- Clarity and consistency of the content.
+- Missing or unclear information.
+- Logical consistency between different sections.
+
+Provide a structured review report, including:
+1. Overall assessment.
+2. Identified issues and missing sections.
+3. Specific recommendations for improvement.
+
+Do not modify any files. Only analyze the document and provide your findings.
+````
+
+### Turn 2 — 14:03 CET — logging approved
+
+**Context — the agent's question:** the prompt said not to modify files, but `AGENTS.md` requires logging every prompt; add the review request to `PROMPT_LOG.md` as #018? ✅ approved
+
+````text
+yes, add it as a prompt log entry
+````
+
+### Turn 3 — 14:08 CET — commit requested
+
+````text
+commit it with message "#018 — Review SPEC.md"
+````
