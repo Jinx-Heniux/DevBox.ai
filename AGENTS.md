@@ -8,7 +8,7 @@ DevBox.ai is a product: an open-source application marketplace and deployment po
 
 - `docs/INTENT.md`: what we're building
 - `docs/TECH_STACK.md`: the stack
-- `docs/SPEC.md`: requirements and design for the current milestone
+- `docs/SPEC.md`: requirements and design for all milestones — M0 and M1 build-ready, M2–M4 as design direction
 - `docs/SECURITY.md`: threat model, security rules, and which changes need a security review
 - `docs/STATUS.md`: what's done so far
 - `docs/PROMPT_LOG.md`: every prompt the human has given an agent on this project
@@ -18,12 +18,13 @@ DevBox.ai is a product: an open-source application marketplace and deployment po
 - Update `docs/STATUS.md` when you finish a piece of work
 - Update `docs/TECH_STACK.md` whenever a dependency, tool, or version decision enters or leaves the project
 - Update `docs/SECURITY.md` whenever a change adds an asset, actor, trust boundary or control — in the same change
-- Update `docs/SPEC.md` when the current milestone's requirements or design change
+- Update `docs/SPEC.md` when requirements or design change, for any milestone
 - Update `docs/INTENT.md` when the intent, scope, or constraints change, or when an open question is resolved — not when code changes
 
 ## Engineering standards
 
-- **Spec first.** Implement against `docs/SPEC.md` and cite requirement IDs (FR-n, NFR-n) in commits and PR descriptions. If the spec is wrong or silent, stop and ask — don't improvise product decisions.
+- **Spec first.** Implement against `docs/SPEC.md` and cite requirement IDs (FR-n, NFR-n, SEC-n, PRIV-n, UX-n) in commits and PR descriptions. If the spec is wrong or silent, stop and ask — don't improvise product decisions.
+- **Unconfirmed items wait.** Requirements marked [AD] or [P], and the defaults in `docs/SPEC.md` §16, are not implemented until the owner has confirmed them. Build only what a confirmed requirement needs.
 - **Small, reviewable changes.** One pull request = one step of the build order, sized so the human can review it in one sitting.
 - **Tests are part of done.** Every change ships with tests. Every endpoint on owned data has a cross-tenant test. Do not skip, weaken or delete a test to make CI pass.
 - **All quality gates pass** (`docs/TECH_STACK.md` §7) before you call work finished. Report failures honestly, with output.

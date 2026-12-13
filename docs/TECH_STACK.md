@@ -33,6 +33,7 @@
 | CI | GitHub Actions | **Decided** | M0 |
 | Lint + format | Ruff, mypy (backend); ESLint, Prettier, `vue-tsc` (frontend) | **Decided** | M0 |
 | Testing | pytest + httpx; Vitest + Vue Test Utils; Playwright (e2e) | **Decided** | M0 |
+| Secret scanning | gitleaks (CI, every push) | Proposed | M0 |
 | App packaging | OCI image (by digest) + `devbox.yaml` manifest | **Decided** | M1 |
 | Self-host bundle | generated Docker Compose file | **Decided** | M1 |
 | Image scanning | Trivy | Proposed | M1 |
@@ -150,7 +151,7 @@ DevBox.ai/
 │   ├── tests/
 │   └── pyproject.toml, uv.lock, .python-version
 ├── schemas/devbox.schema.json   # manifest schema (M1)
-├── workers/                 # provisioning workers (M2)
+├── workers/                 # provisioning workers (M2) — location under review: SPEC.md proposes backend/app/worker/ from M1 (D-13)
 ├── deploy/                  # IaC / Helm for DevBox itself and the demo cluster (M2)
 └── examples/
     └── hello-echo/          # reference app with Dockerfile + devbox.yaml (M1)
@@ -182,7 +183,7 @@ All run in CI on every pull request and must pass before merge:
 - **Backend:** `ruff check`, `ruff format --check`, `mypy`, `pytest` (against a Postgres service container), Alembic migration check.
 - **Frontend:** `eslint`, `prettier --check`, `vue-tsc --noEmit`, `vitest`, production build.
 - **End-to-end:** Playwright against the composed stack (from the first user-facing flow).
-- **Security:** dependency audit (`pip-audit`, `npm audit`), secret scanning, and from M1 image scanning (Trivy).
+- **Security:** dependency audit (`pip-audit`, `npm audit`), secret scanning (gitleaks), and from M1 image scanning (Trivy).
 
 **Versions.** Lockfiles (`frontend/package-lock.json`, `backend/uv.lock`) hold exact versions. This file records major versions once installed; changing a major version gets a decision-log row.
 

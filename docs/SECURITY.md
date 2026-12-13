@@ -2,7 +2,7 @@
 
 > Companion to [`INTENT.md`](./INTENT.md). This file records **what we protect, from whom, and the rules that follow**. Update it whenever a change adds an asset, an actor, a trust boundary or a control — in the same pull request.
 >
-> Status: initial threat model, written 2026-12-12 before any code exists (`PROMPT_LOG.md` #015). Controls are marked by the milestone that introduces them.
+> Status: initial threat model, written 2026-12-12 before any code exists (`PROMPT_LOG.md` #015); aligned with `SPEC.md` on 2026-12-13 (#020) where no owner decision was pending. Controls are marked by the milestone that introduces them. Detailed requirements are `SEC-n` and `PRIV-n` in `SPEC.md` §3–§4.
 
 ---
 
@@ -44,20 +44,26 @@ Either one, done carelessly, turns DevBox.ai into an attack platform. Security i
 browser ──(1)──► portal SPA + control-plane API ──(2)──► PostgreSQL
                          │
                          ├──(3)──► workers ──(4)──► demo cluster (untrusted workloads)
-                         │                └──(5)──► user cloud accounts (federated)
+                         │                ├──(5)──► user cloud accounts (federated)
+                         │                └──(7)──► image registries (untrusted, pull only)
                          └──(6)──► OAuth/OIDC identity provider
+
+browser ──(8)──► demo instance, on a separate registrable domain (M2)
 ```
 
 Every arrow crosses a boundary and must authenticate and validate. **Boundary 4 is the hardest**: workloads on the demo cluster are untrusted and must never reach the control plane, the database, the cloud metadata endpoint or each other.
+
+- **Boundary 7 (from M1).** Registries and the images in them are untrusted. Workers pull by digest only, with size and time limits, and never run a pulled image.
+- **Boundary 8 (from M2).** Demo instances are served from a separate registrable domain, never a subdomain of the portal, so a demo cannot read or set portal cookies.
 
 ## 5. Threats and controls
 
 | # | Threat | Controls | From |
 |---|---|---|---|
-| T1 | Account takeover | OAuth/OIDC sign-in only (no passwords stored); server-side sessions in `HttpOnly`, `Secure`, `SameSite=Lax` cookies; session rotation on sign-in; rate-limited auth endpoints | M0 |
+| T1 | Account takeover | OAuth/OIDC sign-in only (no passwords stored); server-side sessions in `HttpOnly`, `Secure`, `SameSite=Lax` cookies; session rotation on sign-in; rate-limited auth endpoints; GitHub access tokens used for one request, then revoked, never stored or logged | M0 |
 | T2 | Cross-tenant access (IDOR) | Every query on owned data is scoped by owner in the data-access layer, not in route handlers; tests that one user cannot read or modify another's resources | M0 |
-| T3 | CSRF and XSS in the portal | CSRF protection on state-changing requests; Vue's escaping, no `v-html` on user content; Markdown rendered with a sanitiser; strict Content-Security-Policy | M0 |
-| T4 | Malicious or misleading listing | Licence (SPDX, OSI-approved) and public repo required; report button; admin takedown; all listing changes audit-logged; listings shown as *community* until the provider proves maintainer rights on the source repository, and only maintainer-verified apps may power public demos (M1) | M0 |
+| T3 | CSRF and XSS in the portal | CSRF token on state-changing requests plus an `Origin` check; Vue's escaping, no `v-html` anywhere; Markdown rendered straight to elements through an allowlist; strict Content-Security-Policy (exact policy in `SPEC.md` §3) | M0 |
+| T4 | Malicious or misleading listing | Licence (SPDX, OSI-approved) and public repo required; report button, rate-limited per user; admin takedown; all listing changes audit-logged; listings shown as *community* until the provider proves maintainer rights on the source repository, and only maintainer-verified apps may power public demos (M1) | M0 |
 | T5 | Malicious release image | Images pinned by digest, never by tag; vulnerability scan on every release; manifest schema validation; signature verification (e.g. cosign) required before a release may power a public demo (M2) | M1 |
 | T6 | Container escape / lateral movement from a demo | Sandboxed runtime (gVisor or Kata); one namespace per instance; default-deny network policies; no access to cluster API or cloud metadata; non-root, read-only root filesystem, no privileged containers | M2 |
 | T7 | Demo abuse (mining, spam, phishing) | CPU/memory/egress quotas; automatic expiry; per-visitor and global rate limits; no outbound internet access by default; hard monthly demo budget cap (no new demos once reached); abuse reporting and kill switch | M2 |
@@ -66,6 +72,8 @@ Every arrow crosses a boundary and must authenticate and validate. **Boundary 4 
 | T10 | Secrets leaking through code, logs or CI | No secrets in the repo; `.env` git-ignored, `.env.example` committed; secret scanning in CI; log redaction for tokens and credentials | M0 |
 | T11 | Vulnerable dependencies | Lockfiles committed; automated dependency updates; dependency audit in CI | M0 |
 | T12 | Prompt injection against an in-product AI assistant | Out of scope until question 35 is decided; if built, the assistant may never trigger infrastructure changes without explicit user confirmation | — |
+| T13 | Harmful or unsafe self-host bundle (the user runs a provider's images on their own machine) | Only releases that passed validation and scanning get a bundle; images by digest; generated Compose drops all capabilities except an allowlist, sets `no-new-privileges`, uses named volumes only and binds ports to `127.0.0.1`; manifests may not request privileged mode, host networking, host mounts or devices; the bundle names who packaged it; secret values are generated in the user's browser and never reach DevBox | M1 |
+| T14 | Compromise through the image scanner (a crafted image attacks the worker that pulls and scans it) | Scanner runs in its own container with a limited database role and no access to user or session data; per-job time and size limits; scratch disk wiped after each job; pulled images are never run | M1 |
 
 ## 6. Rules
 
@@ -76,9 +84,10 @@ These apply to every change, by a human or an agent.
 3. **Owned data is accessed only through owner-scoped queries.** A new endpoint on owned data ships with a cross-tenant test.
 4. **Untrusted input is validated at the boundary** with Pydantic models; manifests are validated against a schema.
 5. **Images are referenced by digest.** Tags are display information only.
-6. **Every write to catalog, instances, cloud connections or roles produces an audit event**: who, what, when, from where.
+6. **Every write to catalog, releases, instances, cloud connections, reports, sessions or roles produces an audit event**, in the same transaction as the write: who, what, when, from where.
 7. **Infrastructure changes go through code** (IaC) and review. No unrecorded console changes.
 8. **New dependencies are justified** in `TECH_STACK.md` and come from maintained, widely used projects.
+9. **Third-party access tokens obtained for one operation** (for example GitHub maintainer verification) are held in memory for that request, revoked afterwards, and never stored, logged or put in a job payload.
 
 ## 7. Changes that need a security review
 

@@ -835,3 +835,61 @@ Please show me your analysis and the proposed diff in the terminal first before 
 ````text
 yes, apply it
 ````
+
+---
+
+## #020 — Align AGENTS, INTENT, STATUS, TECH_STACK and SECURITY with SPEC.md
+
+- **Started:** 2026-12-13 14:35 CET
+- **Completed:** 2026-12-13 14:54 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `AGENTS.md`, `docs/INTENT.md`, `docs/STATUS.md`, `docs/TECH_STACK.md`, `docs/SECURITY.md`, `docs/SPEC.md`
+- **Open threads:** Tier B (copying `SPEC.md` defaults into the other docs) ⏸ deferred until the owner answers D-1 – D-15, starting with the M0 blockers D-1 – D-4 and D-14 (and D-13 for `TECH_STACK.md`); the agent offered a multiple-choice decision round; new `INTENT.md` open questions for C-1, C-8, C-9, C-10 and the demo model ⏸ deferred; review findings L2, L4–L11 from #018 still open; no commit made
+- **Notes:** The prompt called `SPEC.md` the source of truth, but it is an unreviewed draft with open decisions, so only decision-independent changes were applied. L3 was fixed by following D-9's default ("My instances" hidden until M2), a small product choice the owner approved with Tier A
+
+### Turn 1 — 14:35 CET — alignment audit requested
+
+````text
+We have just created (or updated) the docs/SPEC.md document based on your analysis of docs/INTENT.md.
+
+Please read and analyze all related documents to ensure absolute consistency:
+- AGENTS.md
+- docs/INTENT.md
+- docs/STATUS.md
+- docs/TECH_STACK.md
+- docs/SECURITY.md
+- docs/SPEC.md (The Source of Truth)
+
+Please complete this alignment in two steps:
+
+Step 1: Alignment Audit (Terminal Report Only)
+Before modifying any files, present a summary of any inconsistencies or mismatches you found between docs/SPEC.md and the other files. Specifically check:
+1. Tech Stack Alignment: Do TECH_STACK.md and SPEC.md agree on all frameworks, tools, and orchestration methods?
+2. Security Model: Does SECURITY.md address the specific risks of public vs. private instance deployments mentioned in SPEC.md?
+3. Agent Roles: Does AGENTS.md align with the product-grade automation and deployment assistant roles defined in SPEC.md?
+4. Milestones: Does STATUS.md reflect the actual phases of the specification?
+
+Step 2: Propose Changes
+List the files that require updates and summarize the exact changes you plan to write to each. 
+
+Please show me the Step 1 Audit and the list of planned updates first. Do not modify the files until I review and approve this plan.
+````
+
+### Turn 2 — 14:48 CET — recommendation requested
+
+**Context — three options the agent offered after the alignment audit:**
+- (1) apply Tier A only — corrections and pointer fixes that commit to nothing new
+- (2) apply Tier A and Tier B — Tier B copies `SPEC.md` defaults into the other docs, marked "Proposed, pending D-n"
+- (3) wait until the owner answers some of D-1 – D-15, then align
+
+````text
+please give me your recommendation about the three options
+````
+
+### Turn 3 — 14:54 CET — Tier A plus T13 approved
+
+**Context — the agent's recommendation:** apply Tier A now, with T13 (self-host bundle threat) moved up from Tier B because it depends on no decision ✅ chosen; then a decision round on D-1 – D-4, D-14 (and D-13); then Tier B written as Decided ⏸ deferred. Option 2 (Tier B as "Proposed") ❌ not recommended; option 3 (wait) ❌ not recommended. Tier A included fixing L3 by following D-9 ("My instances" hidden until M2).
+
+````text
+ok, apply Tier A plus T13
+````

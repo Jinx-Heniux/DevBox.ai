@@ -62,7 +62,7 @@ DevBox.ai closes the gap from *"I found an interesting open-source app"* to *"I 
 
 ### Milestones
 
-Phases are an order, not a schedule. Scope for the current milestone lives in `SPEC.md`; progress in `STATUS.md`.
+Phases are an order, not a schedule. Requirements and design for every milestone live in `SPEC.md`; progress in `STATUS.md`.
 
 | Milestone | What ships |
 |---|---|
@@ -145,7 +145,7 @@ DevBox.ai is built through an **AI-native SDLC**: an AI agent is the primary imp
 
 - **Portal frontend** — Vue SPA, TypeScript.
 - **Control-plane API** — FastAPI: catalog, accounts, releases, instances.
-- **Workers** — background jobs for provisioning, expiry and reconciliation (from M2).
+- **Workers** — background jobs: release image scanning (from M1, pending owner decision D-13 in `SPEC.md`); provisioning, expiry and reconciliation (from M2).
 - **Database** — PostgreSQL.
 - **Identity** — OAuth/OIDC sign-in (GitHub first).
 - **Demo runtime** — DevBox-hosted Kubernetes cluster for public demo instances (M2).

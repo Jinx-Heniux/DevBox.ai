@@ -12,8 +12,8 @@ _Last updated: 2026-12-13_
 |---|---|---|
 | M0 | Catalog and accounts — browse, search, GitHub sign-in, provider listings, reports, admin takedown, audit log | Spec build-ready pending owner decisions (`SPEC.md` §16) |
 | M1 | Packaging and self-host — releases, `devbox.yaml`, image digests and scans, maintainer verification, Compose bundle — **first public launch** | Spec drafted (`SPEC.md` §8), awaiting review |
-| M2 | Public demo instances — DevBox-hosted Kubernetes, isolation, quotas, expiry | Not started |
-| M3 | Private instances in the user's own cloud — federated credentials, per-cloud adapters | Not started |
+| M2 | Public demo instances — DevBox-hosted Kubernetes, isolation, quotas, expiry | Design direction (`SPEC.md` §9); not build-ready |
+| M3 | Private instances in the user's own cloud — federated credentials, per-cloud adapters | Design direction (`SPEC.md` §10); not build-ready |
 | M4 | Operate at scale — more clouds, upgrades, backups, metrics | Not started |
 
 ## Done
@@ -23,6 +23,9 @@ _Last updated: 2026-12-13_
 - [x] Product re-founding (#015): `INTENT.md`, `TECH_STACK.md`, `SPEC.md` (M0) and `STATUS.md` rewritten; `SECURITY.md` created; `AGENTS.md` given engineering standards and infrastructure guardrails. Decisions: DevBox-hosted public demos (Q24); self-host bundle then user's own cloud for private instances (Q25); cloud chosen by users (Q26); TypeScript + component library (Q27); prompt log and AI-native SDLC kept as engineering practice (Q19)
 - [x] Intent refined by interview (#016), answers delegated to the agent and awaiting owner review: launch at M1 (Q37); community listings with maintainer verification (Q38); technical self-hosters first (Q39); scanned + signed images, demo egress blocked (Q40); measurable targets S1–S6 (Q41); EU region and a hard demo budget cap (Q29, partly). `SECURITY.md` T4, T5, T7 updated to match
 - [x] Full requirements and design spec (#017): `SPEC.md` rewritten to cover M0 and M1 build-ready, M2–M4 as design direction; cross-cutting security (SEC-n), privacy (PRIV-n) and UX (UX-n) requirements; brand colours measured against WCAG AA; 13 policy conflicts (C-1 – C-13) and 15 owner decisions (D-1 – D-15) recorded
+- [x] Self-review of `SPEC.md` against requirements and design practice (#018); findings L1–L11 recorded, L1 and L3 fixed in #020
+- [x] `SPEC.md` §1.1 removed; reserved-tables rule moved to §12 (#019)
+- [x] Docs aligned with `SPEC.md` where no owner decision is needed (#020): `AGENTS.md`, `STATUS.md`, `TECH_STACK.md`, `SECURITY.md` (boundaries 7–8, scanner and self-host bundle threats T13–T14), `INTENT.md`
 - [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Superseded
@@ -41,10 +44,10 @@ _Last updated: 2026-12-13_
 
 ## Next up
 
-Matches `SPEC.md` §7.
+Matches the build order in `SPEC.md` §17.
 
 - [ ] Owner review of `SPEC.md` — answer decisions D-1 – D-15 (§16) and the conflicts in §15.1
-- [ ] After acceptance: update `SECURITY.md`, `TECH_STACK.md` and `INTENT.md` as listed in `SPEC.md` §15.3
+- [ ] After the decisions: align `SECURITY.md`, `TECH_STACK.md` and `INTENT.md` with them, as listed in `SPEC.md` §15.3
 - [ ] Choose the component library (Q30); install `uv`; register a development GitHub OAuth app
 - [ ] Repo skeleton — `compose.yaml`, `.env.example`, CI workflow, `README.md` stub
 - [ ] Backend skeleton — config, DB, Alembic, `GET /api/v1/health`, test harness
@@ -56,6 +59,19 @@ Matches `SPEC.md` §7.
 - [ ] Reports, admin CLI, takedown and audit log
 - [ ] M0 security review and acceptance run
 
+**M1** (`SPEC.md` §17, steps 11–18)
+
+- [ ] Manifest schema v1 and validator; `examples/hello-echo`
+- [ ] Job table and worker; Trivy scanning
+- [ ] Releases: repository and community, admin approval, rescans
+- [ ] Maintainer verification and claiming
+- [ ] Compose bundle and deploy page; CI check for S1
+- [ ] Account export and deletion; privacy and terms pages
+- [ ] Infrastructure as code for the public deployment (applied only with owner approval)
+- [ ] M1 security review, launch gates, acceptance
+
 ## Open questions blocking later milestones
 
-Q29 hosting and demo budget (before launch / M2) · Q31 job runner (M2) · Q32 IaC tool (M3) · Q33 first cloud adapter (M3) · Q34 moderation and terms (before launch) · Q36 DevBox.ai's own licence (before the repo is public as a product).
+Q5 status updates, polling proposed (M2) · Q30 component library (M0 frontend) · Q29 hosting and demo budget (before launch / M2) · Q31 job runner (M2) · Q32 IaC tool (M3) · Q33 first cloud adapter (M3) · Q34 moderation and terms (before launch) · Q36 DevBox.ai's own licence (before the repo is public as a product).
+
+Other M1 launch gates (`SPEC.md` §8.9): retention periods confirmed, privacy notice published, repository security policy with private reporting, M1 security review with no open high or critical findings, catalog seeded.

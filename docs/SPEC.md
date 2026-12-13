@@ -96,7 +96,7 @@ browser ──HTTPS──► SPA (static) + FastAPI /api/v1 ──► PostgreSQL
 
 ### 2.2 Trust boundaries
 
-Unchanged from `SECURITY.md` §4, with two boundaries made explicit:
+As in `SECURITY.md` §4, which now includes these two boundaries:
 
 - **(7) worker → image registries.** Registries are untrusted. The worker pulls by digest only, with size and time limits, and never executes a pulled image.
 - **(8) visitor browser → demo instance (M2).** Demo instances are served from a **separate registrable domain** (§9.3) so a malicious demo can never read or set portal cookies.
@@ -309,7 +309,7 @@ Plain business English, short labels, no jargon, no exclamation marks. Actions a
 
 | ID | Requirement |
 |---|---|
-| FR-1 | Every page shows the left sidebar: Home, Marketplace, Categories; when signed in, Provider (My apps, Register an app); Admin for admins. "My instances" is not shown until M1. |
+| FR-1 | Every page shows the left sidebar: Home, Marketplace, Categories; when signed in, Provider (My apps, Register an app); Admin for admins. "My instances" is not shown until M2 (D-9). |
 | FR-2 | `/apps` lists **published** apps as cards: name, summary, category, tech tags, provider handle, and the listing badge (community / verified). |
 | FR-3 | Search by text (`q`) over name, summary, description and tags; filter by category and by tech tag; filters combine with AND and are reflected in the URL. |
 | FR-4 | Results are paginated (default 24, max 100 per page) and sorted by most recently published (default) or by name. |
@@ -370,9 +370,9 @@ M0 is done when, on a fresh clone, following only `README.md`:
 
 ### 8.1 Scope
 
-**In:** releases with pinned digests and `devbox.yaml`; manifest schema and validation; vulnerability scanning; maintainer verification and claiming; community-packaged releases with admin approval; Compose bundle generation; "My instances" as a local bookmark list for self-hosted instances (optional, D-9); account deletion and data export; privacy notice; first public deployment in an EU region.
+**In:** releases with pinned digests and `devbox.yaml`; manifest schema and validation; vulnerability scanning; maintainer verification and claiming; community-packaged releases with admin approval; Compose bundle generation; account deletion and data export; privacy notice; first public deployment in an EU region.
 
-**Out:** DevBox running any provider image; signature verification (M2); private registries; instances managed by DevBox.
+**Out:** DevBox running any provider image; signature verification (M2); private registries; instances managed by DevBox; the "My instances" page (hidden until M2, D-9).
 
 ### 8.2 The `devbox.yaml` manifest, schema v1
 
@@ -477,7 +477,7 @@ Two ways a release is created:
 | FR-56 | Privacy notice page (PRIV-7) and terms page (content from Q34) linked in the sidebar footer. |
 | FR-57 | A `SECURITY` policy file in the repository with GitHub private vulnerability reporting enabled (`SECURITY.md` §9). |
 | FR-58 | Rate limits extended: release creation 10/hour per user; bundle generation 60/min per IP. |
-| NFR-30 | The worker runs scans in a container with no access to the database credentials of the API (it reads and writes through a narrow job-results interface), a 15-minute timeout per job, and a scratch disk wiped after each job. |
+| NFR-30 | The worker runs scans in its own container with its own database role, which can only claim and update rows in `jobs` and write scan results to `releases` and `release_images`. It never receives the API's database credentials or any session or user tables. Each job has a 15-minute timeout and a scratch disk wiped afterwards. |
 | NFR-31 | Public deployment: one API process group behind TLS, Postgres with daily encrypted backups, all in an EU region; infrastructure as code under `deploy/`; no console changes (`SECURITY.md` rule 7). Applying it needs the owner's approval each time (`AGENTS.md`). |
 | NFR-32 | Uptime target for the portal: 99 % monthly (a small-team target; no on-call). |
 
@@ -736,7 +736,7 @@ Per §5. In addition: the Pinia session store loads `GET /me` once at start and 
 - **Demo model is ambiguous in `INTENT.md`.** "Offered by the provider for anyone to try" could mean one shared instance per app; "shared by no one" and S2 suggest one instance per visitor. §9 assumes per-visitor, which costs far more per try. To confirm before M2 is specified.
 - **GitHub only.** Verification and sign-in are GitHub-only; maintainers on GitLab or Codeberg can list but not verify in M1.
 - **Dependencies this spec implies** must be recorded in `TECH_STACK.md` when adopted: `markdown-it` (frontend Markdown parser), `jsonschema` (manifest validation), Trivy (already proposed), gitleaks (secret scanning), `@axe-core/playwright`, stylelint, and self-hosted fonts if D-2 is accepted.
-- **Documents to update once this spec is accepted** (not changed in this pass, to keep the review to one file): `SECURITY.md` (T4 report button now specified; new controls SEC-3 Origin check, SEC-16, PRIV-3 table split, boundaries 7 and 8; retention once confirmed), `TECH_STACK.md` (worker in M1, fonts, the dependencies above), `INTENT.md` (resolved or reframed items: C-9, C-10 and the demo model in §9.1).
+- **Documents to update once the §16 decisions are made** (`PROMPT_LOG.md` #020 aligned everything that does not depend on them): `SECURITY.md` (community release approval, demo isolation details, PRIV-3 table split, SEC-16, data-protection changes, retention once confirmed), `TECH_STACK.md` (worker in M1, fonts, the dependencies above, extra quality gates), `INTENT.md` (new open questions for C-1, C-8, C-9, C-10 and the demo model in §9.1).
 
 ---
 
