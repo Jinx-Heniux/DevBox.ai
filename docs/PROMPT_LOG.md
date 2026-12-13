@@ -792,3 +792,46 @@ yes, add it as a prompt log entry
 ````text
 commit it with message "#018 — Review SPEC.md"
 ````
+
+### Turn 4 — 14:10 CET — keep the commit on main
+
+**Context — the agent's question after committing `dda586f` directly on `main` (PR #1 had been merged and the checkout switched to `main` between turns):**
+- move the commit to a new branch for a pull request and reset local `main` to `6d98656` ❌ declined
+- leave it on `main` ✅ chosen
+
+````text
+leave it on main
+````
+
+---
+
+## #019 — Assess removing SPEC.md §1.1 and propose the diff
+
+- **Started:** 2026-12-13 14:20 CET
+- **Completed:** 2026-12-13 14:25 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/SPEC.md`
+- **Open threads:** removing the rest of §1 ❌ not proposed — §1.2 (skills and policies) could go once D-4 is settled; §1.3 (changes to the previous draft) could move to a revision history once the spec is approved; no commit made
+
+### Turn 1 — 14:20 CET — request
+
+````text
+Please read docs/SPEC.md first. 
+
+I would like to review the necessity of the "1. Summary" section. In particular, I find the subsection `1.1 What "integrating into the existing codebase" means today` redundant and would like to remove it.
+
+Please analyze the file and perform the following tasks:
+1. Assess if Section 1 as a whole (or specifically 1.1) can be safely removed without losing crucial integration constraints. 
+2. If there is any highly critical context in 1.1 that we must keep (e.g., immediate technical boundaries), suggest where to merge it (e.g., into Section 2 Architecture or Section 3 Scope).
+3. If it is perfectly fine to delete 1.1 completely, present a Git diff showing how docs/SPEC.md will look after the removal.
+
+Please show me your analysis and the proposed diff in the terminal first before applying the changes to the file.
+````
+
+### Turn 2 — 14:25 CET — diff approved
+
+**Context — the proposed diff:** delete §1.1 · renumber §1.2–§1.4 to §1.1–§1.3 and the header reference to §1.4 · add one sentence at the start of §12 explaining the reserved tables ✅ applied
+
+````text
+yes, apply it
+````

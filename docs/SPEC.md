@@ -2,7 +2,7 @@
 
 > Companion to [`INTENT.md`](./INTENT.md) (why), [`TECH_STACK.md`](./TECH_STACK.md) (with what) and [`SECURITY.md`](./SECURITY.md) (what we protect). This file says **what we build and how**. Visual rules come from the project `brand` skill (`.claude/skills/brand`).
 >
-> Status: **Draft, 2026-12-13** (`PROMPT_LOG.md` #017). Supersedes the M0-only draft of 2026-12-12 (#015); M0 requirement IDs FR-1 – FR-15 and NFR-1 – NFR-12 keep their numbers and meaning, with the changes listed in §1.4. **Not yet reviewed by the owner.** Do not start scaffolding until §16 has answers.
+> Status: **Draft, 2026-12-13** (`PROMPT_LOG.md` #017). Supersedes the M0-only draft of 2026-12-12 (#015); M0 requirement IDs FR-1 – FR-15 and NFR-1 – NFR-12 keep their numbers and meaning, with the changes listed in §1.3. **Not yet reviewed by the owner.** Do not start scaffolding until §16 has answers.
 
 ---
 
@@ -29,15 +29,7 @@
 
 ## 1. Summary
 
-### 1.1 What "integrating into the existing codebase" means today
-
-The repository contains **no application code yet**. It contains the project documents, `AGENTS.md`, the `brand` skill and an MCP configuration for Playwright. "Integration" therefore means:
-
-1. fitting every capability in `INTENT.md` into the planned layout in `TECH_STACK.md` §5 and the existing M0 design, without contradicting decisions already recorded;
-2. reserving now the data-model decisions that would be expensive to change later (the `INTENT.md` "ship in milestones" rule);
-3. stating exactly where the intent, the security policy, the brand and accessibility pull in different directions (§15).
-
-### 1.2 Skills and policies applied
+### 1.1 Skills and policies applied
 
 | Asked for | What exists in the repo | How it was applied |
 |---|---|---|
@@ -47,7 +39,7 @@ The repository contains **no application code yet**. It contains the project doc
 
 The built-in `security-review` skill reviews code changes on a branch. There is no code yet, so it was not run; it applies to every pull request from M0 step 3 onward (§17).
 
-### 1.3 Shape of the product, by milestone
+### 1.2 Shape of the product, by milestone
 
 ```text
 M0  catalog + accounts            local / dev only
@@ -57,7 +49,7 @@ M3  deploy into the user's cloud  federated credentials, per-cloud adapters
 M4  upgrades, backups, metrics, more clouds
 ```
 
-### 1.4 Changes to the previous M0 draft
+### 1.3 Changes to the previous M0 draft
 
 | Change | Why |
 |---|---|
@@ -590,6 +582,8 @@ More cloud adapters by demand (Q33); upgrade between releases with a pre-upgrade
 ---
 
 ## 12. Data model
+
+Only the tables of the milestone being built are created. Later milestones' tables are sketched in §12.3 so that earlier schemas leave room for them; this is the one thing built ahead of its milestone (`INTENT.md` → "Ship in milestones").
 
 ### 12.1 M0 tables
 
