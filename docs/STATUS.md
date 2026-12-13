@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-12_
+_Last updated: 2026-12-13_
 
 ## Current phase
 
@@ -11,7 +11,7 @@ _Last updated: 2026-12-12_
 | Milestone | Scope | State |
 |---|---|---|
 | M0 | Catalog and accounts — browse, search, GitHub sign-in, provider listings, admin takedown, audit log | Spec drafted, awaiting review |
-| M1 | Packaging and self-host — releases, `devbox.yaml`, image digests, Compose bundle | Not started |
+| M1 | Packaging and self-host — releases, `devbox.yaml`, image digests and scans, maintainer verification, Compose bundle — **first public launch** | Not started |
 | M2 | Public demo instances — DevBox-hosted Kubernetes, isolation, quotas, expiry | Not started |
 | M3 | Private instances in the user's own cloud — federated credentials, per-cloud adapters | Not started |
 | M4 | Operate at scale — more clouds, upgrades, backups, metrics | Not started |
@@ -21,6 +21,7 @@ _Last updated: 2026-12-12_
 - [x] Repo initialised; `AGENTS.md` with documentation and prompt-logging rules
 - [x] `docs/PROMPT_LOG.md` — verbatim log of every prompt, one entry per task
 - [x] Product re-founding (#015): `INTENT.md`, `TECH_STACK.md`, `SPEC.md` (M0) and `STATUS.md` rewritten; `SECURITY.md` created; `AGENTS.md` given engineering standards and infrastructure guardrails. Decisions: DevBox-hosted public demos (Q24); self-host bundle then user's own cloud for private instances (Q25); cloud chosen by users (Q26); TypeScript + component library (Q27); prompt log and AI-native SDLC kept as engineering practice (Q19)
+- [x] Intent refined by interview (#016), answers delegated to the agent and awaiting owner review: launch at M1 (Q37); community listings with maintainer verification (Q38); technical self-hosters first (Q39); scanned + signed images, demo egress blocked (Q40); measurable targets S1–S6 (Q41); EU region and a hard demo budget cap (Q29, partly). `SECURITY.md` T4, T5, T7 updated to match
 - [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Superseded

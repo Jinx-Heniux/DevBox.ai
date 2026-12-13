@@ -5,6 +5,8 @@
 > Follows Anthropic's intent template — *Intent · Problem · Proposed outcome · Affected users and systems · Constraints · Open questions* — in that order, with two local changes: **Success criteria** is added before the questions, and **Open questions** is renamed **Questions and answers** because resolved questions stay in the document rather than being deleted.
 >
 > **Re-founded 2026-12-12** (`PROMPT_LOG.md` #015). DevBox.ai is a real product, not a learning project. Earlier framings — a shelf of learning "boxes" (#001–#013), then a learning marketplace (#014) — are superseded; their surviving decisions are listed under "Questions and answers".
+>
+> **Refined 2026-12-13** (`PROMPT_LOG.md` #016) through an interview. The owner delegated the answers to the agent; questions 37–41 and the partial answer to 29 are **agent decisions awaiting owner review**.
 
 ## Intent
 
@@ -55,7 +57,7 @@ DevBox.ai closes the gap from *"I found an interesting open-source app"* to *"I 
 ### Roles
 
 - **User** — browses, tries demos, deploys and manages private instances.
-- **Provider** — any signed-in user who registers an app. Manages their own apps, releases and public demos.
+- **Provider** — any signed-in user who registers an app. Manages their own apps, releases and public demos. A listing starts as a **community listing**; it becomes **maintainer-verified** once the provider proves maintainer rights on its source repository (from M1). A verified maintainer can claim a community listing of their app. Only maintainer-verified apps may publish releases that power public demos (question 38).
 - **Admin / moderator** — reviews reports, takes down apps or instances that break the rules.
 
 ### Milestones
@@ -65,12 +67,14 @@ Phases are an order, not a schedule. Scope for the current milestone lives in `S
 | Milestone | What ships |
 |---|---|
 | **M0 — Catalog and accounts** | Sidebar portal; browse, search and app detail; sign-in; providers register and manage app listings; admin takedown; audit log |
-| **M1 — Packaging and self-host** | Releases with `devbox.yaml` and pinned image digests; manifest validation and licence check; **"Deploy it yourself" bundle** (generated Compose file) — the first private-instance path |
-| **M2 — Public demo instances** | DevBox-hosted runtime on Kubernetes; per-instance isolation, quotas, automatic expiry, per-instance subdomain and TLS; abuse controls |
+| **M1 — Packaging and self-host** · **first public launch** | Releases with `devbox.yaml` and pinned image digests; manifest validation, licence check and vulnerability scan; maintainer verification and community listings; **"Deploy it yourself" bundle** (generated Compose file) — the first private-instance path |
+| **M2 — Public demo instances** | DevBox-hosted runtime on Kubernetes; per-instance isolation, quotas, automatic expiry, per-instance subdomain and TLS; signed images required; egress blocked by default; abuse controls; demo budget cap |
 | **M3 — Private instances in the user's cloud** | User connects a cloud account with federated, short-lived credentials and picks the cloud; DevBox provisions and manages the instance there; lifecycle actions in the portal |
 | **M4 — Operate at scale** | More cloud adapters, upgrades between releases, backups, logs and metrics per instance |
 
-**M0 is done when** a visitor can browse and search the catalog, a signed-in provider can register, edit, publish and unpublish an app listing, an admin can take a listing down, and every write is in the audit log — all covered by automated tests running in CI.
+**M0 is done when** a visitor can browse and search the catalog, a signed-in provider can register, edit, publish and unpublish an app listing, an admin can take a listing down, and every write is in the audit log — all covered by automated tests running in CI. M0 is not launched publicly; it runs locally and in a dev environment.
+
+**The first public launch is M1** (question 37): a catalog alone does not meet success criterion 1, while M1 gives users a real path to their own instance at no hosting cost to DevBox. The catalog is seeded before launch by the project owner with community listings of well-known open-source apps.
 
 ### Categories and tech tags
 
@@ -132,8 +136,8 @@ DevBox.ai is built through an **AI-native SDLC**: an AI agent is the primary imp
 
 **Users**
 
-- **Users** — developers, self-hosters, small teams and curious visitors looking for open-source software to try and run.
-- **Providers** — open-source maintainers who want a showcase, a working demo and an easy deploy path for their app.
+- **Users** — developers, self-hosters, small teams and curious visitors looking for open-source software to try and run. **The first audience is technical self-hosters** who already run Docker on a machine or server they control (question 39); users without ops skills (Problem 3) are served from M3, when DevBox deploys into their own cloud account.
+- **Providers** — open-source maintainers who want a showcase, a working demo and an easy deploy path for their app. Maintainer verification starts with GitHub-hosted repositories (repository push or admin rights via GitHub sign-in); other forges follow later.
 - **Admins / moderators** — initially the project owner.
 - **The project owner** — product owner and reviewer of every change.
 
@@ -162,7 +166,9 @@ DevBox.ai is built through an **AI-native SDLC**: an AI agent is the primary imp
 - **Users stay in control.** A private instance belongs to its owner; deleting it, or disconnecting a cloud account, is always possible from the portal.
 - **No long-lived cloud credentials where federation is available.** Cloud access uses short-lived, federated credentials scoped to what DevBox needs.
 - **Portal is Vue + FastAPI.** The left-sidebar SPA layout is the portal's defining shape.
-- **EU data protection.** Personal data is minimised, deletable on request, and documented.
+- **EU data protection.** Personal data is minimised, deletable on request, and documented. DevBox-run infrastructure that stores personal data — portal, database, backups, demo cluster — runs in an **EU region** (question 29).
+- **Provider images are untrusted.** A release is pinned by digest and vulnerability-scanned (M1); a release may power a public demo only if its image is also signature-verified, and demo instances have **no outbound internet access by default** (M2, question 40).
+- **Demo hosting has a hard monthly cap.** When the cap is reached, no new demos start until the next month; running demos finish at their normal expiry (question 29).
 
 **Soft / guiding**
 
@@ -180,6 +186,17 @@ DevBox.ai is built through an **AI-native SDLC**: an AI agent is the primary imp
 3. **It is safe to run.** No cross-tenant data access, no leaked credentials, abuse of demo instances contained by quotas and expiry, and incidents traceable through the audit log.
 4. **It stays free.** No path in the product charges users; demo hosting costs stay within a known budget.
 5. **It is maintainable by a small team with an AI agent.** Current docs, tests in CI, reviewed changes, reproducible infrastructure.
+
+**Measurable targets** (question 41). Revisable; measured from the public launch (M1) unless stated:
+
+| # | Target | Measure |
+|---|---|---|
+| S1 | Time to a running self-host instance | ≤ 10 minutes from "Deploy it yourself" to a healthy instance, on a machine that already runs Docker, for every reference example and seeded app |
+| S2 | Time to a running demo (from M2) | ≤ 2 minutes from "Try it" to a reachable demo instance |
+| S3 | Catalog size | ≥ 50 published apps within 6 months of launch |
+| S4 | Providers choose to list | ≥ 10 maintainer-verified providers not invited by the owner within 6 months of launch |
+| S5 | Safe to run | Zero open high or critical security findings at each milestone release; cross-tenant tests for every owned-data endpoint, always passing |
+| S6 | Stays free | Demo hosting spend never exceeds the monthly cap; no charge to users anywhere in the product |
 
 **Explicit non-goals.** Payments or billing of any kind; proprietary or paid apps; reselling cloud capacity; hosting private instances on DevBox-owned infrastructure; becoming a general-purpose PaaS.
 
@@ -215,6 +232,18 @@ Resolve as they become blocking; record the answers here. Numbering is stable �
 
 **9. Testing — from the first commit.** _(revised 2026-12-12)_ Backend, frontend and end-to-end tests run in CI from the start.
 
+The following were answered on 2026-12-13 (#016) by the agent, on the owner's delegation, and await owner review.
+
+**37. Which milestone is the first public launch?** _(2026-12-13)_ **M1** — catalog plus the "Deploy it yourself" bundle. Launching at M0 (catalog only) was declined because it does not deliver the core promise; waiting for M2 (demos) was declined because it adds hosting cost and the hardest security work before any user feedback. The M0 scope is unchanged.
+
+**38. Who may list an app?** _(2026-12-13)_ **Anyone, as a community listing; maintainers verify and claim.** Verification starts with GitHub repository push or admin rights. Only maintainer-verified apps can power public demos. "Anyone lists, unmarked" was declined (impersonation); "verified maintainers only" was declined (empty catalog at launch, non-GitHub apps excluded). Verification lands in M1, before launch; M0 is unaffected.
+
+**39. Who is the first audience?** _(2026-12-13)_ **Technical self-hosters** with Docker, matching the M1 bundle. Users without ops skills are served from M3.
+
+**40. How far are provider images trusted?** _(2026-12-13)_ **Pinned by digest and scanned for every release (M1); signature verification additionally required to power a demo (M2); demo egress blocked by default.** Accepting any image on isolation alone was declined as too weak for DevBox-hosted demos; DevBox building images from source was declined as too costly for now.
+
+**41. What are the measurable success targets?** _(2026-12-13)_ S1–S6 under "Success criteria".
+
 ### Superseded (2026-12-12)
 
 Answers from the learning framings that no longer apply: **1** (JavaScript, replaced by 27), **2** (hand-written CSS without a library, replaced by 27 — brand tokens remain), **6**, **7**, **8**, **13**, **14** (box design), **10** (task size, folded into 11), **12** (deployment as a learning box — hosting DevBox itself is now question 29), **15** (simulated roles — real accounts from M0), **16** (launch links only — replaced by public demo instances), **18** (Hello / Echo as a portal app — it becomes a reference example under `examples/`), **20** (first foreign app), **23** (reachability checks — replaced by instance health checks).
@@ -223,7 +252,7 @@ Answers from the learning framings that no longer apply: **1** (JavaScript, repl
 
 **5. API style.** REST with OpenAPI, versioned under `/api/v1`, is assumed. Do instance status updates need server-sent events or WebSockets in the portal (M2)?
 
-**29. Where does DevBox.ai itself run, and what is the demo hosting budget?** Which provider hosts the portal and the demo cluster, and what monthly spend caps the demo quotas?
+**29. Where does DevBox.ai itself run, and what is the demo hosting budget?** _Partly answered 2026-12-13 (#016, agent decision awaiting owner review):_ an **EU region**; demos stop starting when a hard monthly cap is reached; a **starting cap of €150/month** is proposed for the owner to confirm before M2. **Still open:** which hosting provider, decided before the first public deployment (M1).
 
 **30. Which Vue component library?** Candidates: PrimeVue, Vuetify, Naive UI, Element Plus. Must support theming with the brand tokens, accessible forms and data tables.
 

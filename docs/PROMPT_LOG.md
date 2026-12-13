@@ -605,7 +605,7 @@ I approved your plan and please go ahead with my answers to the five decisions: 
 - **Completed:** 2026-12-12 14:01 CET
 - **Agent:** Claude Code (Opus 5.5)
 - **Artifacts:** `docs/INTENT.md`, `docs/TECH_STACK.md`, `docs/SPEC.md`, `docs/STATUS.md`, `AGENTS.md`, `docs/SECURITY.md` (new)
-- **Open threads:** owner review of the new `SPEC.md` (M0) and `SECURITY.md` ⏸ pending; component library (Q30) must be chosen before frontend scaffolding; Q29, Q31–Q36 open in `INTENT.md`; committing #014 separately was offered and not answered — #014 and #015 changes are both uncommitted
+- **Open threads:** owner review of the new `SPEC.md` (M0) and `SECURITY.md` ⏸ pending; component library (Q30) must be chosen before frontend scaffolding; Q29, Q31–Q36 open in `INTENT.md`; the human committed #014 (`9edd7f5`) and #015 (`1bf1698`) separately
 - **Notes:** Third re-founding in two days (#001–#013 boxes, #014 learning marketplace, #015 product). Agent-chosen details written without a separate draft review, since the human approved the plan rather than drafts: the eight categories, GitHub OAuth as sign-in, `/api/v1`, M0–M4 milestone cut, M0 requirements and data model, `AGENTS.md` approval rules. These deserve the owner's review
 
 ### Turn 1 — 13:33 CET — request
@@ -647,4 +647,54 @@ Please show me the Phase 1 proposal now.
 
 ````text
 Yes, I approve your plan and please go ahead with my answers to the decisions: 1. (a) 2. (c) then (b) 3. decided by users 4. yes 5. yes, but as an engineering practice rather than a learning goal. 6. yes
+````
+
+### Turn 3 — 14:09 CET — correction: already committed
+
+**Context — the agent's closing question:** commit #014 and #015 together as one commit? The agent had not re-checked git; the human had already committed them as `9edd7f5` (#014) and `1bf1698` (#015).
+
+````text
+#014 and #015 changes have been alreay committed, please check it!
+````
+
+---
+
+## #016 — Refine INTENT.md through an interview
+
+- **Started:** 2026-12-13 10:47 CET
+- **Completed:** 2026-12-13 11:06 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/INTENT.md`, `docs/SECURITY.md`, `docs/STATUS.md`
+- **Open threads:** owner review of the agent-decided answers Q37–Q41 and the partial Q29 ⏸ pending; €150/month demo cap to be confirmed before M2; hosting provider (Q29) open until before M1 launch; M1 spec must include maintainer verification and community listings; no commit made
+- **Notes:** The owner delegated every interview answer to the agent, so product decisions were made against the "don't improvise product decisions" rule with explicit permission; each is flagged in `INTENT.md` as awaiting review
+
+### Turn 1 — 10:47 CET — request
+
+````text
+Please read docs/INTENT.md to understand the current content.
+
+I want to refine the document through an interactive interview. Based on your reading of docs/INTENT.md, please interview me to clarify any missing or ambiguous details. 
+
+To keep the conversation focused and highly productive, please:
+1. Formulate no more than 4-5 high-value, specific questions.
+2. Group your questions under these categories:
+   - Scope (What features are in/out of the MVP?)
+   - Affected users and systems (Who are the target app developers and end-users?)
+   - Constraints (Technical, architectural, or security limits)
+   - Success criteria (What does success look like for this product?)
+
+Please present these questions in the terminal and wait for my answers. Once I provide the answers, we will proceed to update docs/INTENT.md together.
+````
+
+### Turn 2 — 11:06 CET — answers delegated to the agent
+
+**Context — the five questions the agent asked, and the answers it chose:**
+- **1 Launch milestone** — (a) M0 catalog only ❌ · (b) M1 catalog + self-host bundle ✅ chosen · (c) M2 with demos ❌
+- **2 Who may list** — (a) anyone, unmarked ❌ · (b) verified maintainers only ❌ · (c) anyone as community listing, maintainers verify and claim ✅ chosen; first audience: technical self-hosters ✅ chosen
+- **3 Hosting/region/budget** — EU region ✅; hard monthly demo cap, no new demos when reached ✅; €150/month proposed ⏸ owner to confirm; hosting provider ⏸ still open
+- **4 Image trust** — (a) digest + isolation only ❌ · (b) plus scan and required signature for demos ✅ chosen · (c) DevBox builds from source ❌; demo egress blocked by default ✅
+- **5 Measurable targets** — S1–S6 set by the agent ✅
+
+````text
+you can decide the anwsers for the questions and go ahead with your proposal
 ````
