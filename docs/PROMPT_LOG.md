@@ -934,3 +934,23 @@ _(Answers given through the question dialog; no free-text prompt.)_
 ````text
 yes, commit it and push it as well
 ````
+
+---
+
+## #022 — Log the turn before committing, so it lands in the same commit
+
+- **Started:** 2026-12-13 15:28 CET
+- **Completed:** 2026-12-13 15:31 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `AGENTS.md`
+- **Open threads:** — (committed on `main` and pushed)
+- **Notes:** Recent commits (#017, #018, #021) already contained their commit turns. The separate log edits came from follow-up replies after a commit (#017 turn 4 "just leave it now", #018 turn 4 "leave it on main"). The new rule covers both cases: log before committing, and follow-up turns stay uncommitted until the next requested commit, never amended into a pushed commit
+
+### Turn 1 — 15:28 CET — request
+
+````text
+I would like to modify our prompt log logic. Currently, whenever I ask you to perform git commit and git push operations, you execute the Git commands first and then generate the corresponding turn entry in docs/PROMPT_LOG.md afterward. Consequently, the newly generated log entry gets submitted as a subsequent, separate commit.
+This workflow is incorrect. I want the final turn entry regarding the Git operations to be submitted within the exact same commit. In other words, before you execute git commit and git push, you must write and stage the current turn's corresponding log entry, ensuring it is bundled into the current commit instead of spawning a new one.
+````
+
+### Turn 2 — 15:31 CET — commit and push ("commit and push")

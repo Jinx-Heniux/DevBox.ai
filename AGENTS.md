@@ -76,3 +76,15 @@ The log is organised **by task, not by message**: one entry = one goal, however 
 - Within the open entry, keep the title, `Completed`, `Artifacts`, `Open threads` and `Notes` current as the task progresses. These describe the task, so they are expected to change until it is done.
 - IDs are sequential and never reused.
 - Follow the entry template at the top of `docs/PROMPT_LOG.md`.
+
+**Log before you commit**
+
+When a prompt asks for a commit (with or without a push), the log entry for that prompt goes into **the same commit**. Never commit first and log afterwards.
+
+1. Run `date`, then write the current turn into `docs/PROMPT_LOG.md`, and update the entry's `Completed`, `Artifacts`, `Open threads` and `Notes` to describe the state *after* the commit and push (for example "committed on `main` and pushed").
+2. Stage the log together with the other changes.
+3. Run `git commit`, then `git push` if it was requested.
+4. A commit cannot contain its own hash, so the entry never records the hash of the commit it is part of. Report the hash in your reply instead.
+5. If the commit or push fails, correct the entry so it says what actually happened, and leave that correction uncommitted. Tell the human; never amend or force-push to hide the failure.
+
+A prompt that arrives *after* a commit and does not ask for another one (for example "leave it on the branch") is still logged at once. That edit stays uncommitted until the next commit the human asks for. Do not amend an earlier commit to include it unless the human asks, and never amend a commit that has already been pushed.
