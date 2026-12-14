@@ -28,7 +28,7 @@ _Last updated: 2026-12-14_
 - [x] Docs aligned with `SPEC.md` where no owner decision is needed (#020): `AGENTS.md`, `STATUS.md`, `TECH_STACK.md`, `SECURITY.md` (boundaries 7–8, scanner and self-host bundle threats T13–T14), `INTENT.md`
 - [x] M0-blocking decisions made by the owner (#021): PrimeVue unstyled (D-1, Q30), self-hosted fonts (D-2), accessible brand variants with brand skill updated (D-3), `SPEC.md` §5 adopted as UX standard (D-4), Postgres job table worker in M1 (D-13), no email and initials for avatars (D-14)
 - [x] Prompt log can be taken off the record with `[off]` or `log off` / `log on`; work is always logged (#023)
-- [x] Three Home page mockups in `docs/mockups/` (A search first, B catalog first, C how it works), with light, dark and phone screenshots (#024); owner chose mockup D, a mix of A and C (`home-d-mix-a-c.html`)
+- [x] Three Home page mockups in `docs/mockups/` (A search first, B catalog first, C how it works), with light, dark and phone screenshots (#024); owner chose mockup D, a mix of A and C (`home-d-mix-a-c.html`); carried into `SPEC.md` as FR-21 (Home) and FR-22 (`/categories`), with Home copy in §6.4 and `app_count` on `GET /categories` (#025)
 - [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Superseded

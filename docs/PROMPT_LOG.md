@@ -1048,3 +1048,40 @@ I'd like to pick a mix of A and C: the large centred search first from A, then t
 ````text
 commit and push
 ````
+
+---
+
+## #025 — Bring SPEC.md §6.4 and §14.1 in line with Home mockup D
+
+- **Started:** 2026-12-14 12:17 CET
+- **Completed:** 2026-12-14 12:28 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/SPEC.md` (status line, §6.4, FR-14, new FR-21 and FR-22, §13.1, §14.1, §18), `docs/STATUS.md`, `docs/mockups/home-d-mix-a-c.html` and its three screenshots (step 2 text)
+- **Open threads:** — (committed on `main` and pushed)
+- **Notes:** Scope grew past §6.4 and §14.1: the counts and the `/categories` page also needed FR-14, §13.1 and two new requirements. The owner chose the recommended option on all four questions. Step 2 text changed from "run by the app's provider" to "Start a short-lived demo" because §9 has DevBox-hosted, per-request demos; mockup D and its screenshots updated to match
+
+### Turn 1 — 12:17 CET — request
+
+**Context — from #024:** the owner chose mockup D (`docs/mockups/home-d-mix-a-c.html`): A's centred search with published-app count, C's three "How it works" steps, A's category tiles with counts and three recent app cards, C's "Register an app" panel
+
+````text
+update SPEC.md §6.4 and §14.1 to match mockup D
+````
+
+### Turn 2 — 12:22 CET — gaps answered (multiple-choice)
+
+**Context — four gaps between mockup D and the spec; the owner chose the recommended option every time:**
+- **Category counts** — add `app_count` to `GET /categories` ✅ chosen · drop the counts ❌
+- **Step labels** — follow the milestone (step 1 from M0, step 3 from M1 with cloud still planned until M3, step 2 from M2) ✅ chosen · fixed as in mockup D ❌
+- **"All categories" target** — add a `/categories` page, also the FR-1 sidebar target ✅ chosen · link to `/apps` ❌ · drop the link ❌
+- **Register panel** — shown to everyone, signed-out visitors go through sign-in ✅ chosen · signed-out visitors only ❌
+
+_(Answers given through the question dialog; no free-text prompt.)_
+
+### Turn 3 — 12:28 CET — fix the mockup, then commit and push
+
+**Context — the agent's closing question:** commit and push the spec changes; optionally first change mockup D's step 2 text to match the spec and retake its screenshots ✅ both approved
+
+````text
+fix the mockup step 2 text, then commit and push
+````

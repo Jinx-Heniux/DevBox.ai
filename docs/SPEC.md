@@ -2,7 +2,7 @@
 
 > Companion to [`INTENT.md`](./INTENT.md) (why), [`TECH_STACK.md`](./TECH_STACK.md) (with what) and [`SECURITY.md`](./SECURITY.md) (what we protect). This file says **what we build and how**. Visual rules come from the project `brand` skill (`.claude/skills/brand`).
 >
-> Status: **Draft, 2026-12-13** (`PROMPT_LOG.md` #017). Supersedes the M0-only draft of 2026-12-12 (#015); M0 requirement IDs FR-1 – FR-15 and NFR-1 – NFR-12 keep their numbers and meaning, with the changes listed in §1.3. **Partly reviewed:** the M0-blocking decisions D-1 – D-4, D-13 and D-14 were decided by the owner on 2026-12-13 (#021); the rest of §16 is open. M0 scaffolding may start; the frontend skeleton waits for the PrimeVue CSP spike (§3).
+> Status: **Draft, 2026-12-13** (`PROMPT_LOG.md` #017). Supersedes the M0-only draft of 2026-12-12 (#015); M0 requirement IDs FR-1 – FR-15 and NFR-1 – NFR-12 keep their numbers and meaning, with the changes listed in §1.3. **Partly reviewed:** the M0-blocking decisions D-1 – D-4, D-13 and D-14 were decided by the owner on 2026-12-13 (#021); the rest of §16 is open. The Home page (FR-21, FR-22, §6.4, §14.1) follows mockup D, chosen by the owner on 2026-12-14 (#024, #025). M0 scaffolding may start; the frontend skeleton waits for the PrimeVue CSP spike (§3).
 
 ---
 
@@ -279,6 +279,20 @@ Plain business English, short labels, no jargon, no exclamation marks. Actions a
 |---|---|
 | Home heading | DevBox.ai |
 | Home body | Find open-source apps, try them, and run your own copy. Free to use. |
+| Home search | Label (visually hidden): Search apps · Placeholder: For example: analytics, wiki, git · Button: Search |
+| Home app count | *n* published apps |
+| Home steps heading | How it works |
+| Step 1 | **Find an app** — Search the catalog and read what each app does, its licence and where its source code lives. |
+| Step 2 | **Try a demo** — Start a short-lived demo of the app before you install anything. |
+| Step 3, M0 | **Run your own copy** — Download a bundle for your own machine, or deploy to your own cloud account. You keep full control. |
+| Step 3, M1 – M2 | **Run your own copy** — Download a bundle and run it on your own machine. Deploying to your own cloud account is planned. You keep full control. |
+| Step 3, from M3 | **Run your own copy** — Download a bundle for your own machine, or deploy to your own cloud account. You keep full control. |
+| Step status | Available now · Planned |
+| Home categories | Browse by category · All categories |
+| Home recent apps | Recently published · See all apps |
+| Home, no apps yet | No apps have been published yet. |
+| Provider panel | **Maintain an open-source app?** — List it so people can find it. You need a GitHub account and a public source repository. · Button: Register an app |
+| Categories page | Heading: Categories · Each item: *title*, *blurb*, *n* apps |
 | Empty search | No apps match these filters. · Clear filters |
 | Sign in | Sign in with GitHub |
 | Register | Register an app |
@@ -322,13 +336,15 @@ Plain business English, short labels, no jargon, no exclamation marks. Actions a
 | FR-11 | A provider can edit, publish and unpublish their own apps, and delete an app only while it is a draft. A provider cannot modify another provider's app. Publishing requires every field FR-8 marks as required. |
 | FR-12 | An admin can take down any non-draft app with a required reason (10–500 chars); the provider sees the status and reason. Only an admin can restore, which returns the app to `unpublished`. |
 | FR-13 | Every write records an audit event (SEC-10): actor, action, target type and id, timestamp, request id, changed fields (old and new values, excluding description bodies — a hash is stored instead). IP and user agent go to `audit_event_context` (PRIV-3). Actions: `user.sign_in`, `user.sign_out`, `app.create`, `app.update`, `app.publish`, `app.unpublish`, `app.delete`, `app.takedown`, `app.restore`, `report.create`, `report.resolve`, `admin.grant`, `admin.revoke`. |
-| FR-14 | Categories come from `GET /api/v1/categories`; the frontend has no hard-coded list. |
+| FR-14 | Categories come from `GET /api/v1/categories`; the frontend has no hard-coded list. Each category includes `app_count`, the number of **published** apps in it (drafts, unpublished and taken-down apps are never counted, so the count leaks nothing). |
 | FR-15 | OpenAPI docs at `/docs` in development only; disabled when `ENVIRONMENT=production`. |
 | FR-16 | **Report a listing.** A signed-in user can report a published app with a reason (`not_open_source`, `impersonation`, `malicious`, `broken_links`, `other`) and optional details (≤ 1 000). One open report per user per app. The reporter sees "Thanks, an administrator will review this." |
 | FR-17 | Admins see open reports at `/admin/reports`, newest first, and resolve each as `dismissed` or `actioned` (with a link to the takedown). |
 | FR-18 | Every card and detail page shows "Community listing" with the notice text from §6.4. (In M1, verified apps show "Maintainer-verified" instead.) |
 | FR-19 | Admin rights are granted and revoked only by an operator command (`uv run python -m app.cli admin grant <github-handle>`), never through the API. The command writes an `admin.grant` audit event with actor `system`. Running it against anything other than a local or dev database needs the owner's approval (`AGENTS.md`). |
 | FR-20 | `GET /api/v1/admin/audit` lists audit events with filters (`target_type`, `target_id`, `actor_id`, `action`, date range), paginated; the admin page shows them in a table. |
+| FR-21 | **Home page** (`/`, mockup D: `docs/mockups/home-d-mix-a-c.html`). Sections in this order, copy from §6.4: (1) heading, body, a large centred search box that opens `/apps?q=…`, and the published-app count (`total` from `GET /apps`); (2) **How it works**: three steps in the brand series colours Sea Green, Marigold, Coral, each with a text status (UX-8) that follows the milestone — step 1 "Available now" from M0; step 3 "Planned" in M0 and "Available now" from M1, with its copy naming cloud deployment as planned until M3; step 2 "Planned" until M2; (3) **Browse by category**: every category as a tile with its `app_count`, linking to `/categories/:id`, plus "All categories" → `/categories`; (4) **Recently published**: the three most recently published apps as cards (FR-2, FR-18), plus "See all apps" → `/apps`; (5) the **provider panel** with "Register an app" → `/provider/apps/new`, shown to everyone — signed-out visitors go through sign-in (FR-6, `next=` the form) and land on the form. Sections 1, 3 and 4 have loading, empty and error states (UX-3); with no published apps, section 4 shows "No apps have been published yet." |
+| FR-22 | **Categories page** (`/categories`): every category with title, blurb and `app_count`, in `sort_order`, each linking to `/categories/:id`. The sidebar's Categories item (FR-1) links here. |
 
 ### 7.3 Non-functional requirements
 
@@ -626,7 +642,7 @@ All routes under `/api/v1`. Errors: 422 with FastAPI's default body; otherwise `
 | Endpoint | Who | Purpose |
 |---|---|---|
 | `GET /health` | anyone | `{ "status": "ok" }` |
-| `GET /categories` | anyone | `[{ id, title, blurb }]` |
+| `GET /categories` | anyone | `[{ id, title, blurb, app_count }]` — `app_count` counts published apps only (FR-14) |
 | `GET /apps?q=&category=&tag=&sort=&page=&page_size=` | anyone | `{ items: [AppSummary], total, page, page_size }`, published only |
 | `GET /apps/{slug}` | anyone | `AppDetail`; 404 unless published, or caller is provider or admin |
 | `GET /auth/github/login?next=` | anyone | Redirect to GitHub (SEC-4) |
@@ -674,7 +690,8 @@ All routes under `/api/v1`. Errors: 422 with FastAPI's default body; otherwise `
 
 | Path | Page | Guard | From |
 |---|---|---|---|
-| `/` | Home: what DevBox.ai is, search box, categories | — | M0 |
+| `/` | Home (FR-21, mockup D): search, how it works, category tiles, recently published, provider panel | — | M0 |
+| `/categories` | All categories with app counts (FR-22) | — | M0 |
 | `/apps` | Marketplace | — | M0 |
 | `/apps/:slug` | App detail (tabs: Overview · Releases from M1) | — | M0 |
 | `/apps/:slug/releases/:version/deploy` | Deploy it yourself | — | M1 |
@@ -798,7 +815,7 @@ Each step is one reviewable pull request with its tests. Steps marked † touch 
 
 | Source | Covered by |
 |---|---|
-| Browse and search the catalog | FR-2 – FR-5, FR-14 |
+| Browse and search the catalog | FR-2 – FR-5, FR-14, FR-21, FR-22 |
 | Providers register and manage listings | FR-8 – FR-11 |
 | Community listings, maintainer verification and claim (Q38) | FR-8, FR-18, FR-42 – FR-47 |
 | Only open-source apps | FR-8 (OSI licence, public repo), §8.2 (`license` matches listing) |
