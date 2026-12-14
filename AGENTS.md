@@ -14,7 +14,7 @@ DevBox.ai is a product: an open-source application marketplace and deployment po
 - `docs/PROMPT_LOG.md`: every prompt the human has given an agent on this project
 
 ## When to update
-- Update `docs/PROMPT_LOG.md` on **every** prompt — see "Always: log the prompt" below
+- Update `docs/PROMPT_LOG.md` on **every** prompt unless the human has taken it off the record — see "Always: log the prompt" below
 - Update `docs/STATUS.md` when you finish a piece of work
 - Update `docs/TECH_STACK.md` whenever a dependency, tool, or version decision enters or leaves the project
 - Update `docs/SECURITY.md` whenever a change adds an asset, actor, trust boundary or control — in the same change
@@ -51,7 +51,18 @@ Follow `docs/SECURITY.md` §6. In particular:
 
 ## Always: log the prompt
 
-Every prompt the human sends must reach `docs/PROMPT_LOG.md` before you finish your turn. This is not optional and does not wait to be asked.
+Every prompt the human sends must reach `docs/PROMPT_LOG.md` before you finish your turn. This is not optional and does not wait to be asked. The only exception is a prompt the human has taken **off the record** (below).
+
+**Off the record**
+
+Logging is ON by default. The human, and only the human, can turn it off for conversation that isn't project work, such as chit-chat or unrelated questions:
+
+- **Per prompt:** a prompt that starts with `[off]` is not logged. This covers that one prompt only.
+- **Per session:** `log off` stops logging until `log on` or the end of the session. Every new session starts ON, and so does a session whose context has been compacted or summarised.
+- **Work always gets logged.** If an off-record prompt leads to a change in the repo, a commit, or any infrastructure or cloud action, log it anyway and say so in your reply. The switch filters out conversation, never work.
+- **Show the state.** While logging is off, end every reply with `(not logged)`.
+- **Never decide this yourself.** Don't skip a prompt because it looks off-topic. If the human hasn't turned logging off, log it.
+- `log off`, `log on` and `[off]` prompts leave no trace in the log, and nothing marks the gap.
 
 The log is organised **by task, not by message**: one entry = one goal, however many prompts it took to get there.
 

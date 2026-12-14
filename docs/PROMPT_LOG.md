@@ -1,6 +1,6 @@
 # Prompt Log
 
-A chronological record of every prompt given to an AI coding agent on this project.
+A chronological record of every prompt given to an AI coding agent on this project, except those the owner took off the record.
 
 Part of the AI-native SDLC practice described in [`INTENT.md`](./INTENT.md): the prompts *are* the source material of this codebase, so they are version-controlled alongside it. Over time this log doubles as a dataset for a question worth answering — which prompts produced good work, and why.
 
@@ -19,6 +19,7 @@ Part of the AI-native SDLC practice described in [`INTENT.md`](./INTENT.md): the
 - **`Artifacts`** lists what the task actually changed, which is what turns this from a prompt dump into a traceable history. Use `—` when nothing changed. Don't list `PROMPT_LOG.md` itself — every entry touches it.
 - **`Notes`** is optional: a one-line retrospective. Worth filling in when a task went notably well or badly.
 - **`Open threads`** is optional: anything raised during the task and deliberately not done — a declined edit, a deferred follow-up — named at the moment the entry closes, so it can be picked up later without re-reading the conversation. Omit when there are none.
+- **Off-record prompts are left out.** The owner can keep conversation that isn't project work out of the log: `[off]` at the start of a prompt covers that prompt, and `log off` … `log on` covers a stretch of a session (each new session starts ON). Gaps leave no marker. A prompt that leads to a repo change, a commit or an infrastructure action is logged anyway. Full rules: `AGENTS.md`, "Off the record".
 - **Old file names stay old.** When a file is renamed, earlier entries keep the name it had at the time — in their prompts, titles and `Artifacts` alike. `docs/intent.md` became `docs/INTENT.md` in `#006`, so entries before it correctly still say `intent.md`. This looks like an inconsistency and is not one: the log records what happened, not what the repo looks like now.
 
 ### Turn-level context
@@ -954,3 +955,34 @@ This workflow is incorrect. I want the final turn entry regarding the Git operat
 ````
 
 ### Turn 2 — 15:31 CET — commit and push ("commit and push")
+
+---
+
+## #023 — Design a prompt-log on/off switch to skip off-topic prompts
+
+- **Started:** 2026-12-14 09:01 CET
+- **Completed:** 2026-12-14 09:10 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `AGENTS.md`, `docs/PROMPT_LOG.md` (conventions)
+- **Open threads:** — (committed on `main` and pushed)
+- **Notes:** Owner's plain ON/OFF switch was kept as the session switch; the agent added the `[off]` per-prompt marker, the rule that work is always logged, and the `(not logged)` reply suffix
+
+### Turn 1 — 09:01 CET — request for a recommendation
+
+````text
+I would like to modify our prompt log logic. I do not want every single prompt to be recorded; for example, casual chit-chat with Claude Code or questions unrelated to the project should be excluded.
+My idea is to implement a prompt log toggle/switch. By default, this switch is ON, meaning all prompts are recorded. When I turn the switch OFF, the prompt logging function is disabled.
+What do you think of this approach? Please recommend your best solution for implementing this.
+````
+
+### Turn 2 — 09:06 CET — design approved ("yes, apply it")
+
+**Context — the agent's proposal:**
+- `[off]` per-prompt marker as the main tool ✅ approved
+- `log off` / `log on` session switch, every session starts ON ✅ approved
+- prompts that lead to repo changes, commits or infra actions are always logged ✅ approved
+- `(not logged)` suffix on replies while logging is off ✅ approved
+- flag file in the repo, automatic logging hook — advised against by the agent ❌ declined
+- edit `AGENTS.md` and the `PROMPT_LOG.md` conventions, no commit ✅ approved
+
+### Turn 3 — 09:10 CET — commit and push ("commit and push")
