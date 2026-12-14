@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DevBox.ai — Home (mockup B)</title>
+  <!-- Mockup for docs/SPEC.md §14.1 route "/" (#024). Mockup B: catalog first. Sample data is made up. -->
+  <link rel="stylesheet" href="base.css">
+  <style>
+
+    .app-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; }
+    .app-card { display: flex; flex-direction: column; gap: 10px; }
+    .app-head { display: flex; gap: 12px; align-items: center; }
+    .app-head h3 { font-size: 1.0625rem; }
+    .app-head h3 a { color: var(--ink); text-decoration: none; }
+    .app-head h3 a:hover { text-decoration: underline; }
+    .app-tile { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--panel); font-weight: 600; flex: none; }
+    .app-summary { flex: 1; }
+    .tags { display: flex; gap: 10px; flex-wrap: wrap; }
+    .app-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .section-head { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+    .more { display: inline-flex; align-items: center; gap: 6px; font-weight: 500; }
+
+    .top { display: grid; grid-template-columns: 1fr minmax(280px, 400px); gap: 24px; align-items: end; margin-bottom: 24px; }
+    .intro { display: flex; flex-direction: column; gap: 8px; }
+    .top .search label { font-size: 0.875rem; }
+    @media (max-width: 1000px) { .top { grid-template-columns: 1fr; } }
+    .chips-wrap { margin-bottom: 32px; }
+    .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 14px; border-radius: 999px; background: var(--bg); color: var(--ink); text-decoration: none; font-weight: 500; font-size: 0.9375rem; }
+    .chip .mono { font-size: 0.75rem; color: var(--ink-muted); }
+    .chip-on { background: var(--primary); color: var(--on-primary); font-weight: 600; }
+    .chip-on .mono { color: var(--on-primary); }
+    .see-all { margin-top: 24px; text-align: center; }
+
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="panel sidebar" aria-label="Site">
+      <div>
+        <div class="wordmark">DevBox<span class="dot">.</span>ai</div>
+        <p class="tagline">Open-source apps, ready to run</p>
+      </div>
+      <button class="btn btn-quiet menu-btn" aria-label="Open menu" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+      <nav class="nav-group" aria-labelledby="nav-browse">
+        <h2 id="nav-browse">Browse</h2>
+        <ul>
+          <li><a href="#" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a></li>
+          <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Marketplace</a></li>
+          <li><a href="#"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>Categories</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-foot">
+        <a class="btn btn-primary" href="#"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.45-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.89 1.53 2.34 1.09 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.65 0 0 .84-.27 2.75 1.02a9.5 9.5 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.38.2 2.4.1 2.65.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.69-4.57 4.94.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2z"/></svg>Sign in with GitHub</a>
+        <p class="small muted">Sign in to register an app.</p>
+      </div>
+    </aside>
+
+    <main id="main" class="panel main">
+      <header class="top">
+        <div class="intro">
+          <h1>DevBox.ai</h1>
+          <p class="muted">Find open-source apps, try them, and run your own copy. Free to use.</p>
+        </div>
+        <form class="search" role="search" action="#">
+          <label for="q">Search apps</label>
+          <div class="search-field"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="q" name="q" type="search" placeholder="For example: analytics, wiki, git"></div>
+          
+        </form>
+      </header>
+
+      <nav aria-label="Categories" class="chips-wrap">
+        <ul class="chips">
+          <li><a class="chip chip-on" href="#" aria-current="true">All <span class="mono">168</span></a></li>
+          <li><a class="chip" href="#">Developer tools <span class="mono">42</span></a></li>
+<li><a class="chip" href="#">Analytics <span class="mono">18</span></a></li>
+<li><a class="chip" href="#">Content and publishing <span class="mono">27</span></a></li>
+<li><a class="chip" href="#">Communication <span class="mono">21</span></a></li>
+<li><a class="chip" href="#">Files and storage <span class="mono">15</span></a></li>
+<li><a class="chip" href="#">Project management <span class="mono">24</span></a></li>
+<li><a class="chip" href="#">Monitoring <span class="mono">12</span></a></li>
+<li><a class="chip" href="#">Security <span class="mono">9</span></a></li>
+        </ul>
+      </nav>
+
+      <section aria-labelledby="new-title">
+        <div class="section-head"><h2 id="new-title">Recently published</h2>
+          <span class="small muted">Showing <span class="mono">6</span> of <span class="mono">168</span></span></div>
+        <ul class="app-grid">
+          <li class="card app-card">
+            <div class="app-head"><span class="app-tile" aria-hidden="true">G</span>
+              <div><h3><a href="#">Gitea</a></h3><p class="small muted">Developer tools</p></div></div>
+            <p class="app-summary">Self-hosted Git service with code review, issues and CI.</p>
+            <p class="tags"><span class="tag">go</span> <span class="tag">sqlite</span></p>
+            <div class="app-foot"><span class="small muted">by <span class="mono">@example-dev</span></span><span class="badge badge-community">Community listing</span></div>
+            <p class="small muted">Published 3 Dec 2026 · 11 days ago</p>
+          </li><li class="card app-card">
+            <div class="app-head"><span class="app-tile" aria-hidden="true">P</span>
+              <div><h3><a href="#">Plausible Analytics</a></h3><p class="small muted">Analytics</p></div></div>
+            <p class="app-summary">Simple, cookie-free website analytics.</p>
+            <p class="tags"><span class="tag">elixir</span> <span class="tag">clickhouse</span></p>
+            <div class="app-foot"><span class="small muted">by <span class="mono">@example-stats</span></span><span class="badge badge-community">Community listing</span></div>
+            <p class="small muted">Published 1 Dec 2026 · 13 days ago</p>
+          </li><li class="card app-card">
+            <div class="app-head"><span class="app-tile" aria-hidden="true">U</span>
+              <div><h3><a href="#">Uptime Kuma</a></h3><p class="small muted">Monitoring</p></div></div>
+            <p class="app-summary">Monitor websites and services and get alerts when they go down.</p>
+            <p class="tags"><span class="tag">nodejs</span> <span class="tag">sqlite</span></p>
+            <div class="app-foot"><span class="small muted">by <span class="mono">@example-ops</span></span><span class="badge badge-community">Community listing</span></div>
+            <p class="small muted">Published 28 Nov 2026 · 16 days ago</p>
+          </li><li class="card app-card">
+            <div class="app-head"><span class="app-tile" aria-hidden="true">N</span>
+              <div><h3><a href="#">Nextcloud</a></h3><p class="small muted">Files and storage</p></div></div>
+            <p class="app-summary">Files, calendar and contacts on your own server.</p>
+            <p class="tags"><span class="tag">php</span> <span class="tag">postgres</span></p>
+            <div class="app-foot"><span class="small muted">by <span class="mono">@example-files</span></span><span class="badge badge-community">Community listing</span></div>
+            <p class="small muted">Published 25 Nov 2026 · 19 days ago</p>
+          </li><li class="card app-card">
+            <div class="app-head"><span class="app-tile" aria-hidden="true">V</span>
+              <div><h3><a href="#">Vikunja</a></h3><p class="small muted">Project management</p></div></div>
+            <p class="app-summary">To-do lists and project boards for teams.</p>
+            <p class="tags"><span class="tag">go</span> <span class="tag">vue</span></p>
+            <div class="app-foot"><span class="small muted">by <span class="mono">@example-tasks</span></span><span class="badge badge-community">Community listing</span></div>
+            <p class="small muted">Published 22 Nov 2026 · 22 days ago</p>
+          </li><li class="card app-card">
+            <div class="app-head"><span class="app-tile" aria-hidden="true">P</span>
+              <div><h3><a href="#">Paperless-ngx</a></h3><p class="small muted">Content and publishing</p></div></div>
+            <p class="app-summary">Scan, index and search your paper documents.</p>
+            <p class="tags"><span class="tag">python</span> <span class="tag">django</span></p>
+            <div class="app-foot"><span class="small muted">by <span class="mono">@example-docs</span></span><span class="badge badge-community">Community listing</span></div>
+            <p class="small muted">Published 20 Nov 2026 · 24 days ago</p>
+          </li>
+        </ul>
+        <p class="see-all"><a class="btn btn-quiet" href="#">See all apps in the marketplace <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" width="18" height="18"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a></p>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

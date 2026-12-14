@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-13_
+_Last updated: 2026-12-14_
 
 ## Current phase
 
@@ -27,6 +27,8 @@ _Last updated: 2026-12-13_
 - [x] `SPEC.md` §1.1 removed; reserved-tables rule moved to §12 (#019)
 - [x] Docs aligned with `SPEC.md` where no owner decision is needed (#020): `AGENTS.md`, `STATUS.md`, `TECH_STACK.md`, `SECURITY.md` (boundaries 7–8, scanner and self-host bundle threats T13–T14), `INTENT.md`
 - [x] M0-blocking decisions made by the owner (#021): PrimeVue unstyled (D-1, Q30), self-hosted fonts (D-2), accessible brand variants with brand skill updated (D-3), `SPEC.md` §5 adopted as UX standard (D-4), Postgres job table worker in M1 (D-13), no email and initials for avatars (D-14)
+- [x] Prompt log can be taken off the record with `[off]` or `log off` / `log on`; work is always logged (#023)
+- [x] Three Home page mockups in `docs/mockups/` (A search first, B catalog first, C how it works), with light, dark and phone screenshots (#024); owner to pick a direction
 - [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Superseded

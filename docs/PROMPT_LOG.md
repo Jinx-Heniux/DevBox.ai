@@ -986,3 +986,38 @@ What do you think of this approach? Please recommend your best solution for impl
 - edit `AGENTS.md` and the `PROMPT_LOG.md` conventions, no commit ✅ approved
 
 ### Turn 3 — 09:10 CET — commit and push ("commit and push")
+
+---
+
+## #024 — Three Home page mockups with screenshots
+
+- **Started:** 2026-12-14 11:08 CET
+- **Completed:** 2026-12-14 11:52 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/STATUS.md`, `docs/mockups/home-a-search-first.html`, `docs/mockups/home-b-catalog-first.html`, `docs/mockups/home-c-how-it-works.html`, `docs/mockups/home-a-search-first.png`, `docs/mockups/home-b-catalog-first.png`, `docs/mockups/home-c-how-it-works.png`, `docs/mockups/*-dark.png` and `docs/mockups/*-phone.png` (one of each per mockup), `docs/mockups/base.css`, `docs/mockups/fonts/` (self-hosted woff2 from @fontsource 5.1.1)
+- **Open threads:** owner to pick a direction (A, B, C or a mix) ⏸ open; committed on `main` and pushed
+- **Notes:** A = search first, B = catalog first (category chips plus six cards), C = how it works (three stages in Sea Green, Marigold, Coral; demo and own-copy marked "Planned"). Sample app data is made up. Screenshots taken after the owner installed Chrome with `npx playwright install chrome` (run outside the log as a shell command, not a prompt). Dark screenshots are 1440 px; phone screenshots are 360 px, light mode. Phone screenshots found one bug, fixed: squeezed recent-app rows in C. The Chrome scrollbar takes 15 px, so phone images are 345 px wide
+
+### Turn 1 — 11:08 CET — request
+
+````text
+Make three different mockups of the Home Page of the DevBox.ai platform as HTML files in docs/mockups/, following docs/SPEC.md and the brand skill. Take a screenshot of each with Playwright and save it beside the HTML.Make three different mockups of the Home Page of the DevBox.ai platform as HTML files in docs/mockups/, following docs/SPEC.md and the brand skill. Take a screenshot of each with Playwright and save it beside the HTML.
+````
+
+### Turn 2 — 11:26 CET — stop the browser download
+
+**Context — the agent reported:** the Chromium download for Playwright had reached about 11 MB in 10 minutes; options offered were to keep waiting, or to stop and let the owner install Chrome with `! npx playwright install chrome`
+
+````text
+please stop downloading
+````
+
+### Turn 3 — 11:43 CET — dark mode and phone width
+
+**Context — the agent's offer:** after the three 1440 px light-mode screenshots, take dark-mode and phone-width screenshots of the mockups as well
+
+````text
+take dark mode and phone width screenshots too
+````
+
+### Turn 4 — 11:52 CET — commit and push ("commit and push")
