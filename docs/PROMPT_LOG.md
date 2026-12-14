@@ -992,11 +992,11 @@ What do you think of this approach? Please recommend your best solution for impl
 ## #024 — Three Home page mockups with screenshots
 
 - **Started:** 2026-12-14 11:08 CET
-- **Completed:** 2026-12-14 11:52 CET
+- **Completed:** 2026-12-14 12:15 CET
 - **Agent:** Claude Code (Opus 5.5)
-- **Artifacts:** `docs/STATUS.md`, `docs/mockups/home-a-search-first.html`, `docs/mockups/home-b-catalog-first.html`, `docs/mockups/home-c-how-it-works.html`, `docs/mockups/home-a-search-first.png`, `docs/mockups/home-b-catalog-first.png`, `docs/mockups/home-c-how-it-works.png`, `docs/mockups/*-dark.png` and `docs/mockups/*-phone.png` (one of each per mockup), `docs/mockups/base.css`, `docs/mockups/fonts/` (self-hosted woff2 from @fontsource 5.1.1)
-- **Open threads:** owner to pick a direction (A, B, C or a mix) ⏸ open; committed on `main` and pushed
-- **Notes:** A = search first, B = catalog first (category chips plus six cards), C = how it works (three stages in Sea Green, Marigold, Coral; demo and own-copy marked "Planned"). Sample app data is made up. Screenshots taken after the owner installed Chrome with `npx playwright install chrome` (run outside the log as a shell command, not a prompt). Dark screenshots are 1440 px; phone screenshots are 360 px, light mode. Phone screenshots found one bug, fixed: squeezed recent-app rows in C. The Chrome scrollbar takes 15 px, so phone images are 345 px wide
+- **Artifacts:** `docs/STATUS.md`, `docs/mockups/home-a-search-first.html`, `docs/mockups/home-b-catalog-first.html`, `docs/mockups/home-c-how-it-works.html`, `docs/mockups/home-d-mix-a-c.html`, `docs/mockups/home-a-search-first.png`, `docs/mockups/home-b-catalog-first.png`, `docs/mockups/home-c-how-it-works.png`, `docs/mockups/home-d-mix-a-c.png`, `docs/mockups/*-dark.png` and `docs/mockups/*-phone.png` (one of each per mockup), `docs/mockups/base.css`, `docs/mockups/fonts/` (self-hosted woff2 from @fontsource 5.1.1)
+- **Open threads:** owner chose mockup D (mix of A and C) in turn 6 ✅; carrying D into `SPEC.md` §6.4/§14.1 not done ⏸ deferred (agent asked, owner has not answered); committed on `main` and pushed
+- **Notes:** A = search first, B = catalog first (category chips plus six cards), C = how it works (three stages in Sea Green, Marigold, Coral; demo and own-copy marked "Planned"). Sample app data is made up. Screenshots taken after the owner installed Chrome with `npx playwright install chrome` (run outside the log as a shell command, not a prompt). Dark screenshots are 1440 px; phone screenshots are 360 px, light mode. Phone screenshots found one bug, fixed: squeezed recent-app rows in C. The Chrome scrollbar takes 15 px, so phone images are 345 px wide. D = owner's mix: A's centred search, C's steps, A's category tiles and recent apps, C's provider panel
 
 ### Turn 1 — 11:08 CET — request
 
@@ -1021,3 +1021,30 @@ take dark mode and phone width screenshots too
 ````
 
 ### Turn 4 — 11:52 CET — commit and push ("commit and push")
+
+### Turn 5 — 12:03 CET — what a mix means
+
+**Context — the agent's closing question:** pick a direction for the Home page: A (search first), B (catalog first), C (how it works), or a mix
+
+````text
+what does a mix mean?
+````
+
+### Turn 6 — 12:12 CET — pick a mix of A and C
+
+**Context — mixes the agent suggested:**
+- A + C's steps — centred search, steps, category tiles, recent apps
+- B + C's provider panel
+- C with A's category tiles
+
+````text
+I'd like to pick a mix of A and C: the large centred search first from A, then the three "How it works" steps from C, then category tiles and recent apps from A. Last, C's "Register an app" panel at the bottom so providers know they can list an app.
+````
+
+### Turn 7 — 12:15 CET — commit and push
+
+**Context — the agent asked two things:** commit and push mockup D ✅ approved; then update `SPEC.md` §6.4 and §14.1 to match D ⏸ not answered
+
+````text
+commit and push
+````
