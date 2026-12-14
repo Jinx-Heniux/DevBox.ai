@@ -11,7 +11,7 @@ DevBox.ai is a product: an open-source application marketplace and deployment po
 - `docs/SPEC.md`: requirements and design for all milestones — M0 and M1 build-ready, M2–M4 as design direction
 - `docs/SECURITY.md`: threat model, security rules, and which changes need a security review
 - `docs/STATUS.md`: what's done so far
-- `docs/PROMPT_LOG.md`: every prompt the human has given an agent on this project
+- `docs/PROMPT_LOG.md`: every prompt the human has given an AI agent on this project, except those taken off the record
 
 ## When to update
 - Update `docs/PROMPT_LOG.md` on **every** prompt unless the human has taken it off the record — see "Always: log the prompt" below

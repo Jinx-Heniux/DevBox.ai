@@ -1,6 +1,6 @@
 # Prompt Log
 
-A chronological record of every prompt given to an AI coding agent on this project, except those the owner took off the record.
+A chronological record of every prompt the owner has given an AI agent on this project, except those taken off the record.
 
 Part of the AI-native SDLC practice described in [`INTENT.md`](./INTENT.md): the prompts *are* the source material of this codebase, so they are version-controlled alongside it. Over time this log doubles as a dataset for a question worth answering — which prompts produced good work, and why.
 
@@ -1085,3 +1085,34 @@ _(Answers given through the question dialog; no free-text prompt.)_
 ````text
 fix the mockup step 2 text, then commit and push
 ````
+
+---
+
+## #026 — Replace "AI coding agent" with the project term "AI agent"
+
+- **Started:** 2026-12-14 (turn 1 sent off the record; time not recorded)
+- **Completed:** 2026-12-14 12:46 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `AGENTS.md` (file list line), `docs/PROMPT_LOG.md` (intro line)
+- **Open threads:** — (committed on `main` and pushed)
+- **Notes:** Turn 1 was sent with `[off]` and only produced analysis, so it was not logged at the time; the owner asked in turn 2 to add it. "AI assistant" was rejected because `SECURITY.md` T12 and `TECH_STACK.md` already use it for a possible in-product feature (question 35), and because the agent implements rather than assists. "AI agent" was already the project term since #007. The `AGENTS.md` line had also been missed in #023 and still said "every prompt" without the off-record exception
+
+### Turn 1 — time not recorded — analysis request, sent off the record
+
+````text
+[off] Analyze and refine the term "AI coding agent" used in the sentence "A chronological record of every prompt given to an AI coding agent on this project, except those the owner took off the record." docs/PROMPT_LOG.md: Evaluate if it might be too restrictive and if "AI assistant" (or another term) is more appropriate, then suggest improvements. Also, check all other files in the project.
+````
+
+### Turn 2 — 12:44 CET — apply the edits and log turn 1
+
+**Context — the agent's recommendation:**
+- `docs/PROMPT_LOG.md:3` — "AI coding agent" → "the owner has given an AI agent … except those taken off the record" ✅ approved
+- `AGENTS.md:14` — "an agent" → "an AI agent", plus the off-record exception missed in #023 ✅ approved
+- "AI assistant" as the term ❌ declined (reserved for the in-product feature, question 35)
+- verbatim prompts in closed entries (#001, #007) and "the agent" in Context blocks and `SPEC.md` — leave unchanged
+
+````text
+please do your suggested edits and add the last prompt, which is not logged, to the prompt log as well
+````
+
+### Turn 3 — 12:46 CET — commit and push ("commit and push")
