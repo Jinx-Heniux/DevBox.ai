@@ -2,7 +2,7 @@
 
 > Companion to [`INTENT.md`](./INTENT.md) (why) and [`SPEC.md`](./SPEC.md) (what and how). This file says **in what order we build it, what can go wrong, and how we prove it works**. Progress is tracked in [`STATUS.md`](./STATUS.md), not here.
 >
-> Status: **Draft, 2026-12-15** (`PROMPT_LOG.md` #027). No code written yet.
+> Status: **Draft, 2026-12-15** (`PROMPT_LOG.md` #027; preconditions finished and removed in #028). No code written yet.
 
 ## Scope
 
@@ -86,8 +86,8 @@ Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. "New" means the file does 
 | File | When |
 |---|---|
 | `docs/STATUS.md` | End of every step |
-| `docs/TECH_STACK.md` | Phase 0 (spike result), and when each Proposed dependency is installed (Authlib, `markdown-it`, `jsonschema`, Trivy, gitleaks, `@axe-core/playwright`, stylelint, `openapi-typescript`, `openapi-fetch`); fix §6's pointer to `SPEC.md` §4 (the API is now §13) |
-| `docs/SECURITY.md` | Phase 0 if the CSP fallback is needed (accepted risk); phase 2 (DB roles); phase 3 (test-only fake OAuth, see risk R4); phase 5 (worker role, scanner container); phase 6 (verification, account deletion); phase 7 (`deploy/`, hosting provider as a new boundary) |
+| `docs/TECH_STACK.md` | When each Proposed dependency is installed (Authlib, `markdown-it`, `jsonschema`, Trivy, gitleaks, `@axe-core/playwright`, stylelint, `openapi-typescript`, `openapi-fetch`); fix §6's pointer to `SPEC.md` §4 (the API is now §13) |
+| `docs/SECURITY.md` | Phase 2 (DB roles); phase 3 (test-only fake OAuth, see risk R4); phase 5 (worker role, scanner container); phase 6 (verification, account deletion); phase 7 (`deploy/`, hosting provider as a new boundary) |
 | `docs/SPEC.md` | Only if a requirement turns out wrong or silent — after asking the owner |
 | `docs/PROMPT_LOG.md` | Every prompt |
 
@@ -95,17 +95,7 @@ Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. "New" means the file does 
 
 ## 2. Order of work
 
-Phases run in sequence. Inside a phase, steps run in the listed order unless noted. A phase is finished when every step's pull request is approved by the owner and CI is green on `main`.
-
-### Phase 0 — Preconditions (`SPEC.md` §17 step 1)
-
-No product code. Each item unblocks a later phase.
-
-1. Install `uv` on the dev machine; record the version in `TECH_STACK.md` §8.
-2. Owner registers a **development** GitHub OAuth app; the client id and secret go into the local `.env` only. The agent never sees or handles the secret.
-3. **PrimeVue CSP spike** (one day, throwaway branch): render DataTable, Dialog, Toast, Stepper, Select and the form inputs under `style-src 'self'`, and record any CSP violation. Result goes into `TECH_STACK.md`; if it fails, the `'unsafe-inline'` style fallback is written into `SECURITY.md` as an accepted risk, with owner sign-off.
-
-**Exit:** spike result recorded; `uv --version` works; OAuth app exists.
+Phases run in sequence. The preconditions (`SPEC.md` §17 step 1: `uv` installed, a development GitHub OAuth app registered, the PrimeVue CSP spike) were finished on 2026-12-15 (#028). Inside a phase, steps run in the listed order unless noted. A phase is finished when every step's pull request is approved by the owner and CI is green on `main`.
 
 ### Phase 1 — Foundations (steps 2–3)
 
@@ -121,7 +111,7 @@ No product code. Each item unblocks a later phase.
 | Step | PR | Contents |
 |---|---|---|
 | 4 † | Catalog data and API | Tables `users`, `categories`, `apps` (with `listing_kind`, verification columns reserved, `search_vector` + GIN), `audit_events`, `audit_event_context`, `rate_limit_buckets`; separate migration and application DB roles with restricted grants on `audit_events`; seed categories; bundled SPDX list; `GET /categories` with `app_count`, `GET /apps` with search, filters, sort and pagination, `GET /apps/{slug}`; benchmark script (NFR-11) |
-| 5 | Frontend skeleton (needs phase 0 spike) | Vue + TS + Vite, router, Pinia, PrimeVue unstyled, `tokens.css`, self-hosted fonts, generated API client with a CI drift check, sidebar layout, Playwright + axe in both themes, e2e job in CI against the composed stack |
+| 5 | Frontend skeleton | Vue + TS + Vite, router, Pinia, PrimeVue **4.5.5** unstyled (exact pin, D-1), the CSP style-hash allowlist (SEC-6) served by the backend, `tokens.css`, self-hosted fonts, generated API client with a CI drift check, sidebar layout, Playwright + axe in both themes, e2e job in CI against the composed stack |
 | 6 | Browse pages | Home (FR-21, mockup D), Categories (FR-22), Marketplace with URL-held filters, App detail with the Markdown VNode renderer, Not found; loading, empty and error states. The Home "Register an app" button links to `/provider/apps/new`; the sign-in hop it needs arrives in phase 3 |
 
 **Exit:** acceptance items §7.4 (1) and (2) work locally; axe clean on every page built so far.
@@ -130,7 +120,7 @@ No product code. Each item unblocks a later phase.
 
 | Step | PR | Contents |
 |---|---|---|
-| 7 † | Sign-in | `sessions`, `oauth_states`; GitHub OAuth with no scopes, state + PKCE, `next` limited to relative SPA paths; session cookie, rotation and expiry; CSRF token + `Origin` check; Postgres rate limiting; `GET /me`, `POST /auth/logout`; `user.sign_in` / `user.sign_out` audit events; Pinia session store; sidebar Provider group; initials avatars. Includes the test-only fake GitHub (risk R4) |
+| 7 † | Sign-in | `sessions`, `oauth_states`; GitHub OAuth with no scopes, state + PKCE, `next` limited to relative SPA paths; session cookie, rotation and expiry; CSRF token + `Origin` check; Postgres rate limiting; `GET /me`, `POST /auth/logout`; `user.sign_in` / `user.sign_out` audit events; Pinia session store; sidebar Provider group; initials avatars. Includes the test-only fake GitHub (SEC-17, risk R4) |
 | 8 † | Provider flows | `POST/PATCH/DELETE /apps`, publish and unpublish, `GET /me/apps`; slug rules and reserved list; field limits; status machine; audit events with description hashes; My apps, Register and Edit pages with UX-4 forms and UX-5 confirm dialogs; cross-tenant tests for every endpoint |
 
 **Exit:** acceptance items §7.4 (3)–(5).
@@ -182,9 +172,9 @@ No product code. Each item unblocks a later phase.
 | # | Risk | Effect | Likelihood | Mitigation |
 |---|---|---|---|---|
 | R1 | **Unconfirmed decisions change.** Q37–Q41 were chosen by the agent (C-13); D-5 – D-12 and D-15 are open | M1 phases rework or stall | Medium | Gate each phase on the decisions it needs (§2); M0 depends on none of them beyond a column default. Ask for D-8, D-10, D-15 while M0 is being built, not when phase 5 starts |
-| R2 | **PrimeVue injects styles at runtime** and fails the CSP spike | Strict `style-src` lost, or a library change | Medium | Spike before the frontend skeleton; fallback already defined (`SPEC.md` §3); scripts stay strict either way |
+| R2 | **PrimeVue style hashes drift, or 4.x stops getting fixes.** The spike (#028) showed PrimeVue injects `<style>` at runtime even unstyled; D-1 keeps `style-src` strict by allowing exactly three hashes, and pins 4.5.5 because 5.x is no longer MIT | A new component or version breaks styling under the CSP; an unpatched 4.x vulnerability | Medium | Exact version pin; an e2e test that fails on any CSP violation on every page (E1), so a changed hash fails CI instead of the page; `npm audit` in CI; if 4.x gets a high or critical advisory with no fix, revisit D-1 (Reka UI was the alternative considered) |
 | R3 | **XSS through provider Markdown** | Session-riding attacks on admins and providers | Medium | VNode renderer with an allowlist, no `v-html` lint, CSP; a fixture of known XSS payloads in unit tests; renderer is the first file the M0 security review reads |
-| R4 | **GitHub OAuth cannot run in CI e2e tests.** Real GitHub needs real accounts and secrets. `SPEC.md` is silent on how sign-in is tested | Sign-in flows untested end to end, or real credentials in CI | High | Proposed: a small fake GitHub OAuth/API server used only by tests, wired in by configuration that the app refuses to start with when `ENVIRONMENT=production`, plus a test that proves that refusal. **Needs owner confirmation** before step 7 because it adds a control to `SECURITY.md` |
+| R4 | **GitHub OAuth cannot run in CI e2e tests.** Real GitHub needs real accounts and secrets. `SPEC.md` is silent on how sign-in is tested | Sign-in flows untested end to end, or real credentials in CI | High | **Decided by the owner 2026-12-15 (#027, `SPEC.md` D-16, SEC-17):** a small fake GitHub OAuth/API server used only by tests, wired in by configuration that the app refuses to start with when `ENVIRONMENT=production`, plus a test that proves that refusal. The control is added to `SECURITY.md` in step 7 |
 | R5 | **Cross-tenant leaks** (IDOR) in owner-scoped queries | Breaks S5, the core safety promise | Medium | SEC-8 import rule test (routers may not import models of owned tables); SEC-9 cross-tenant test for every owned-data endpoint; 404 vs 403 rules from `SPEC.md` §13 asserted explicitly |
 | R6 | **Audit writes drift from data writes** | Gaps in the audit trail (rule 6) | Low | `audit.record()` takes the caller's session, so the event and the change commit together; a test per action fails the write when the audit insert fails and checks nothing persisted |
 | R7 | **Two DB roles complicate migrations and tests** | Grants missing in CI or production, or tests passing as superuser | Medium | Migrations run as the owner role; the app and tests connect as the application role; a test asserts `UPDATE`/`DELETE` on `audit_events` is refused for that role |
@@ -196,7 +186,7 @@ No product code. Each item unblocks a later phase.
 | R13 | **Community releases point a well-known name at a malicious image** (C-7) | Users run malware through a trusted-looking bundle | Medium | Admin approval (D-8), "packaged by community member" label in the UI and the Compose header; this is a human judgement, so the owner's review load is a known cost |
 | R14 | **Launch gates have no owner** (§8.9: hosting, terms, licence, retention) | M1 code done but launch blocked | High | List them in `STATUS.md` from phase 5; they are product work for the owner, raised early |
 | R15 | **Review load.** 13 of the 17 steps (2–18) are † and need owner sign-off | Throughput limited by review time | High | Keep PRs to one step; security note template in every PR; split a step if its diff passes one sitting |
-| R16 | **Dependency or toolchain surprises** (`uv` not installed; Node 26 very new for some packages) | Setup delays | Low | Phase 0 installs `uv`; pin Node in CI to the installed major; record versions in `TECH_STACK.md` on first install |
+| R16 | **Dependency or toolchain surprises** (Node 26 very new for some packages) | Setup delays | Low | `uv` 0.13.15 already installed (#028); pin Node in CI to the installed major; record versions in `TECH_STACK.md` on first install |
 
 ---
 
@@ -211,7 +201,7 @@ Backend tests run with pytest and httpx against a real Postgres. Pure-function t
 | Area | Test | Kind | Requirements |
 |---|---|---|---|
 | Health | `GET /health` returns `{"status":"ok"}` | API | §13.1 |
-| Config | `/docs` and `/openapi.json` are 404 when `ENVIRONMENT=production` | API | FR-15 |
+| Config | `/docs` and `/openapi.json` are 404 when `ENVIRONMENT=production`; the app refuses to start in production with GitHub URLs other than the real ones | API, unit | FR-15, SEC-17 |
 | Logging | Redaction removes `token`, `secret`, `password`, `authorization`, `cookie`, `code`, `state` keys and GitHub-token-shaped values; request bodies never logged; every line carries the request id; `X-Request-Id` returned | unit, API | SEC-11, NFR-13 |
 | Headers | Every response has the exact CSP, `nosniff`, referrer policy, `X-Frame-Options: DENY`, permissions policy; HSTS only outside localhost | API | SEC-6 |
 | Slugs | Valid and invalid slugs: length, charset, leading/trailing `-`, `--`, every reserved word; slug locked after first publish | unit, API | FR-9 |
@@ -266,7 +256,7 @@ Every spec runs axe on each page it visits, in light and dark themes, and fails 
 
 | # | Spec | Covers | Phase |
 |---|---|---|---|
-| E1 | **Layout and accessibility smoke:** every M0 route renders with the sidebar; skip link works; keyboard-only navigation reaches every control; no horizontal scroll at 360 px; top bar menu below 768 px; reduced motion removes transitions | FR-1, UX-1, UX-6, UX-7, UX-9 | 2 |
+| E1 | **Layout, CSP and accessibility smoke:** every M0 route renders with the sidebar and records **zero CSP violations** (`securitypolicyviolation` listener), including after opening dialogs, toasts and selects; skip link works; keyboard-only navigation reaches every control; no horizontal scroll at 360 px; top bar menu below 768 px; reduced motion removes transitions | FR-1, SEC-6, D-1, UX-1, UX-6, UX-7, UX-9 | 2 |
 | E2 | **Home:** search box opens `/apps?q=…`; app count; three steps with text statuses; category tiles link to `/categories/:id`; recent apps; "See all apps"; empty-catalog message | FR-21, §6.4 | 2 |
 | E3 | **Browse:** search, filter by category and tag, sort, paginate; reload and back/forward restore the view; empty-filter message with Clear filters; detail page shows licence, links (new tab), Community listing notice; unknown slug shows Not found | FR-2 – FR-5, FR-18, FR-22, UX-2, UX-11 | 2 |
 | E4 | **Load error:** API failure shows "Could not load apps." and Try again recovers | UX-3 | 2 |

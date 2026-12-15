@@ -244,7 +244,7 @@ The following were answered on 2026-12-13 (#016) by the agent, on the owner's de
 
 **41. What are the measurable success targets?** _(2026-12-13)_ S1–S6 under "Success criteria".
 
-**30. Which Vue component library?** _(resolved by the owner 2026-12-13, #021)_ **PrimeVue in unstyled mode**, themed from the brand tokens, subject to a spike confirming it works under a strict CSP. Vuetify, Element Plus and Naive UI were declined (`TECH_STACK.md` §2).
+**30. Which Vue component library?** _(resolved by the owner 2026-12-13, #021)_ **PrimeVue in unstyled mode**, themed from the brand tokens, subject to a spike confirming it works under a strict CSP. Vuetify, Element Plus and Naive UI were declined (`TECH_STACK.md` §2). _Revised by the owner 2026-12-15 (#028):_ the spike showed PrimeVue injects styles at runtime and that 5.x is no longer open source, so the version is pinned to **4.5.5** (MIT) and the CSP allows its styles by exact hash.
 
 ### Superseded (2026-12-12)
 

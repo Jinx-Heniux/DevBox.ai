@@ -17,7 +17,7 @@
 | Build tool | Vite | **Decided** | M0 |
 | Routing | Vue Router 4 (`createWebHistory`) | **Decided** | M0 |
 | State | Pinia | **Decided** | M0 |
-| UI components | **PrimeVue** (unstyled mode), themed from brand tokens | **Decided** (Q30, CSP spike pending) | M0 |
+| UI components | **PrimeVue 4.5.5** (unstyled mode, exact pin), themed from brand tokens | **Decided** (Q30, D-1 revised after the CSP spike) | M0 |
 | Styling | CSS custom properties (`tokens.css`) + library theming | **Decided** | M0 |
 | Fonts | Instrument Sans, Instrument Serif, JetBrains Mono, **self-hosted** woff2 | **Decided** | M0 |
 | Markdown rendering | `markdown-it` (raw HTML off), rendered to VNodes through an allowlist | Proposed | M0 |
@@ -68,7 +68,14 @@ Strict mode. Supersedes the 2026-12-10 JavaScript decision, which was made to ke
 
 Supersedes the 2026-12-10 "hand-written CSS, no library" decision. The product needs data tables, forms with validation, dialogs, steppers and toasts; building these accessibly by hand is not where effort should go.
 
-Requirements for the choice: Vue 3 + TypeScript support, theming that can consume `tokens.css`, accessible components (keyboard, ARIA), a data table with sorting and pagination, active maintenance, and working under a strict CSP with `style-src 'self'` (`SPEC.md` §3). Candidates were PrimeVue, Vuetify, Naive UI and Element Plus. **PrimeVue** was chosen: its unstyled mode lets `tokens.css` drive all styling, it has the full component set (DataTable, Stepper, Toast, Dialog) and documented accessibility. Vuetify's Material look fights the brand; Element Plus is weaker on accessibility; Naive UI injects styles at runtime. A one-day spike confirms the CSP behaviour before the frontend skeleton; if it fails, the fallback in `SPEC.md` §3 applies.
+Requirements for the choice: Vue 3 + TypeScript support, theming that can consume `tokens.css`, accessible components (keyboard, ARIA), a data table with sorting and pagination, active maintenance, and working under a strict CSP with `style-src 'self'` (`SPEC.md` §3). Candidates were PrimeVue, Vuetify, Naive UI and Element Plus. **PrimeVue** was chosen: its unstyled mode lets `tokens.css` drive all styling, it has the full component set (DataTable, Stepper, Toast, Dialog) and documented accessibility. Vuetify's Material look fights the brand; Element Plus is weaker on accessibility; Naive UI injects styles at runtime.
+
+**CSP spike result (2026-12-15, #028).** A throwaway page with DataTable, Dialog, Toast, ConfirmDialog, Stepper, Select, Tabs, Message and the form inputs was served under the `SPEC.md` §3 policy:
+
+- **PrimeVue 5.0.6** fails: it injects `<style>` elements and an inline-styled licence element, and its licence is no longer MIT — it is the proprietary PrimeUI licence, needing a licence key (free Community tier renewed yearly).
+- **PrimeVue 4.5.5** (MIT, last 4.x release, April 2026) fails under plain `style-src 'self'` (injected `base` and `virtualscroller` styles plus an empty `<style>`), and **passes with zero violations** when exactly those three hashes are allowed.
+
+Decision: **PrimeVue pinned to exactly 4.5.5** with the hash allowlist. The `package.json` entry is an exact version (no `^`); moving to 5.x is a new decision. Reka UI (headless, MIT) is the fallback if 4.x stops getting security fixes.
 
 ### Styling and brand — **Decided**
 
@@ -204,7 +211,7 @@ All run in CI on every pull request and must pass before merge:
 | Node.js | v26.13.1 installed | Frontend toolchain |
 | npm | 11.20.0 installed | |
 | Python | 3.12.3 installed | |
-| uv | **not installed** | Install before backend scaffolding |
+| uv | 0.13.15 installed | |
 | Docker | 29.7.2 installed | Local Postgres; image builds |
 | Docker Compose | v5.5.0 installed | |
 | Git | 2.43.0 installed | Remote on GitHub |
@@ -265,3 +272,4 @@ Rows before 2026-12-12 belong to the earlier learning framings. They are not edi
 | 2026-12-13 | **Fonts self-hosted** (woff2 under `frontend/public/fonts/`) | Supersedes the 2026-12-11 Google Fonts `<link>` row. No visitor IPs sent to Google (EU data protection), no CSP exceptions. D-2 |
 | 2026-12-13 | **Accessible brand variants**: `#0C617D` / `#C8113D` fills under 24 px, `#6B858E` control borders | Brand white-on-Cerulean/Raspberry pairings fail WCAG AA; brand skill updated. D-3 |
 | 2026-12-13 | **M1 worker on a Postgres job table** in `backend/app/worker/`; `workers/` at the repo root dropped | Supersedes "M0 and M1 need no worker" and the `workers/` path in the 2026-12-12 layout row. Scans cannot run in a request; no new infrastructure. Q31 still open for M2. D-13 |
+| 2026-12-15 | **PrimeVue pinned to 4.5.5; CSP allows its runtime styles by exact hash** | CSP spike (#028): PrimeVue injects `<style>` even unstyled, so plain `style-src 'self'` fails; 5.x moved to a proprietary licence. Revises the 2026-12-13 PrimeVue row. Declined: PrimeVue 5, Reka UI, `'unsafe-inline'`. `SPEC.md` D-1 |

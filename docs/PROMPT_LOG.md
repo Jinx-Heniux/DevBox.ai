@@ -1122,10 +1122,10 @@ please do your suggested edits and add the last prompt, which is not logged, to 
 ## #027 — Write docs/PLAN.md for M0 and M1
 
 - **Started:** 2026-12-15 12:27 CET
-- **Completed:** 2026-12-15 12:58 CET
+- **Completed:** 2026-12-15 12:59 CET
 - **Agent:** Claude Code (Opus 5.5)
-- **Artifacts:** `docs/PLAN.md` (new), `docs/STATUS.md`, `AGENTS.md` (file list line)
-- **Open threads:** R4 in `PLAN.md` — a test-only fake GitHub OAuth server for CI sign-in tests; `SPEC.md` is silent, needs owner confirmation before M0 step 7. `TECH_STACK.md` §6 still points at `SPEC.md` §4 for the API contract (now §13); fix planned with the first `TECH_STACK.md` change. (committed on `main` and pushed)
+- **Artifacts:** `docs/PLAN.md` (new; R4 marked decided in turn 3), `docs/STATUS.md`, `AGENTS.md` (file list line), `docs/SPEC.md` (SEC-17, D-16, §17 step 7, §18 T1)
+- **Open threads:** `TECH_STACK.md` §6 still points at `SPEC.md` §4 for the API contract (now §13); fix planned with the first `TECH_STACK.md` change. Turns 1–2 committed on `main` and pushed; turn 3 not committed
 - **Notes:** Plan limited to M0 and M1, the build-ready milestones; M2–M4 stay out until Q5, Q29, Q31–Q33 and D-5 – D-7 are answered. Phases map onto `SPEC.md` §17 steps, and each M1 phase names the owner decisions it waits for
 
 ### Turn 1 — 12:27 CET — request
@@ -1135,3 +1135,51 @@ Read docs/INTENT.md and docs/SPEC.md and write docs/PLAN.md with four sections: 
 ````
 
 ### Turn 2 — 12:58 CET — commit and push ("commit and push")
+
+### Turn 3 — 12:59 CET — R4 decided
+
+**Context — the agent's open question after the commit:**
+- `PLAN.md` R4 — test GitHub sign-in in CI against a test-only fake GitHub server that production refuses to use ✅ chosen
+
+````text
+yes, use the fake GitHub server for CI tests
+````
+
+---
+
+## #028 — Finish Phase 0 of PLAN.md, then remove it and update the docs
+
+- **Started:** 2026-12-15 13:03 CET
+- **Completed:** 2026-12-15 13:42 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/PLAN.md` (Phase 0 removed; step 5, R2, R16, E1, §1.4), `docs/SPEC.md` (status, §0, §3 CSP and styles, §15.3, D-1, §17 step 1), `docs/TECH_STACK.md` (spike result, PrimeVue 4.5.5, `uv` version, decision log), `docs/SECURITY.md` (T3), `docs/INTENT.md` (Q30), `docs/STATUS.md`. Spike code stayed in `/tmp`, outside the repo
+- **Open threads:** — (committed on `main` and pushed, together with the #027 turn 3 changes: D-16, SEC-17). PrimeVue 4.x may stop getting fixes; revisit D-1 on an unfixed high or critical advisory (`PLAN.md` R2)
+- **Notes:** The spike changed a decision: PrimeVue injects `<style>` even in unstyled mode, and 5.x turned out to be proprietary. Allowing three exact hashes (one is the empty string) kept `style-src` strict without `'unsafe-inline'`
+
+### Turn 1 — 13:03 CET — request
+
+````text
+Please guide me to finish the "Phase 0" in section "2. Order of work" in the docs/PLAN.md file and remove this part from the docs/PLAN.md file and update the corresponding docs accordingly.
+````
+
+### Turn 2 — 13:30 CET — run the spike
+
+**Context — the agent's three Phase 0 items:** install `uv` (owner) · register a development GitHub OAuth app (owner) · PrimeVue CSP spike in a scratch folder outside the repo (agent) ✅ approved
+
+````text
+I've already installed uv and registered the OAuth app. Please run the PrimeVue spike.
+````
+
+### Turn 3 — 13:37 CET — D-1 revised
+
+**Context — four options after the failed spike:**
+- **1** PrimeVue 4.5.5 (MIT) with three exact style hashes in `style-src`, CSP-violation e2e test ✅ chosen
+- **2** Reka UI (headless, MIT; reverses D-1, no data table) ❌ declined
+- **3** PrimeVue 4.5.5 with `style-src 'unsafe-inline'` as an accepted risk ❌ declined
+- **4** PrimeVue 5 under the Community licence (proprietary, still fails the CSP) ❌ declined
+
+````text
+use PrimeVue 4.5.5 with the hash allowlist
+````
+
+### Turn 4 — 13:42 CET — commit and push ("commit and push")

@@ -2,7 +2,7 @@
 
 > Companion to [`INTENT.md`](./INTENT.md) (why), [`TECH_STACK.md`](./TECH_STACK.md) (with what) and [`SECURITY.md`](./SECURITY.md) (what we protect). This file says **what we build and how**. Visual rules come from the project `brand` skill (`.claude/skills/brand`).
 >
-> Status: **Draft, 2026-12-13** (`PROMPT_LOG.md` #017). Supersedes the M0-only draft of 2026-12-12 (#015); M0 requirement IDs FR-1 – FR-15 and NFR-1 – NFR-12 keep their numbers and meaning, with the changes listed in §1.3. **Partly reviewed:** the M0-blocking decisions D-1 – D-4, D-13 and D-14 were decided by the owner on 2026-12-13 (#021); the rest of §16 is open. The Home page (FR-21, FR-22, §6.4, §14.1) follows mockup D, chosen by the owner on 2026-12-14 (#024, #025). M0 scaffolding may start; the frontend skeleton waits for the PrimeVue CSP spike (§3).
+> Status: **Draft, 2026-12-13** (`PROMPT_LOG.md` #017). Supersedes the M0-only draft of 2026-12-12 (#015); M0 requirement IDs FR-1 – FR-15 and NFR-1 – NFR-12 keep their numbers and meaning, with the changes listed in §1.3. **Partly reviewed:** the M0-blocking decisions D-1 – D-4, D-13 and D-14 were decided by the owner on 2026-12-13 (#021); the rest of §16 is open. The Home page (FR-21, FR-22, §6.4, §14.1) follows mockup D, chosen by the owner on 2026-12-14 (#024, #025). The PrimeVue CSP spike ran on 2026-12-15 (#028); D-1 was revised to PrimeVue 4.5.5 with a style-hash allowlist (§3). M0 may start.
 
 ---
 
@@ -12,7 +12,7 @@
 |---|---|---|
 | Summary and concerns | §1, §15, §16 | Read first. §15 lists the policy conflicts this spec cannot fully resolve |
 | Cross-cutting rules | §2 architecture · §3 security · §4 privacy · §5 UX standards · §6 visual design | Apply to every milestone |
-| **M0 — Catalog and accounts** | §7 | **Build-ready**; the M0 decisions are made (§16). Frontend skeleton follows the PrimeVue CSP spike (§3) |
+| **M0 — Catalog and accounts** | §7 | **Build-ready**; the M0 decisions are made (§16) and the PrimeVue CSP spike is done (§3) |
 | **M1 — Packaging and self-host (first public launch)** | §8 | **Build-ready** for engineering; launch also needs the gates in §8.9 |
 | M2 — Public demo instances | §9 | Design direction. Not build-ready; blocked by Q29, Q31 |
 | M3 — Private instances in the user's cloud | §10 | Design direction. Not build-ready; blocked by Q32, Q33 |
@@ -140,16 +140,21 @@ These turn `SECURITY.md` into checkable requirements. A pull request touching an
 | SEC-14 | Manifests are validated against `schemas/devbox.schema.json` before anything else reads them; unknown fields are rejected. | T5, rule 4 | M1 |
 | SEC-15 | GitHub access tokens are held in memory for one request and revoked right after use. They are never written to the database, logs or job payloads. | T8, rule 1 | M0 |
 | SEC-16 | Admin actions require a session younger than 12 hours (re-sign-in otherwise). | T1 | M0 |
+| SEC-17 | **Fake GitHub for tests only** (D-16). CI and local tests sign in against a fake GitHub OAuth and API server, never real GitHub, so no real accounts or secrets are needed in CI. The GitHub OAuth and API base URLs are configuration; the app refuses to start when `ENVIRONMENT=production` and either URL is not `https://github.com` / `https://api.github.com`. A test proves the refusal. The fake server lives under `frontend/e2e/` and `backend/tests/` and is never packaged into a production image. | T1 | M0 |
 
 **Content-Security-Policy** (production; development adds the Vite dev server):
 
 ```text
-default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:;
+default-src 'self'; script-src 'self';
+style-src 'self' 'sha256-Fd0QD0FqL+7/xbtxgLdOiaqgrzQ+aCPAt30l0g1PmgI='
+  'sha256-UmtTyyLNQnYAvy909krSz5Ex3J0XukTxr54qJ6RJ2PA='
+  'sha256-47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU=';
+img-src 'self' data:;
 font-src 'self'; connect-src 'self'; form-action 'self' https://github.com;
 frame-ancestors 'none'; base-uri 'none'; object-src 'none'
 ```
 
-`style-src 'self'` requires a component library that ships static CSS and does not inject `<style>` at runtime. The chosen library is **PrimeVue in unstyled mode**, styled entirely from our own CSS (D-1). A one-day spike before M0 step 5 confirms that no PrimeVue component injects styles at runtime. If the spike finds that it does, the fallback is `style-src 'self' 'unsafe-inline'`, recorded as an accepted risk in `SECURITY.md` — scripts stay strict either way.
+**Styles (D-1, revised 2026-12-15, #028).** The PrimeVue CSP spike showed that PrimeVue injects `<style>` elements at runtime even in unstyled mode (versions 4.5.5 and 5.0.6). Instead of `'unsafe-inline'`, `style-src` allows **exactly three hashes**: PrimeVue's two built-in styles (`base`, `virtualscroller`) and an empty `<style>` element (the third hash is SHA-256 of the empty string). With them, the spike page (DataTable, Dialog, Toast, ConfirmDialog, Stepper, Select, Tabs, Message, form inputs) ran with zero violations. PrimeVue is pinned to exactly **4.5.5**, the last MIT release: 5.x moved to a proprietary PrimeUI licence with a licence key and adds an inline-styled licence element. The hashes belong to that version — the e2e suite fails on any CSP violation (`PLAN.md` E1), so an upgrade or a newly used component that changes them fails CI, and the list is updated in the same change. Scripts stay strict; inline `style` attributes stay blocked.
 
 ---
 
@@ -748,7 +753,7 @@ Per §5. In addition: the Pinia session store loads `GET /me` once at start and 
 ### 15.3 Gaps and blockers
 
 - **Launch gates** in §8.9 (hosting provider, terms, licence, retention, privacy notice) are product work with no owner yet.
-- **PrimeVue CSP spike** (D-1) must pass before the frontend skeleton (M0 step 5); otherwise the `style-src` fallback in §3 is recorded as an accepted risk.
+- **PrimeVue 4.x maintenance.** D-1 pins PrimeVue 4.5.5 (MIT) because 5.x is proprietary; 4.x may stop receiving fixes. Revisit D-1 if an unfixed high or critical advisory appears (`PLAN.md` R2).
 - **Rate limiting in Postgres** is enough for M0 and M1 traffic; it should be revisited if Redis arrives in M2.
 - **Demo model is ambiguous in `INTENT.md`.** "Offered by the provider for anyone to try" could mean one shared instance per app; "shared by no one" and S2 suggest one instance per visitor. §9 assumes per-visitor, which costs far more per try. To confirm before M2 is specified.
 - **GitHub only.** Verification and sign-in are GitHub-only; maintainers on GitLab or Codeberg can list but not verify in M1.
@@ -763,7 +768,7 @@ Open decisions have a default this spec uses until told otherwise; per `AGENTS.m
 
 | # | Decision | Default or answer | Blocks |
 |---|---|---|---|
-| D-1 | Component library (Q30), now also required to work under `style-src 'self'` | **Decided 2026-12-13 (#021):** PrimeVue, unstyled mode, themed from `tokens.css`; CSP behaviour confirmed by a spike | M0 step 5 |
+| D-1 | Component library (Q30), now also required to work under `style-src 'self'` | **Decided 2026-12-13 (#021), revised 2026-12-15 (#028):** PrimeVue **4.5.5** (MIT), unstyled mode, themed from `tokens.css`; the spike failed under plain `style-src 'self'`, so `style-src` allows three exact PrimeVue style hashes (§3). PrimeVue 5 (proprietary licence), Reka UI (no data table, reverses D-1) and `'unsafe-inline'` were declined | M0 step 5 |
 | D-2 | Self-host the brand fonts instead of loading from Google (C-2) | **Decided 2026-12-13 (#021):** self-host | M0 step 5 |
 | D-3 | Accept the darker Cerulean/Raspberry fills and the control-border token as brand deviations (C-3, C-4), and update the brand skill | **Decided 2026-12-13 (#021):** accepted; brand skill updated | M0 step 5 |
 | D-4 | Adopt §5 as the UX standard (C-1) | **Decided 2026-12-13 (#021):** adopted as is, kept in this file | M0 step 5 |
@@ -778,6 +783,7 @@ Open decisions have a default this spec uses until told otherwise; per `AGENTS.m
 | D-13 | Worker and job table in M1 (C-6) | **Decided 2026-12-13 (#021):** Postgres job table and worker in `backend/app/worker/`; Q31 still decides the M2 engine | M1 |
 | D-14 | No email collected in M0/M1; avatars shown as initials (FR-6) | **Decided 2026-12-13 (#021):** as stated | M0 step 7 |
 | D-15 | Confirm Q37 – Q41 and the €150 cap (C-13) | As in `INTENT.md` | M1 / M2 |
+| D-16 | How CI tests GitHub sign-in and verification (`PLAN.md` R4) | **Decided 2026-12-15 (#027):** a test-only fake GitHub server; production refuses to start if pointed elsewhere (SEC-17) | M0 step 7 |
 
 ---
 
@@ -787,13 +793,13 @@ Each step is one reviewable pull request with its tests. Steps marked † touch 
 
 **M0**
 
-1. PrimeVue CSP spike (D-1); install `uv`; register a development GitHub OAuth app. (D-1 – D-4, D-13, D-14 decided in #021.)
+1. ✅ Done 2026-12-15 (#028): PrimeVue CSP spike (D-1 revised); `uv` installed; development GitHub OAuth app registered. (D-1 – D-4, D-13, D-14 decided in #021.)
 2. † Repo skeleton: `compose.yaml` (Postgres), `.env.example`, CI with every gate (lint, types, tests, audit, gitleaks), `README.md` stub.
 3. Backend skeleton: config, async DB session, Alembic, `GET /health`, test harness against Postgres, JSON logging with redaction.
 4. † Catalog tables, audit tables with restricted grants, seed categories, public catalog endpoints with search and pagination.
 5. Frontend skeleton: Vue + TS + Vite, router, Pinia, themed component library, `tokens.css`, fonts, generated API client, sidebar layout, axe in Playwright.
 6. Marketplace and app detail pages with the Markdown VNode renderer; Playwright smoke test.
-7. † GitHub sign-in, sessions, CSRF, rate limiting, `GET /me`, session store.
+7. † GitHub sign-in, sessions, CSRF, rate limiting, `GET /me`, session store; test-only fake GitHub server (SEC-17).
 8. † Provider flows: register, edit, publish, unpublish, delete; cross-tenant tests.
 9. † Reports, admin CLI, takedown and restore, audit endpoint and pages.
 10. † M0 security review against T1 – T4, T10, T11; `README.md` complete; acceptance list §7.4.
@@ -828,7 +834,7 @@ Each step is one reviewable pull request with its tests. Steps marked † touch 
 | No long-lived cloud credentials | FR-81, SEC-15 |
 | EU data protection | PRIV-1 – PRIV-7, §6.1 fonts |
 | DevBox charges nothing, S6 | UX-15, FR-65, FR-82 |
-| T1 account takeover | SEC-1, SEC-2, SEC-4, SEC-5, SEC-16 |
+| T1 account takeover | SEC-1, SEC-2, SEC-4, SEC-5, SEC-16, SEC-17 |
 | T2 cross-tenant access, S5 | SEC-8, SEC-9, NFR-9 |
 | T3 CSRF / XSS | SEC-3, SEC-6, SEC-7 |
 | T4 malicious listing | FR-8, FR-12, FR-16 – FR-18, FR-42 – FR-46 |
