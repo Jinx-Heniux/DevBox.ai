@@ -1191,8 +1191,8 @@ use PrimeVue 4.5.5 with the hash allowlist
 - **Started:** 2026-12-15 13:50 CET
 - **Completed:** —
 - **Agent:** Claude Code (Opus 5.5)
-- **Artifacts:** step 2 — `compose.yaml`, `.env.example`, `.gitignore`, `.gitleaks.toml`, `.github/workflows/ci.yml`, `README.md`; `docs/TECH_STACK.md`, `docs/SECURITY.md` (T11), `docs/STATUS.md`
-- **Open threads:** Workflow agreed in turn 3: one step per stop; the owner signs off and asks for the commit; "next" continues; steps 5 and 6 together. Step 2 signed off and committed on `main` (not pushed — not asked). Step 3 in progress
+- **Artifacts:** step 2 (committed) — `compose.yaml`, `.env.example`, `.gitignore`, `.gitleaks.toml`, `.github/workflows/ci.yml`, `README.md`, docs. Step 3 (committed) — `backend/` (app, migrations, tests, `pyproject.toml`, `uv.lock`), backend CI job, `.env.example` (`DATABASE_URL`, `LOG_LEVEL`), `README.md`, `docs/TECH_STACK.md`, `docs/SECURITY.md` (T10), `docs/STATUS.md`
+- **Open threads:** Workflow agreed in turn 3: one step per stop; the owner signs off and asks for the commit; "next" continues; steps 5 and 6 together. Steps 2 and 3 committed on `main` and pushed (turn 5). Step 4 not started. Coverage gate on `services/` and `auth/` arrives with those packages (steps 4 and 7)
 - **Notes:** —
 
 ### Turn 1 — 13:50 CET — request
@@ -1221,4 +1221,18 @@ please give me your recommendtion
 
 ````text
 ok, commit step 2 and next
+````
+
+### Turn 4 — 14:34 CET — resume after an interruption
+
+````text
+the internet connection is working now, please proceed
+````
+
+### Turn 5 — 14:51 CET — step 3 signed off; commit and push
+
+**Context — the agent's question:** sign off on M0 step 3 (backend skeleton, 43 tests, backend CI job, new dependency asyncpg) and commit it ✅ signed off; push also requested (pushes steps 2 and 3)
+
+````text
+commit step 3 and push
 ````

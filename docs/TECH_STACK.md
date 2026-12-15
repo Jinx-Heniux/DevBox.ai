@@ -24,18 +24,18 @@
 | Accessibility testing | `@axe-core/playwright` | Proposed | M0 |
 | CSS lint | stylelint (no raw hex outside `tokens.css`) | Proposed | M0 |
 | API client | generated from OpenAPI (`openapi-typescript` + `openapi-fetch`) | Proposed | M0 |
-| Backend framework | FastAPI | **Decided** | M0 |
+| Backend framework | FastAPI 0.168 | **Decided** | M0 |
 | Backend language | Python 3.12 | **Decided** | M0 |
 | ASGI server | Uvicorn (`uvicorn[standard]`) | **Decided** | M0 |
 | Validation | Pydantic v2 (+ `pydantic-settings` for config) | **Decided** | M0 |
 | Python env + packages | `uv` | **Decided** | M0 |
 | Database | **PostgreSQL 17** (local: `postgres:17-alpine`, 17.12, pinned by digest) | **Decided** | M0 |
-| ORM + migrations | SQLAlchemy 2.x (async) + Alembic | **Decided** | M0 |
+| ORM + migrations | SQLAlchemy 2.1 (async) + Alembic 1.20; **asyncpg 0.32** driver | **Decided** | M0 |
 | Authentication | OAuth 2.0 / OIDC sign-in, **GitHub first**, via Authlib; server-side sessions | Proposed | M0 |
 | Containers (dev) | Docker + Docker Compose | **Decided** | M0 |
 | CI | GitHub Actions; actions and images pinned by commit SHA / digest; read-only token | **Decided** | M0 |
 | Lint + format | Ruff, mypy (backend); ESLint, Prettier, `vue-tsc` (frontend) | **Decided** | M0 |
-| Testing | pytest + httpx; Vitest + Vue Test Utils; Playwright (e2e) | **Decided** | M0 |
+| Testing | pytest 9 + httpx + anyio plugin + pytest-cov; Vitest + Vue Test Utils; Playwright (e2e) | **Decided** | M0 |
 | Secret scanning | gitleaks v8.30.1 (CI, every push, full history; official image by digest) | **Decided** | M0 |
 | App packaging | OCI image (by digest) + `devbox.yaml` manifest | **Decided** | M1 |
 | Self-host bundle | generated Docker Compose file | **Decided** | M1 |
@@ -274,3 +274,4 @@ Rows before 2026-12-12 belong to the earlier learning framings. They are not edi
 | 2026-12-13 | **M1 worker on a Postgres job table** in `backend/app/worker/`; `workers/` at the repo root dropped | Supersedes "M0 and M1 need no worker" and the `workers/` path in the 2026-12-12 layout row. Scans cannot run in a request; no new infrastructure. Q31 still open for M2. D-13 |
 | 2026-12-15 | **PrimeVue pinned to 4.5.5; CSP allows its runtime styles by exact hash** | CSP spike (#028): PrimeVue injects `<style>` even unstyled, so plain `style-src 'self'` fails; 5.x moved to a proprietary licence. Revises the 2026-12-13 PrimeVue row. Declined: PrimeVue 5, Reka UI, `'unsafe-inline'`. `SPEC.md` D-1 |
 | 2026-12-15 | **Repo skeleton** (M0 step 2, #029): local Postgres 17.12 in `compose.yaml`; gitleaks v8.30.1 Proposed → Decided; CI actions and images pinned by commit SHA / digest | PostgreSQL 17 is the current stable major; digests and SHAs stop a moved tag from changing what runs (SECURITY.md T11). gitleaks runs from its official container image, so no third-party action and no licence key is needed |
+| 2026-12-15 | **Backend skeleton** (M0 step 3, #029): FastAPI 0.168, Uvicorn 0.57, Pydantic 2.14, pydantic-settings 2.16, SQLAlchemy 2.1, Alembic 1.20, **asyncpg 0.32** (new: async Postgres driver); dev: pytest 9.2, pytest-cov 7.1, httpx 0.29, anyio 4.16, Ruff 0.17, mypy 2.4 (strict), pip-audit 2.10; uv 0.13.15 in CI via `astral-sh/setup-uv` pinned by SHA | Majors recorded on first install (version policy). asyncpg is the standard async driver for SQLAlchemy on Postgres. Async tests use AnyIO's pytest plugin (already a FastAPI dependency) instead of adding pytest-asyncio |

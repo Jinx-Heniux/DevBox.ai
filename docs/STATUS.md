@@ -31,7 +31,8 @@ _Last updated: 2026-12-15_
 - [x] Three Home page mockups in `docs/mockups/` (A search first, B catalog first, C how it works), with light, dark and phone screenshots (#024); owner chose mockup D, a mix of A and C (`home-d-mix-a-c.html`); carried into `SPEC.md` as FR-21 (Home) and FR-22 (`/categories`), with Home copy in §6.4 and `app_count` on `GET /categories` (#025)
 - [x] Build plan for M0 and M1 in `docs/PLAN.md` (#027): files that change, seven phases mapped to `SPEC.md` §17, risks R1–R16, unit/API tests and end-to-end specs E1–E19. Owner decided the one question it raised: CI tests sign-in against a test-only fake GitHub server (D-16, SEC-17)
 - [x] Build preconditions (#028): `uv` 0.13.15 installed; development GitHub OAuth app registered by the owner; PrimeVue CSP spike run — PrimeVue injects styles at runtime and 5.x is no longer MIT, so D-1 was revised to PrimeVue 4.5.5 with a three-hash `style-src` allowlist. Phase 0 removed from `PLAN.md`
-- [x] M0 step 2, repo skeleton (#029, awaiting owner commit): `compose.yaml` (Postgres 17.12, localhost only), `.env.example`, `.gitignore`, `.gitleaks.toml`, CI workflow (gitleaks over full history, compose start-up check), `README.md` stub
+- [x] M0 step 2, repo skeleton (#029, committed): `compose.yaml` (Postgres 17.12, localhost only), `.env.example`, `.gitignore`, `.gitleaks.toml`, CI workflow (gitleaks over full history, compose start-up check), `README.md` stub
+- [x] M0 step 3, backend skeleton (#029, committed): settings, async DB session, Alembic with a baseline revision, `GET /api/v1/health`, JSON logs with redaction and request ids, security headers with the SPEC §3 CSP, `/docs` off in production; pytest harness on a real Postgres (43 tests); backend CI job
 - [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Superseded
@@ -56,7 +57,6 @@ Matches the build order in `SPEC.md` §17.
 
 - [ ] Owner review of `SPEC.md` — remaining decisions D-5 – D-12, D-15 (§16) and the open conflicts in §15.1
 - [ ] After the decisions: align `SECURITY.md`, `TECH_STACK.md` and `INTENT.md` with them, as listed in `SPEC.md` §15.3
-- [ ] Backend skeleton — config, DB, Alembic, `GET /api/v1/health`, test harness
 - [ ] Catalog tables, seed categories, public catalog endpoints
 - [ ] Frontend skeleton — TS, router, Pinia, themed component library, generated API client, sidebar
 - [ ] Marketplace and app detail pages

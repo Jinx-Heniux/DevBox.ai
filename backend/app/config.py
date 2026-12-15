@@ -1,0 +1,48 @@
+"""Application settings, read from the environment (NFR-8).
+
+Values come from environment variables, or from a git-ignored `.env` file at the repo
+root for local development. `.env.example` documents every variable.
+"""
+
+from enum import StrEnum
+from functools import lru_cache
+from pathlib import Path
+
+from pydantic import Field, PostgresDsn
+from pydantic_settings import BaseSettings, SettingsConfigDict
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+
+
+class Environment(StrEnum):
+    DEVELOPMENT = "development"
+    TEST = "test"
+    PRODUCTION = "production"
+
+
+class Settings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=REPO_ROOT / ".env",
+        env_file_encoding="utf-8",
+        extra="ignore",
+    )
+
+    environment: Environment = Environment.DEVELOPMENT
+    database_url: PostgresDsn = Field(
+        description="SQLAlchemy URL using the asyncpg driver, e.g. postgresql+asyncpg://…",
+    )
+    log_level: str = "INFO"
+
+    @property
+    def is_production(self) -> bool:
+        return self.environment is Environment.PRODUCTION
+
+    @property
+    def send_hsts(self) -> bool:
+        """HSTS is sent everywhere except local development and tests (SEC-6)."""
+        return self.environment not in (Environment.DEVELOPMENT, Environment.TEST)
+
+
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()  # required values come from the environment

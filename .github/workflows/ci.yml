@@ -60,3 +60,62 @@ jobs:
       - name: Stop
         if: always()
         run: docker compose down -v
+
+  backend:
+    name: Backend (lint, types, migrations, tests, audit)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        # Same image and digest as compose.yaml (PostgreSQL 17.12).
+        image: postgres:17-alpine@sha256:69bacad2d537e24ac7f3e54cf875c3f0c2e8a985a40db3f63d27ab777748cd67
+        env:
+          POSTGRES_USER: devbox
+          POSTGRES_PASSWORD: ci-only-not-a-secret
+          POSTGRES_DB: devbox
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U devbox -d devbox"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    env:
+      ENVIRONMENT: test
+      DATABASE_URL: postgresql+asyncpg://devbox:ci-only-not-a-secret@127.0.0.1:5432/devbox
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+
+      - name: Install Python and locked dependencies
+        run: uv sync --locked
+
+      - name: Ruff lint
+        run: uv run ruff check .
+
+      - name: Ruff format
+        run: uv run ruff format --check .
+
+      - name: mypy (strict)
+        run: uv run mypy
+
+      - name: Migrations — models match, and upgrade → downgrade -1 → upgrade (NFR-7)
+        run: |
+          uv run alembic upgrade head
+          uv run alembic check
+          uv run alembic downgrade -1
+          uv run alembic upgrade head
+
+      - name: Tests with coverage
+        run: uv run pytest --cov --cov-report=term-missing
+
+      - name: Dependency audit (pip-audit)
+        run: uv run pip-audit --strict --progress-spinner off

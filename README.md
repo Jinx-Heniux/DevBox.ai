@@ -24,7 +24,24 @@ cp .env.example .env        # then edit .env; never commit it
 docker compose up -d --wait # local PostgreSQL on 127.0.0.1:5432
 ```
 
-Backend and frontend setup will be added here as they land. The full "clone to running stack" guide is completed at the end of M0 (`SPEC.md` §7.4).
+Backend (from `backend/`):
+
+```bash
+uv sync                                      # Python 3.12 and locked dependencies
+uv run alembic upgrade head                  # apply migrations
+uv run uvicorn app.main:create_app --factory --reload --no-access-log
+curl http://127.0.0.1:8000/api/v1/health     # {"status":"ok"}
+```
+
+Backend checks, as CI runs them:
+
+```bash
+uv run ruff check . && uv run ruff format --check . && uv run mypy
+uv run pytest --cov      # uses a separate <db>_test database on the same server
+uv run pip-audit --strict
+```
+
+Frontend setup will be added here when it lands. The full "clone to running stack" guide is completed at the end of M0 (`SPEC.md` §7.4).
 
 ## Reporting a security issue
 
