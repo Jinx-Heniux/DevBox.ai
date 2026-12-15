@@ -1,0 +1,62 @@
+# CI quality gates (TECH_STACK.md §7). Jobs for backend, frontend and e2e are added
+# in the same change that adds that code (PLAN.md §2, phase 1).
+#
+# Supply chain: third-party actions and images are pinned to a full commit SHA or
+# image digest, never a moving tag (SECURITY.md T11). The workflow token is read-only.
+
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secret-scan:
+    name: Secret scan (gitleaks)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Scan every commit for secrets
+        # gitleaks v8.30.1. --redact keeps any finding's value out of the CI log.
+        run: >
+          docker run --rm -v "$PWD:/repo" -w /repo
+          zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+          git /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1
+
+  compose:
+    name: Local stack config
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Validate compose.yaml with the documented variables
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+
+      - name: Start Postgres and wait until healthy
+        run: |
+          docker compose up -d --wait --wait-timeout 90
+          docker compose ps
+
+      - name: Stop
+        if: always()
+        run: docker compose down -v

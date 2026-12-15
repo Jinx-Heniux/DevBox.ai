@@ -29,14 +29,14 @@
 | ASGI server | Uvicorn (`uvicorn[standard]`) | **Decided** | M0 |
 | Validation | Pydantic v2 (+ `pydantic-settings` for config) | **Decided** | M0 |
 | Python env + packages | `uv` | **Decided** | M0 |
-| Database | **PostgreSQL** | **Decided** | M0 |
+| Database | **PostgreSQL 17** (local: `postgres:17-alpine`, 17.12, pinned by digest) | **Decided** | M0 |
 | ORM + migrations | SQLAlchemy 2.x (async) + Alembic | **Decided** | M0 |
 | Authentication | OAuth 2.0 / OIDC sign-in, **GitHub first**, via Authlib; server-side sessions | Proposed | M0 |
 | Containers (dev) | Docker + Docker Compose | **Decided** | M0 |
-| CI | GitHub Actions | **Decided** | M0 |
+| CI | GitHub Actions; actions and images pinned by commit SHA / digest; read-only token | **Decided** | M0 |
 | Lint + format | Ruff, mypy (backend); ESLint, Prettier, `vue-tsc` (frontend) | **Decided** | M0 |
 | Testing | pytest + httpx; Vitest + Vue Test Utils; Playwright (e2e) | **Decided** | M0 |
-| Secret scanning | gitleaks (CI, every push) | Proposed | M0 |
+| Secret scanning | gitleaks v8.30.1 (CI, every push, full history; official image by digest) | **Decided** | M0 |
 | App packaging | OCI image (by digest) + `devbox.yaml` manifest | **Decided** | M1 |
 | Self-host bundle | generated Docker Compose file | **Decided** | M1 |
 | Image scanning | Trivy | Proposed | M1 |
@@ -273,3 +273,4 @@ Rows before 2026-12-12 belong to the earlier learning framings. They are not edi
 | 2026-12-13 | **Accessible brand variants**: `#0C617D` / `#C8113D` fills under 24 px, `#6B858E` control borders | Brand white-on-Cerulean/Raspberry pairings fail WCAG AA; brand skill updated. D-3 |
 | 2026-12-13 | **M1 worker on a Postgres job table** in `backend/app/worker/`; `workers/` at the repo root dropped | Supersedes "M0 and M1 need no worker" and the `workers/` path in the 2026-12-12 layout row. Scans cannot run in a request; no new infrastructure. Q31 still open for M2. D-13 |
 | 2026-12-15 | **PrimeVue pinned to 4.5.5; CSP allows its runtime styles by exact hash** | CSP spike (#028): PrimeVue injects `<style>` even unstyled, so plain `style-src 'self'` fails; 5.x moved to a proprietary licence. Revises the 2026-12-13 PrimeVue row. Declined: PrimeVue 5, Reka UI, `'unsafe-inline'`. `SPEC.md` D-1 |
+| 2026-12-15 | **Repo skeleton** (M0 step 2, #029): local Postgres 17.12 in `compose.yaml`; gitleaks v8.30.1 Proposed → Decided; CI actions and images pinned by commit SHA / digest | PostgreSQL 17 is the current stable major; digests and SHAs stop a moved tag from changing what runs (SECURITY.md T11). gitleaks runs from its official container image, so no third-party action and no licence key is needed |

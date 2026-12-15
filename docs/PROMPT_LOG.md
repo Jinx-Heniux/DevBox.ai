@@ -1183,3 +1183,42 @@ use PrimeVue 4.5.5 with the hash allowlist
 ````
 
 ### Turn 4 — 13:42 CET — commit and push ("commit and push")
+
+---
+
+## #029 — Implement PLAN.md in its order of work
+
+- **Started:** 2026-12-15 13:50 CET
+- **Completed:** —
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** step 2 — `compose.yaml`, `.env.example`, `.gitignore`, `.gitleaks.toml`, `.github/workflows/ci.yml`, `README.md`; `docs/TECH_STACK.md`, `docs/SECURITY.md` (T11), `docs/STATUS.md`
+- **Open threads:** Workflow agreed in turn 3: one step per stop; the owner signs off and asks for the commit; "next" continues; steps 5 and 6 together. Step 2 signed off and committed on `main` (not pushed — not asked). Step 3 in progress
+- **Notes:** —
+
+### Turn 1 — 13:50 CET — request
+
+````text
+Implement docs/PLAN.md, following its order of work. Write the tests in its Proof section and run them as you go. Leave the commits to me.
+````
+
+### Turn 2 — 14:24 CET — asks for a recommendation
+
+**Context — the agent's question after step 2 (repo skeleton, uncommitted, awaiting sign-off):**
+- Stop after every step for the owner's commit and sign-off
+- Build several steps in a row before the owner reviews
+
+````text
+please give me your recommendtion
+````
+
+### Turn 3 — 14:26 CET — recommendation accepted, step 2 signed off
+
+**Context — the agent's recommendation:**
+- Stop after every step; the owner reviews, signs off and commits; "next" means carry on ✅ accepted
+- Exception: steps 5 and 6 (frontend skeleton and browse pages, neither †) in one stop ✅ accepted
+- Build several steps between reviews ❌ declined
+- Step 2 (repo skeleton) awaiting sign-off and commit ✅ signed off; agent asked to commit it
+
+````text
+ok, commit step 2 and next
+````

@@ -1,0 +1,8 @@
+# Secret scanning configuration (SEC-12, SECURITY.md T10).
+# Uses gitleaks' built-in rules. Add an allowlist entry only for a proven false positive,
+# with a comment saying why — never to silence a real secret.
+
+title = "DevBox.ai gitleaks config"
+
+[extend]
+useDefault = true
