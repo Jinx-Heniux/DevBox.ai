@@ -1116,3 +1116,22 @@ please do your suggested edits and add the last prompt, which is not logged, to 
 ````
 
 ### Turn 3 — 12:46 CET — commit and push ("commit and push")
+
+---
+
+## #027 — Write docs/PLAN.md for M0 and M1
+
+- **Started:** 2026-12-15 12:27 CET
+- **Completed:** 2026-12-15 12:58 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/PLAN.md` (new), `docs/STATUS.md`, `AGENTS.md` (file list line)
+- **Open threads:** R4 in `PLAN.md` — a test-only fake GitHub OAuth server for CI sign-in tests; `SPEC.md` is silent, needs owner confirmation before M0 step 7. `TECH_STACK.md` §6 still points at `SPEC.md` §4 for the API contract (now §13); fix planned with the first `TECH_STACK.md` change. (committed on `main` and pushed)
+- **Notes:** Plan limited to M0 and M1, the build-ready milestones; M2–M4 stay out until Q5, Q29, Q31–Q33 and D-5 – D-7 are answered. Phases map onto `SPEC.md` §17 steps, and each M1 phase names the owner decisions it waits for
+
+### Turn 1 — 12:27 CET — request
+
+````text
+Read docs/INTENT.md and docs/SPEC.md and write docs/PLAN.md with four sections: Files that change, Order of work, Risks and Proof. Order the work in phases. Proof lists the unit and end-to-end tests. Don't write any code yet.
+````
+
+### Turn 2 — 12:58 CET — commit and push ("commit and push")

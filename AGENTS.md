@@ -10,6 +10,7 @@ DevBox.ai is a product: an open-source application marketplace and deployment po
 - `docs/TECH_STACK.md`: the stack
 - `docs/SPEC.md`: requirements and design for all milestones — M0 and M1 build-ready, M2–M4 as design direction
 - `docs/SECURITY.md`: threat model, security rules, and which changes need a security review
+- `docs/PLAN.md`: build plan for M0 and M1 — files that change, order of work in phases, risks, and the tests that prove it
 - `docs/STATUS.md`: what's done so far
 - `docs/PROMPT_LOG.md`: every prompt the human has given an AI agent on this project, except those taken off the record
 
