@@ -89,14 +89,21 @@ The log is organised **by task, not by message**: one entry = one goal, however 
 - IDs are sequential and never reused.
 - Follow the entry template at the top of `docs/PROMPT_LOG.md`.
 
-**Log before you commit**
+**Log before you commit or push**
 
-When a prompt asks for a commit (with or without a push), the log entry for that prompt goes into **the same commit**. Never commit first and log afterwards.
+A prompt that asks for a commit or a push puts its own log entry into **what gets committed and pushed**. Never commit or push first and log afterwards.
+
+| The prompt asks for | What to do |
+|---|---|
+| A commit, with or without a push | Log the turn, then commit with the log staged alongside the other changes, then push if requested |
+| A push only, and some commits are not on the remote yet | Log the turn, amend it into the last unpushed commit, then push. Amending changes that commit's hash: report the new one |
+| A push only, and everything is already on the remote | Log the turn, add a log-only commit (`#NNN — prompt log`), then push |
 
 1. Run `date`, then write the current turn into `docs/PROMPT_LOG.md`, and update the entry's `Completed`, `Artifacts`, `Open threads` and `Notes` to describe the state *after* the commit and push (for example "committed on `main` and pushed").
-2. Stage the log together with the other changes.
-3. Run `git commit`, then `git push` if it was requested.
+2. Stage the log together with the other changes, or amend it into the last unpushed commit, as the table says.
+3. Run `git commit` (or `git commit --amend --no-edit` for the amend case), then `git push` if it was requested.
 4. A commit cannot contain its own hash, so the entry never records the hash of the commit it is part of. Report the hash in your reply instead.
 5. If the commit or push fails, correct the entry so it says what actually happened, and leave that correction uncommitted. Tell the human; never amend or force-push to hide the failure.
+6. Never amend a commit that is already on the remote, and never force-push, unless the human explicitly asks for that one action.
 
-A prompt that arrives *after* a commit and does not ask for another one (for example "leave it on the branch") is still logged at once. That edit stays uncommitted until the next commit the human asks for. Do not amend an earlier commit to include it unless the human asks, and never amend a commit that has already been pushed.
+A prompt that arrives *after* a commit and asks for neither another commit nor a push (for example "leave it on the branch") is still logged at once. That edit stays uncommitted until the next commit or push the human asks for.

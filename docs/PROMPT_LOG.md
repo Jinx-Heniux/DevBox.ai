@@ -1189,10 +1189,10 @@ use PrimeVue 4.5.5 with the hash allowlist
 ## #029 — Implement PLAN.md in its order of work
 
 - **Started:** 2026-12-15 13:50 CET
-- **Completed:** —
+- **Completed:** — (paused 2026-12-16 at turn 9: steps 2–4 done; steps 5 onward continue in a later entry)
 - **Agent:** Claude Code (Opus 5.5)
-- **Artifacts:** step 2 (committed) — `compose.yaml`, `.env.example`, `.gitignore`, `.gitleaks.toml`, `.github/workflows/ci.yml`, `README.md`, docs. Step 3 (committed) — `backend/` (app, migrations, tests, `pyproject.toml`, `uv.lock`), backend CI job, `.env.example` (`DATABASE_URL`, `LOG_LEVEL`), `README.md`, `docs/TECH_STACK.md`, `docs/SECURITY.md` (T10), `docs/STATUS.md`. Step 4 (committed on branch `m0-step-4-catalog`, not pushed) — migration `0002` (catalog and audit tables, seed categories, `devbox_app` role), `backend/app/` (`audit.py`, `licenses.py`, `data/spdx_osi.json`, `routers/catalog.py`, `schemas/`, `services/`, `db/models.py`, `db/session.py`, `config.py`, `main.py`), `backend/scripts/` (`update_spdx.py`, `bench_apps.py`), `backend/tests/` (7 new test files, `factories.py`), `backend/pyproject.toml`, CI coverage gate, `.env.example` (`DATABASE_ROLE`, `MIGRATION_DATABASE_URL`), `README.md`, `docs/PLAN.md`, `docs/SECURITY.md` (boundary 2, T15), `docs/TECH_STACK.md`, `docs/STATUS.md`
-- **Open threads:** Workflow agreed in turn 3: one step per stop; the owner signs off and asks for the commit; "next" continues; steps 5 and 6 together. Steps 2 and 3 committed on `main` and pushed (turn 5). Step 4 signed off and committed on the new branch `m0-step-4-catalog`, not pushed and not merged (turn 8); category titles and blurbs accepted as drafted. Provider/admin visibility of non-published apps tested on the service only until sign-in (step 7). Coverage gate on `services/` and `auth/` arrives with those packages (steps 4 and 7)
+- **Artifacts:** step 2 (committed) — `compose.yaml`, `.env.example`, `.gitignore`, `.gitleaks.toml`, `.github/workflows/ci.yml`, `README.md`, docs. Step 3 (committed) — `backend/` (app, migrations, tests, `pyproject.toml`, `uv.lock`), backend CI job, `.env.example` (`DATABASE_URL`, `LOG_LEVEL`), `README.md`, `docs/TECH_STACK.md`, `docs/SECURITY.md` (T10), `docs/STATUS.md`. Step 4 (committed on branch `m0-step-4-catalog` and pushed) — migration `0002` (catalog and audit tables, seed categories, `devbox_app` role), `backend/app/` (`audit.py`, `licenses.py`, `data/spdx_osi.json`, `routers/catalog.py`, `schemas/`, `services/`, `db/models.py`, `db/session.py`, `config.py`, `main.py`), `backend/scripts/` (`update_spdx.py`, `bench_apps.py`), `backend/tests/` (7 new test files, `factories.py`), `backend/pyproject.toml`, CI coverage gate, `.env.example` (`DATABASE_ROLE`, `MIGRATION_DATABASE_URL`), `README.md`, `docs/PLAN.md`, `docs/SECURITY.md` (boundary 2, T15), `docs/TECH_STACK.md`, `docs/STATUS.md`
+- **Open threads:** Workflow agreed in turn 3: one step per stop; the owner signs off and asks for the commit; "next" continues; steps 5 and 6 together. Steps 2 and 3 committed on `main` and pushed (turn 5). Step 4 signed off and committed on the new branch `m0-step-4-catalog` (turn 8) and pushed, not merged (turn 9); the agent recommended a new branch `m0-steps-5-6-frontend` from `m0-step-4-catalog` for steps 5 and 6, not yet answered; category titles and blurbs accepted as drafted. Provider/admin visibility of non-published apps tested on the service only until sign-in (step 7). Coverage gate on `services/` and `auth/` arrives with those packages (steps 4 and 7)
 - **Notes:** Turn 6: after the owner's connection dropped during step 3, a fresh clone of `main` was checked instead of re-implementing it — every gate passed (43 tests), and every file parsed and was complete. Turn 7: no `.env` existed, so local Postgres was started with `--env-file .env.example`; a `ruff --select … --fix` run stripped needed `noqa` comments and was corrected
 
 ### Turn 1 — 13:50 CET — request
@@ -1259,4 +1259,68 @@ Implement docs/PLAN.md, following its order of work. Write the tests in its Proo
 
 ````text
 yes, sign off on step 4, but I want to commit the changes to a new branch instead of the main branch
+````
+
+### Turn 9 — 12:50 CET — push the branch before steps 5 and 6
+
+**Context:** step 4 committed on the local branch `m0-step-4-catalog`, not pushed; the agent asked whether steps 5 and 6 go on this branch or a new one, and whether to push
+
+````text
+I want to push this branch first before starting with steps 5 and 6.
+````
+
+---
+
+## #030 — Prompt-log entries for push-only prompts are left out of the push
+
+- **Started:** 2026-12-16 13:12 CET
+- **Completed:** 2026-12-16 13:49 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `AGENTS.md` ("Log before you commit or push", committed on `m0-step-4-catalog` and pushed, turn 5); `m0-step-4-catalog` repaired by option A (turn 3): the step 4 commit amended to hold #029 turn 9, this entry in a log-only commit on top, force-pushed with a lease; the turn 2 repair commit `56ed7ca` replaced, kept locally as `backup/m0-step-4-catalog-56ed7ca`
+- **Open threads:** steps 5 and 6: the agent recommended a new branch `m0-steps-5-6-frontend` from `m0-step-4-catalog` ⏸ not answered. Local backup branch `backup/m0-step-4-catalog-56ed7ca` kept until the owner says to delete it
+- **Notes:** The rules were followed exactly and still left a push-only prompt out of its push; the gap was in the rules. Auto mode blocked the first repair attempt (turn 3), and the retry was approved (turn 4)
+
+### Turn 1 — 13:12 CET — the push left its own log entry uncommitted
+
+**Context:** #029 turn 9 asked only for a push. Following `AGENTS.md` ("a prompt that arrives after a commit and does not ask for another one … stays uncommitted"; "never amend a commit that has already been pushed"), the agent wrote turn 9 into the log, pushed commit `182ec62` on `m0-step-4-catalog` without it, and left `docs/PROMPT_LOG.md` modified
+
+````text
+I find a problem with the prompt log logic. Last time, I asked you to push changes, you pushed them, but you created new stuff in the docs/PROMPT_LOG.md file. the new stuff should be part of the last commit, which is what you pushed. Please think about it and tell me how you want to fix it first
+````
+
+### Turn 2 — 13:19 CET — rule change accepted; repair with a follow-up commit
+
+**Context — the agent's proposal:**
+- `AGENTS.md`: "Log before you commit or push"; a push-only prompt amends its log turn into the last unpushed commit, or adds a log-only commit when everything is already pushed ✅ chosen
+- Always a separate log-only commit for push-only prompts ❌ declined
+- Repair A: amend `182ec62` with #029 turn 9 and force-push `m0-step-4-catalog` ❌ declined
+- Repair B: a normal follow-up commit holding #029 turn 9, pushed on top ✅ chosen
+- `AGENTS.md` change and this entry in their own commit afterwards, on this branch or a new one from `main` ⏸ not answered
+
+````text
+yes, change AGENTS.md as in the table above and I'll go with option B
+````
+
+### Turn 3 — 13:29 CET — owner switches to repair A
+
+**Context:** repair B was done in turn 2 as commit `56ed7ca` on top of `182ec62`, pushed; repair A (the agent's recommendation) amends the step 4 commit with #029 turn 9 and force-pushes `m0-step-4-catalog` ✅ now chosen, replacing B
+
+````text
+sorry, I think I made a wrong decision last time, actually I'd like to go with option A as your recommendation, can you repair it now
+````
+
+### Turn 4 — 13:46 CET — retry the blocked repair
+
+**Context:** auto mode's classifier blocked the turn 3 repair at its first step, so nothing changed; the agent showed the exact commands (soft reset to `182ec62`, amend with #029 turn 9, a `#030 — prompt log` commit, force-push with a lease on `56ed7ca`) and asked whether to retry ✅ retry approved, force-push included
+
+````text
+yes, retry the repair and force-push
+````
+
+### Turn 5 — 13:49 CET — commit the rule change on the step 4 branch
+
+**Context — the agent's question:** commit the `AGENTS.md` change on `m0-step-4-catalog` or on a new branch from `main` ✅ `m0-step-4-catalog`, and push
+
+````text
+commit AGENTS.md on m0-step-4-catalog and push
 ````
