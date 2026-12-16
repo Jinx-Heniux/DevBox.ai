@@ -20,7 +20,10 @@ target_metadata = Base.metadata
 
 def _url() -> str:
     url = config.attributes.get("database_url")
-    return str(url) if url else str(get_settings().database_url)
+    if url:
+        return str(url)
+    settings = get_settings()
+    return str(settings.migration_database_url or settings.database_url)
 
 
 def _run(connection: Connection) -> None:

@@ -21,7 +21,7 @@ from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
 from app.config import REPO_ROOT, Environment, Settings
-from app.db.session import get_session
+from app.db.session import create_engine, get_session
 from app.logging import JsonFormatter
 from app.main import create_app
 
@@ -89,8 +89,12 @@ def settings() -> Settings:
 
 @pytest.fixture
 async def db_session() -> AsyncIterator[AsyncSession]:
-    """A session inside an outer transaction that is always rolled back."""
-    engine = create_async_engine(TEST_DATABASE_URL)
+    """A session inside an outer transaction that is always rolled back.
+
+    It connects exactly as the API does, as the application role ``devbox_app`` (PLAN.md R7),
+    so a test passes only if the application role's grants allow what it does.
+    """
+    engine = create_engine(TEST_DATABASE_URL)
     async with engine.connect() as connection:
         transaction = await connection.begin()
         session = AsyncSession(
@@ -136,3 +140,19 @@ def log_output() -> Iterator[io.StringIO]:
     finally:
         root.removeHandler(handler)
         root.setLevel(previous_level)
+
+
+@pytest.fixture
+async def owner_session() -> AsyncIterator[AsyncSession]:
+    """Like ``db_session`` but as the database owner (the migration role). Only for tests that
+    compare the two roles; never for exercising application code."""
+    engine = create_async_engine(TEST_DATABASE_URL)
+    async with engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(bind=connection, expire_on_commit=False)
+        try:
+            yield session
+        finally:
+            await session.close()
+            await transaction.rollback()
+    await engine.dispose()

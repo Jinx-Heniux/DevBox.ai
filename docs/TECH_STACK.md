@@ -184,7 +184,7 @@ browser → localhost:5173 (Vite) ── /api/* ──proxy──→ localhost:8
 FastAPI ⇄ github.com (OAuth, using a dev OAuth app registered by the developer)
 ```
 
-One origin in development, so no CORS configuration. API routes are versioned under **`/api/v1`**. The M0 contract is in `SPEC.md` §4.
+One origin in development, so no CORS configuration. API routes are versioned under **`/api/v1`**. The API contract is in `SPEC.md` §13.
 
 **Errors.** Validation failures return FastAPI's default 422 body. Other errors return `{ "detail": "<message>" }` with the appropriate status (401, 403, 404, 409).
 
@@ -275,3 +275,4 @@ Rows before 2026-12-12 belong to the earlier learning framings. They are not edi
 | 2026-12-15 | **PrimeVue pinned to 4.5.5; CSP allows its runtime styles by exact hash** | CSP spike (#028): PrimeVue injects `<style>` even unstyled, so plain `style-src 'self'` fails; 5.x moved to a proprietary licence. Revises the 2026-12-13 PrimeVue row. Declined: PrimeVue 5, Reka UI, `'unsafe-inline'`. `SPEC.md` D-1 |
 | 2026-12-15 | **Repo skeleton** (M0 step 2, #029): local Postgres 17.12 in `compose.yaml`; gitleaks v8.30.1 Proposed → Decided; CI actions and images pinned by commit SHA / digest | PostgreSQL 17 is the current stable major; digests and SHAs stop a moved tag from changing what runs (SECURITY.md T11). gitleaks runs from its official container image, so no third-party action and no licence key is needed |
 | 2026-12-15 | **Backend skeleton** (M0 step 3, #029): FastAPI 0.168, Uvicorn 0.57, Pydantic 2.14, pydantic-settings 2.16, SQLAlchemy 2.1, Alembic 1.20, **asyncpg 0.32** (new: async Postgres driver); dev: pytest 9.2, pytest-cov 7.1, httpx 0.29, anyio 4.16, Ruff 0.17, mypy 2.4 (strict), pip-audit 2.10; uv 0.13.15 in CI via `astral-sh/setup-uv` pinned by SHA | Majors recorded on first install (version policy). asyncpg is the standard async driver for SQLAlchemy on Postgres. Async tests use AnyIO's pytest plugin (already a FastAPI dependency) instead of adding pytest-asyncio |
+| 2026-12-16 | **Catalog data and API** (M0 step 4, #029): no new dependencies. Search uses Postgres full-text search (`english` configuration, weighted generated `tsvector`, GIN index, prefix matching); the OSI licence list is bundled from `spdx.org/licenses/licenses.json` (list 3.29.0) and refreshed by `scripts/update_spdx.py`; coverage measures greenlets (`concurrency = ["greenlet", "thread"]`) | Postgres search meets NFR-11 at 10 000 apps (benchmark p95 84 ms) with no search service. SQLAlchemy's asyncio layer runs in greenlets, so without the setting coverage under-reports async code |

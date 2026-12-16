@@ -2,7 +2,7 @@
 
 > Companion to [`INTENT.md`](./INTENT.md). This file records **what we protect, from whom, and the rules that follow**. Update it whenever a change adds an asset, an actor, a trust boundary or a control — in the same pull request.
 >
-> Status: initial threat model, written 2026-12-12 before any code exists (`PROMPT_LOG.md` #015); aligned with `SPEC.md` on 2026-12-13 (#020) where no owner decision was pending. Controls are marked by the milestone that introduces them. Detailed requirements are `SEC-n` and `PRIV-n` in `SPEC.md` §3–§4.
+> Status: initial threat model, written 2026-12-12 before any code exists (`PROMPT_LOG.md` #015); aligned with `SPEC.md` on 2026-12-13 (#020) where no owner decision was pending.  Application database role and T15 added 2026-12-16 (#029, M0 step 4). Controls are marked by the milestone that introduces them. Detailed requirements are `SEC-n` and `PRIV-n` in `SPEC.md` §3–§4.
 
 ---
 
@@ -53,6 +53,7 @@ browser ──(8)──► demo instance, on a separate registrable domain (M2)
 
 Every arrow crosses a boundary and must authenticate and validate. **Boundary 4 is the hardest**: workloads on the demo cluster are untrusted and must never reach the control plane, the database, the cloud metadata endpoint or each other.
 
+- **Boundary 2 (from M0).** The API connects as the application role `devbox_app` (created by the migrations), never with schema rights: per-table least privilege, no `UPDATE`, `DELETE` or `TRUNCATE` on `audit_events`, no access to `alembic_version`. Migrations run as the database owner. In deployed environments the API's login role is only a member of `devbox_app`; locally the role is a connection default, so an injected `RESET ROLE` still lands on it.
 - **Boundary 7 (from M1).** Registries and the images in them are untrusted. Workers pull by digest only, with size and time limits, and never run a pulled image.
 - **Boundary 8 (from M2).** Demo instances are served from a separate registrable domain, never a subdomain of the portal, so a demo cannot read or set portal cookies.
 
@@ -74,6 +75,7 @@ Every arrow crosses a boundary and must authenticate and validate. **Boundary 4 
 | T12 | Prompt injection against an in-product AI assistant | Out of scope until question 35 is decided; if built, the assistant may never trigger infrastructure changes without explicit user confirmation | — |
 | T13 | Harmful or unsafe self-host bundle (the user runs a provider's images on their own machine) | Only releases that passed validation and scanning get a bundle; images by digest; generated Compose drops all capabilities except an allowlist, sets `no-new-privileges`, uses named volumes only and binds ports to `127.0.0.1`; manifests may not request privileged mode, host networking, host mounts or devices; the bundle names who packaged it; secret values are generated in the user's browser and never reach DevBox | M1 |
 | T14 | Compromise through the image scanner (a crafted image attacks the worker that pulls and scans it) | Scanner runs in its own container with a limited database role and no access to user or session data; per-job time and size limits; scratch disk wiped after each job; pulled images are never run | M1 |
+| T15 | Tampering with or erasing the audit trail through the application (SQL injection, a bug, a compromised API process) | `audit_events` is append-only for the application role (insert and select grants only, a test proves `UPDATE`/`DELETE`/`TRUNCATE` are refused); events are written in the same transaction as the change they describe; personal data kept out of `audit_events` in a separately deletable `audit_event_context` (PRIV-3); search input never reaches tsquery syntax (only letters and digits are passed through) | M0 |
 
 ## 6. Rules
 

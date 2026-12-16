@@ -117,5 +117,8 @@ jobs:
       - name: Tests with coverage
         run: uv run pytest --cov --cov-report=term-missing
 
+      - name: Coverage gate — services/ at least 85 % (NFR-9; auth/ joins in step 7)
+        run: uv run coverage report --include='app/services/*' --fail-under=85
+
       - name: Dependency audit (pip-audit)
         run: uv run pip-audit --strict --progress-spinner off
