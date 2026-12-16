@@ -1330,10 +1330,10 @@ commit AGENTS.md on m0-step-4-catalog and push
 ## #031 — Implement PLAN.md: steps 5 and 6 (frontend skeleton and browse pages)
 
 - **Started:** 2026-12-16 17:15 CET
-- **Completed:** 2026-12-16 18:28 CET (turn 2: steps 5–6 committed on the new branch `m0-steps-5-6-frontend`; turn 3: pushed to GitHub, no PR opened)
+- **Completed:** 2026-12-16 18:28 CET (turn 2: steps 5–6 committed on the new branch `m0-steps-5-6-frontend`; turn 3: pushed to GitHub, no PR opened; turn 4: signed off)
 - **Agent:** Claude Code (Opus 5.5)
 - **Artifacts:** step 5 — `frontend/` (Vite, TS, router, Pinia, PrimeVue config, `tokens.css`, `base.css`, `components.css`, fonts, generated `src/api/schema.d.ts` + `client.ts`, layout, ESLint/Prettier/stylelint, `.npmrc`, Vitest and Playwright config, `scripts/generate-api.mjs`), `backend/app/spa.py`, `backend/app/config.py` (`FRONTEND_DIST`), `backend/app/main.py`, `backend/scripts/export_openapi.py`, `backend/scripts/e2e_db.py`, `backend/tests/test_spa.py`, `.github/workflows/ci.yml` (frontend and e2e jobs), `.env.example`, `README.md`. Step 6 — `frontend/src/pages/` (Home, Categories, Marketplace, AppDetail, NotFound), `src/components/` (AppCard, ListingBadge, DateText, LoadState, ExternalLink, `markdown/`), `src/lib/`, `src/config/milestone.ts`, `frontend/tests/` (72), `frontend/e2e/` (E1–E4, 47). Docs — `docs/SECURITY.md` (boundary 1, T3, T11), `docs/TECH_STACK.md`, `docs/STATUS.md`, `docs/PLAN.md` (status line)
-- **Open threads:** Workflow from #029 turn 3 still applies: steps 5 and 6 in one stop, then the owner reviews and commits. Steps 5–6 committed on the new branch `m0-steps-5-6-frontend` from `main` (turn 2) and pushed (turn 3), not merged, no PR opened; no explicit sign-off on the five points the agent raised (TypeScript 5.9, npm settings, drafted copy, `/categories/:id` redirect, security note for the CI change). The CI change needs a security note (`SECURITY.md` §7). Copy not in `SPEC.md` §6.4, drafted by the agent: generic Not found ("Page not found" / "There is no page at this address."), "App not found" heading, "Could not load this app." / "Could not load categories.", detail facts labels. TypeScript 7 declined (tooling does not support it yet); 5.9 used
+- **Open threads:** Workflow from #029 turn 3 still applies: steps 5 and 6 in one stop, then the owner reviews and commits. Steps 5–6 committed on the new branch `m0-steps-5-6-frontend` from `main` (turn 2) and pushed (turn 3), not merged, no PR opened; the five points the agent raised were signed off by the owner (turn 4). PR not opened yet; the agent offered to draft its description with the security note for the CI change (`SECURITY.md` §7). The CI change needs a security note (`SECURITY.md` §7). Copy not in `SPEC.md` §6.4, drafted by the agent: generic Not found ("Page not found" / "There is no page at this address."), "App not found" heading, "Could not load this app." / "Could not load categories.", detail facts labels. TypeScript 7 declined (tooling does not support it yet); 5.9 used
 - **Notes:** PrimeVue Select needed two pass-through fixes for axe (tabbable aria-hidden focus sentinels; scrollable list without keyboard scroll). Styles shared by several lazy pages first sat in one page's chunk and went missing on others; found by screenshot, moved to `base.css`
 
 ### Turn 1 — 17:15 CET — request
@@ -1356,4 +1356,17 @@ please commit the changes on a new branch, not on the main branch
 
 ````text
 yes, push m0-steps-5-6-frontend to GitHub
+````
+
+### Turn 4 — 18:40 CET — owner signs off on the five decisions
+
+**Context — the five decisions the agent asked the owner to check:**
+- TypeScript 5.9 instead of 7 (tooling does not support 7 yet) ✅ signed off
+- `frontend/.npmrc`: 14-day minimum release age, no dependency install scripts ✅ signed off
+- Copy drafted where `SPEC.md` §6.4 is silent (generic Not found, "App not found", load-error texts, detail facts labels) ✅ signed off
+- `/categories/:id` as a redirect to `/apps?category=…` ✅ signed off
+- Security note for the CI change in the step 5 PR (`SECURITY.md` §7) ✅ signed off
+
+````text
+I checked the five decisions you listed before and I signed off
 ````
