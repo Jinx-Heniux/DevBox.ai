@@ -52,7 +52,30 @@ uv run coverage report --include='app/services/*' --fail-under=85
 uv run pip-audit --strict
 ```
 
-Frontend setup will be added here when it lands. The full "clone to running stack" guide is completed at the end of M0 (`SPEC.md` §7.4).
+Frontend (from `frontend/`, with the backend running on port 8000):
+
+```bash
+npm ci                      # locked versions; see .npmrc (no install scripts, 14-day release age)
+npm run dev                 # http://localhost:5173, proxies /api to the backend
+```
+
+Frontend checks, as CI runs them:
+
+```bash
+npm run lint && npm run format:check && npm run lint:css && npm run typecheck
+npm test                    # Vitest unit tests
+npm run api:check           # generated API client matches the backend (npm run api:generate to update)
+npm audit --audit-level=high
+```
+
+End-to-end tests (Playwright with axe, light and dark). They build the SPA, create and seed a separate `<db>_e2e` database, and start the backend on port 8001 serving the build under the production security headers:
+
+```bash
+npx playwright install chromium   # once
+npm run e2e                       # needs Postgres up and DATABASE_URL set, as for the backend
+```
+
+The full "clone to running stack" guide is completed at the end of M0 (`SPEC.md` §7.4).
 
 ## Reporting a security issue
 

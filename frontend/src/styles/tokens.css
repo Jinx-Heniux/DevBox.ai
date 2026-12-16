@@ -1,0 +1,99 @@
+/* Brand tokens (SPEC.md §6, brand skill). The only file allowed to hold raw colour values;
+   stylelint rejects hex colours everywhere else. Ratios in SPEC.md §6.2 are against --panel. */
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-sans-latin-400-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/instrument-sans-latin-500-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Sans';
+  font-weight: 600;
+  font-display: swap;
+  src: url('/fonts/instrument-sans-latin-600-normal.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Instrument Serif';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/instrument-serif-latin-400-italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/jetbrains-mono-latin-400-normal.woff2') format('woff2');
+}
+
+:root {
+  color-scheme: light dark;
+
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
+  --font-serif: 'Instrument Serif', georgia, serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+
+  /* Brand colours, the same in both themes */
+  --midnight: #073b4c;
+  --sea-mist: #cdd8db;
+  --white: #fff;
+  --primary: #06d6a0;
+  --on-primary: #073b4c;
+  --secondary: #ffc145;
+  --tertiary: #f78c6b;
+  --info-fill-large: #118ab2;
+  --alert-fill-large: #ef476f;
+  --alert-fill: #c8113d;
+  --info-fill: #0c617d;
+  --control-border: #6b858e;
+  --scrim: rgb(7 59 76 / 60%);
+
+  /* Light theme */
+  --bg: #f0f4f5;
+  --panel: #fff;
+  --ink: #073b4c;
+  --ink-muted: #4a6b76;
+  --primary-text: #037658;
+  --secondary-text: #8a5c00;
+  --tertiary-text: #b9330a;
+  --info: #0c617d;
+  --alert: #c8113d;
+  --focus: #0c617d;
+
+  /* Spacing scale (§6.3) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --radius: 12px;
+  --radius-small: 8px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #04232e;
+    --panel: #000;
+    --ink: #cdd8db;
+    --ink-muted: #8fa3a9;
+    --primary-text: #06d6a0;
+    --secondary-text: #ffc145;
+    --tertiary-text: #f78c6b;
+    --info: #27baea;
+    --alert: #f4809c;
+    --focus: #27baea;
+  }
+}

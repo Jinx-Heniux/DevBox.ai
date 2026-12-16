@@ -1,0 +1,16 @@
+{
+  "extends": ["stylelint-config-standard", "stylelint-config-html/vue"],
+  "rules": {
+    "color-no-hex": [true, { "message": "Use a token from src/styles/tokens.css (SPEC.md §6)" }],
+    "color-named": ["never", { "message": "Use a token from src/styles/tokens.css (SPEC.md §6)" }],
+    "selector-class-pattern": null,
+    "custom-property-pattern": null,
+    "no-descending-specificity": null
+  },
+  "overrides": [
+    {
+      "files": ["src/styles/tokens.css"],
+      "rules": { "color-no-hex": null }
+    }
+  ]
+}

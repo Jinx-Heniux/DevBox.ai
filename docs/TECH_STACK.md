@@ -2,7 +2,7 @@
 
 > Companion to [`INTENT.md`](./INTENT.md) and [`SECURITY.md`](./SECURITY.md). This file records **what we use and why**. Update it whenever a dependency, tool, or version decision enters or leaves the project.
 >
-> **Nothing is installed in the repo yet.** _Decided_ is a commitment; _Proposed_ is a default we will adopt unless a reason appears; _Open_ is an unresolved question tracked in `INTENT.md`. The milestone column says when a component is first needed — nothing is introduced earlier.
+> Backend installed in M0 steps 3–4 and frontend in step 5 (versions in §10). _Decided_ is a commitment; _Proposed_ is a default we will adopt unless a reason appears; _Open_ is an unresolved question tracked in `INTENT.md`. The milestone column says when a component is first needed — nothing is introduced earlier.
 >
 > Re-founded 2026-12-12 for the real product (`PROMPT_LOG.md` #015). Choices whose only justification was learning have been revisited.
 
@@ -13,17 +13,17 @@
 | Layer | Choice | Status | Needed from |
 |---|---|---|---|
 | Frontend framework | Vue 3 (Composition API, `<script setup>`) | **Decided** | M0 |
-| Frontend language | **TypeScript** (strict) | **Decided** | M0 |
+| Frontend language | **TypeScript 5.9** (strict) | **Decided** | M0 |
 | Build tool | Vite | **Decided** | M0 |
 | Routing | Vue Router 4 (`createWebHistory`) | **Decided** | M0 |
 | State | Pinia | **Decided** | M0 |
 | UI components | **PrimeVue 4.5.5** (unstyled mode, exact pin), themed from brand tokens | **Decided** (Q30, D-1 revised after the CSP spike) | M0 |
 | Styling | CSS custom properties (`tokens.css`) + library theming | **Decided** | M0 |
 | Fonts | Instrument Sans, Instrument Serif, JetBrains Mono, **self-hosted** woff2 | **Decided** | M0 |
-| Markdown rendering | `markdown-it` (raw HTML off), rendered to VNodes through an allowlist | Proposed | M0 |
-| Accessibility testing | `@axe-core/playwright` | Proposed | M0 |
-| CSS lint | stylelint (no raw hex outside `tokens.css`) | Proposed | M0 |
-| API client | generated from OpenAPI (`openapi-typescript` + `openapi-fetch`) | Proposed | M0 |
+| Markdown rendering | `markdown-it` 14 (raw HTML off), rendered to VNodes through an allowlist | **Decided** | M0 |
+| Accessibility testing | `@axe-core/playwright` 4.14 | **Decided** | M0 |
+| CSS lint | stylelint 18 (no raw hex outside `tokens.css`) | **Decided** | M0 |
+| API client | generated from OpenAPI (`openapi-typescript` 7 + `openapi-fetch` 0.17) | **Decided** | M0 |
 | Backend framework | FastAPI 0.168 | **Decided** | M0 |
 | Backend language | Python 3.12 | **Decided** | M0 |
 | ASGI server | Uvicorn (`uvicorn[standard]`) | **Decided** | M0 |
@@ -62,7 +62,7 @@ The portal SPA. Composition API with `<script setup lang="ts">`. Vite provides t
 
 Strict mode. Supersedes the 2026-12-10 JavaScript decision, which was made to keep learning friction low. A product UI with forms, tables and an evolving API contract benefits from type checking; `vue-tsc` runs in CI.
 
-**Typed API contract.** FastAPI's OpenAPI schema is the source of truth. Frontend types are generated from it (`openapi-typescript`), and calls go through a thin typed client (`openapi-fetch`, Proposed). A backend contract change that breaks the frontend fails the build.
+**Typed API contract.** FastAPI's OpenAPI schema is the source of truth. Frontend types are generated from it (`openapi-typescript`), and calls go through a thin typed client (`openapi-fetch`). `npm run api:check` in CI fails when `src/api/schema.d.ts` no longer matches the backend. A backend contract change that breaks the frontend fails the build.
 
 ### Component library — **Decided: PrimeVue, unstyled mode** (question 30, 2026-12-13)
 
@@ -184,7 +184,7 @@ browser → localhost:5173 (Vite) ── /api/* ──proxy──→ localhost:8
 FastAPI ⇄ github.com (OAuth, using a dev OAuth app registered by the developer)
 ```
 
-One origin in development, so no CORS configuration. API routes are versioned under **`/api/v1`**. The API contract is in `SPEC.md` §13.
+One origin in development, so no CORS configuration. Outside development (and in the e2e tests) the backend serves the built SPA from `frontend/dist` itself (`FRONTEND_DIST`), still one origin. API routes are versioned under **`/api/v1`**. The API contract is in `SPEC.md` §13.
 
 **Errors.** Validation failures return FastAPI's default 422 body. Other errors return `{ "detail": "<message>" }` with the appropriate status (401, 403, 404, 409).
 
@@ -208,7 +208,7 @@ All run in CI on every pull request and must pass before merge:
 | Tool | Version | Note |
 |---|---|---|
 | OS | Linux (WSL2 on Windows) | Linux-native paths and tooling |
-| Node.js | v26.13.1 installed | Frontend toolchain |
+| Node.js | v26.13.1 installed | Frontend toolchain; CI uses Node 26 (`engines` enforces it) |
 | npm | 11.20.0 installed | |
 | Python | 3.12.3 installed | |
 | uv | 0.13.15 installed | |
@@ -276,3 +276,4 @@ Rows before 2026-12-12 belong to the earlier learning framings. They are not edi
 | 2026-12-15 | **Repo skeleton** (M0 step 2, #029): local Postgres 17.12 in `compose.yaml`; gitleaks v8.30.1 Proposed → Decided; CI actions and images pinned by commit SHA / digest | PostgreSQL 17 is the current stable major; digests and SHAs stop a moved tag from changing what runs (SECURITY.md T11). gitleaks runs from its official container image, so no third-party action and no licence key is needed |
 | 2026-12-15 | **Backend skeleton** (M0 step 3, #029): FastAPI 0.168, Uvicorn 0.57, Pydantic 2.14, pydantic-settings 2.16, SQLAlchemy 2.1, Alembic 1.20, **asyncpg 0.32** (new: async Postgres driver); dev: pytest 9.2, pytest-cov 7.1, httpx 0.29, anyio 4.16, Ruff 0.17, mypy 2.4 (strict), pip-audit 2.10; uv 0.13.15 in CI via `astral-sh/setup-uv` pinned by SHA | Majors recorded on first install (version policy). asyncpg is the standard async driver for SQLAlchemy on Postgres. Async tests use AnyIO's pytest plugin (already a FastAPI dependency) instead of adding pytest-asyncio |
 | 2026-12-16 | **Catalog data and API** (M0 step 4, #029): no new dependencies. Search uses Postgres full-text search (`english` configuration, weighted generated `tsvector`, GIN index, prefix matching); the OSI licence list is bundled from `spdx.org/licenses/licenses.json` (list 3.29.0) and refreshed by `scripts/update_spdx.py`; coverage measures greenlets (`concurrency = ["greenlet", "thread"]`) | Postgres search meets NFR-11 at 10 000 apps (benchmark p95 84 ms) with no search service. SQLAlchemy's asyncio layer runs in greenlets, so without the setting coverage under-reports async code |
+| 2026-12-16 | **Frontend skeleton and browse pages** (M0 steps 5–6, #031): Vue 3.5, Vue Router 5.6, Pinia 4.1, PrimeVue 4.5.5 (unstyled, themed by pass-through classes), `openapi-fetch` 0.17, `markdown-it` 14.3; dev: Vite 8.4, `@vitejs/plugin-vue` 6.1, **TypeScript 5.9**, `vue-tsc` 3.3, Vitest 5.1 + `@vitest/coverage-v8`, Vue Test Utils 2.6, jsdom 31, ESLint 10 + `typescript-eslint` 8.74 + `eslint-plugin-vue` 10 + `eslint-config-prettier`, Prettier 3.10, stylelint 18 + `stylelint-config-standard` / `-html` + `postcss-html`, `openapi-typescript` 7.13, Playwright 1.65 + `@axe-core/playwright` 4.14. Proposed → Decided: `markdown-it`, axe, stylelint, `openapi-typescript`, `openapi-fetch`. npm resolves only releases at least 14 days old and runs no install scripts (`frontend/.npmrc`); CI action `actions/setup-node` v7.1.0 and `actions/upload-artifact` v7.0.2 pinned by SHA | Majors recorded on first install. TypeScript 7 (current) was declined: `typescript-eslint` supports < 6.1 and `openapi-typescript` needs 5.x, so 5.9 is the newest every tool accepts. The release-age rule and disabled install scripts cut the window for a hijacked package (T11). `npm audit` reports 5 moderate advisories in `@vue/test-utils`' dev-only HTML formatter (`js-beautify` → `glob`/`minimatch`); the CI gate is high and above (SEC-12) |
