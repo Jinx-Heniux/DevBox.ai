@@ -46,7 +46,7 @@ Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. "New" means the file does 
 | `app/db/` | New — async engine, session, models per table in `SPEC.md` §12.1 / §12.2 | 1, 2, 5, 6 | NFR-7 |
 | `migrations/` | New — Alembic env; one migration per step that changes schema | 1 → 6 | NFR-7 |
 | `migrations/versions/*_roles_and_grants.py` | New — application role without `UPDATE`/`DELETE` on `audit_events`; worker role limited to `jobs`, `releases`, `release_images` | 2, 5 | §12.1, NFR-30 |
-| `app/data/categories.json`, `app/data/spdx_osi.json` | New — seed categories; bundled OSI licence list | 2 | FR-8, FR-14 |
+| `app/data/spdx_osi.json` | New — bundled OSI licence list. Seed categories are rows in the step-4 migration instead of a `categories.json`, so a later edit cannot change what an old migration inserts; category changes are new migrations | 2 | FR-8, FR-14 |
 | `scripts/update_spdx.py` | New — refreshes the licence list | 2 | FR-8 |
 | `scripts/bench_apps.py` | New — seeds 10 000 apps and measures `GET /apps` p95 | 2 | NFR-11 |
 | `app/routers/health.py`, `catalog.py`, `apps.py`, `me.py`, `auth.py`, `reports.py`, `admin.py` | New | 1 → 4 | §13.1 |

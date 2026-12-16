@@ -15,9 +15,10 @@ async def test_tests_use_the_test_database(db_session: AsyncSession) -> None:
 
 
 @pytest.mark.anyio
-async def test_database_is_migrated_to_head(db_session: AsyncSession) -> None:
+async def test_database_is_migrated_to_head(owner_session: AsyncSession) -> None:
+    # Read as the owner: the application role has no grant on alembic_version.
     version = (
-        await db_session.execute(text("select version_num from alembic_version"))
+        await owner_session.execute(text("select version_num from alembic_version"))
     ).scalar_one()
     from alembic.script import ScriptDirectory
 

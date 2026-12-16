@@ -1191,9 +1191,9 @@ use PrimeVue 4.5.5 with the hash allowlist
 - **Started:** 2026-12-15 13:50 CET
 - **Completed:** —
 - **Agent:** Claude Code (Opus 5.5)
-- **Artifacts:** step 2 (committed) — `compose.yaml`, `.env.example`, `.gitignore`, `.gitleaks.toml`, `.github/workflows/ci.yml`, `README.md`, docs. Step 3 (committed) — `backend/` (app, migrations, tests, `pyproject.toml`, `uv.lock`), backend CI job, `.env.example` (`DATABASE_URL`, `LOG_LEVEL`), `README.md`, `docs/TECH_STACK.md`, `docs/SECURITY.md` (T10), `docs/STATUS.md`
-- **Open threads:** Workflow agreed in turn 3: one step per stop; the owner signs off and asks for the commit; "next" continues; steps 5 and 6 together. Steps 2 and 3 committed on `main` and pushed (turn 5). Step 4 not started. Coverage gate on `services/` and `auth/` arrives with those packages (steps 4 and 7)
-- **Notes:** —
+- **Artifacts:** step 2 (committed) — `compose.yaml`, `.env.example`, `.gitignore`, `.gitleaks.toml`, `.github/workflows/ci.yml`, `README.md`, docs. Step 3 (committed) — `backend/` (app, migrations, tests, `pyproject.toml`, `uv.lock`), backend CI job, `.env.example` (`DATABASE_URL`, `LOG_LEVEL`), `README.md`, `docs/TECH_STACK.md`, `docs/SECURITY.md` (T10), `docs/STATUS.md`. Step 4 (committed on branch `m0-step-4-catalog`, not pushed) — migration `0002` (catalog and audit tables, seed categories, `devbox_app` role), `backend/app/` (`audit.py`, `licenses.py`, `data/spdx_osi.json`, `routers/catalog.py`, `schemas/`, `services/`, `db/models.py`, `db/session.py`, `config.py`, `main.py`), `backend/scripts/` (`update_spdx.py`, `bench_apps.py`), `backend/tests/` (7 new test files, `factories.py`), `backend/pyproject.toml`, CI coverage gate, `.env.example` (`DATABASE_ROLE`, `MIGRATION_DATABASE_URL`), `README.md`, `docs/PLAN.md`, `docs/SECURITY.md` (boundary 2, T15), `docs/TECH_STACK.md`, `docs/STATUS.md`
+- **Open threads:** Workflow agreed in turn 3: one step per stop; the owner signs off and asks for the commit; "next" continues; steps 5 and 6 together. Steps 2 and 3 committed on `main` and pushed (turn 5). Step 4 signed off and committed on the new branch `m0-step-4-catalog`, not pushed and not merged (turn 8); category titles and blurbs accepted as drafted. Provider/admin visibility of non-published apps tested on the service only until sign-in (step 7). Coverage gate on `services/` and `auth/` arrives with those packages (steps 4 and 7)
+- **Notes:** Turn 6: after the owner's connection dropped during step 3, a fresh clone of `main` was checked instead of re-implementing it — every gate passed (43 tests), and every file parsed and was complete. Turn 7: no `.env` existed, so local Postgres was started with `--env-file .env.example`; a `ruff --select … --fix` run stripped needed `noqa` comments and was corrected
 
 ### Turn 1 — 13:50 CET — request
 
@@ -1235,4 +1235,28 @@ the internet connection is working now, please proceed
 
 ````text
 commit step 3 and push
+````
+
+### Turn 6 — 14:59 CET — asks whether to redo step 3 after the interruption
+
+**Context:** the owner's connection dropped once during step 3 (turn 4 resumed it); step 3 was then finished, committed as `c12e359` and pushed
+
+````text
+There was an interruption because of an internet connection problem during step 3 implementation. I would suggest to implement step 3 again to make sure everything is in order. What do you think?
+````
+
+### Turn 7 — 12:09 CET (2026-12-16) — new session; carry on with the plan
+
+**Context:** new session; steps 2 and 3 committed and pushed; next in the agreed workflow (turn 3) is step 4, catalog data and API
+
+````text
+Implement docs/PLAN.md, following its order of work. Write the tests in its Proof section and run them as you go. Leave the commits to me.
+````
+
+### Turn 8 — 12:48 CET — step 4 signed off; commit on a new branch
+
+**Context — the agent's question:** sign off on M0 step 4 (catalog data and API, 159 tests, `devbox_app` role, T15), as is or with changes to the drafted category titles and blurbs, and commit it ✅ signed off as is; commit asked for on a new branch instead of `main`
+
+````text
+yes, sign off on step 4, but I want to commit the changes to a new branch instead of the main branch
 ````

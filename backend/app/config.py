@@ -31,6 +31,16 @@ class Settings(BaseSettings):
     database_url: PostgresDsn = Field(
         description="SQLAlchemy URL using the asyncpg driver, e.g. postgresql+asyncpg://…",
     )
+    migration_database_url: PostgresDsn | None = Field(
+        default=None,
+        description="Database owner URL for Alembic. Defaults to DATABASE_URL; deployed "
+        "environments set it because the API's login role cannot change the schema.",
+    )
+    database_role: str | None = Field(
+        default="devbox_app",
+        description="Role the API switches to on every connection (SPEC.md §12.1). "
+        "Empty disables the switch, for a login role that already is the application role.",
+    )
     log_level: str = "INFO"
 
     @property

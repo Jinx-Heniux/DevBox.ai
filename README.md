@@ -31,6 +31,16 @@ uv sync                                      # Python 3.12 and locked dependenci
 uv run alembic upgrade head                  # apply migrations
 uv run uvicorn app.main:create_app --factory --reload --no-access-log
 curl http://127.0.0.1:8000/api/v1/health     # {"status":"ok"}
+curl http://127.0.0.1:8000/api/v1/categories # the seeded categories
+```
+
+The migrations create a database role, `devbox_app`, and the API always runs as it (`DATABASE_ROLE`), even when `DATABASE_URL` logs in as the database owner. It cannot change the schema or alter the audit log.
+
+Other backend scripts:
+
+```bash
+uv run python scripts/bench_apps.py   # NFR-11: GET /apps p95 with 10 000 apps (local only)
+uv run python scripts/update_spdx.py  # refresh the bundled OSI licence list; review the diff
 ```
 
 Backend checks, as CI runs them:
@@ -38,6 +48,7 @@ Backend checks, as CI runs them:
 ```bash
 uv run ruff check . && uv run ruff format --check . && uv run mypy
 uv run pytest --cov      # uses a separate <db>_test database on the same server
+uv run coverage report --include='app/services/*' --fail-under=85
 uv run pip-audit --strict
 ```
 
