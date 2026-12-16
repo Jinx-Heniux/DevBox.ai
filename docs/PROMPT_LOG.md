@@ -1268,3 +1268,50 @@ yes, sign off on step 4, but I want to commit the changes to a new branch instea
 ````text
 I want to push this branch first before starting with steps 5 and 6.
 ````
+
+---
+
+## #030 — Prompt-log entries for push-only prompts are left out of the push
+
+- **Started:** 2026-12-16 13:12 CET
+- **Completed:** —
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `AGENTS.md` ("Log before you commit or push", uncommitted); `m0-step-4-catalog` repaired by option A (turn 3): the step 4 commit amended to hold #029 turn 9, this entry in a log-only commit on top, force-pushed with a lease; the turn 2 repair commit `56ed7ca` replaced, kept locally as `backup/m0-step-4-catalog-56ed7ca`
+- **Open threads:** `AGENTS.md` change made but not committed: the agent proposed its own commit, on `m0-step-4-catalog` or a new branch from `main` ⏸ owner to choose. Steps 5 and 6 branch question from #029 turn 9 still open
+
+### Turn 1 — 13:12 CET — the push left its own log entry uncommitted
+
+**Context:** #029 turn 9 asked only for a push. Following `AGENTS.md` ("a prompt that arrives after a commit and does not ask for another one … stays uncommitted"; "never amend a commit that has already been pushed"), the agent wrote turn 9 into the log, pushed commit `182ec62` on `m0-step-4-catalog` without it, and left `docs/PROMPT_LOG.md` modified
+
+````text
+I find a problem with the prompt log logic. Last time, I asked you to push changes, you pushed them, but you created new stuff in the docs/PROMPT_LOG.md file. the new stuff should be part of the last commit, which is what you pushed. Please think about it and tell me how you want to fix it first
+````
+
+### Turn 2 — 13:19 CET — rule change accepted; repair with a follow-up commit
+
+**Context — the agent's proposal:**
+- `AGENTS.md`: "Log before you commit or push"; a push-only prompt amends its log turn into the last unpushed commit, or adds a log-only commit when everything is already pushed ✅ chosen
+- Always a separate log-only commit for push-only prompts ❌ declined
+- Repair A: amend `182ec62` with #029 turn 9 and force-push `m0-step-4-catalog` ❌ declined
+- Repair B: a normal follow-up commit holding #029 turn 9, pushed on top ✅ chosen
+- `AGENTS.md` change and this entry in their own commit afterwards, on this branch or a new one from `main` ⏸ not answered
+
+````text
+yes, change AGENTS.md as in the table above and I'll go with option B
+````
+
+### Turn 3 — 13:29 CET — owner switches to repair A
+
+**Context:** repair B was done in turn 2 as commit `56ed7ca` on top of `182ec62`, pushed; repair A (the agent's recommendation) amends the step 4 commit with #029 turn 9 and force-pushes `m0-step-4-catalog` ✅ now chosen, replacing B
+
+````text
+sorry, I think I made a wrong decision last time, actually I'd like to go with option A as your recommendation, can you repair it now
+````
+
+### Turn 4 — 13:46 CET — retry the blocked repair
+
+**Context:** auto mode's classifier blocked the turn 3 repair at its first step, so nothing changed; the agent showed the exact commands (soft reset to `182ec62`, amend with #029 turn 9, a `#030 — prompt log` commit, force-push with a lease on `56ed7ca`) and asked whether to retry ✅ retry approved, force-push included
+
+````text
+yes, retry the repair and force-push
+````
