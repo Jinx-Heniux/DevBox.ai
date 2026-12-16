@@ -1274,10 +1274,11 @@ I want to push this branch first before starting with steps 5 and 6.
 ## #030 — Prompt-log entries for push-only prompts are left out of the push
 
 - **Started:** 2026-12-16 13:12 CET
-- **Completed:** —
+- **Completed:** 2026-12-16 13:49 CET
 - **Agent:** Claude Code (Opus 5.5)
-- **Artifacts:** `AGENTS.md` ("Log before you commit or push", uncommitted); `m0-step-4-catalog` repaired by option A (turn 3): the step 4 commit amended to hold #029 turn 9, this entry in a log-only commit on top, force-pushed with a lease; the turn 2 repair commit `56ed7ca` replaced, kept locally as `backup/m0-step-4-catalog-56ed7ca`
-- **Open threads:** `AGENTS.md` change made but not committed: the agent proposed its own commit, on `m0-step-4-catalog` or a new branch from `main` ⏸ owner to choose. Steps 5 and 6 branch question from #029 turn 9 still open
+- **Artifacts:** `AGENTS.md` ("Log before you commit or push", committed on `m0-step-4-catalog` and pushed, turn 5); `m0-step-4-catalog` repaired by option A (turn 3): the step 4 commit amended to hold #029 turn 9, this entry in a log-only commit on top, force-pushed with a lease; the turn 2 repair commit `56ed7ca` replaced, kept locally as `backup/m0-step-4-catalog-56ed7ca`
+- **Open threads:** steps 5 and 6: the agent recommended a new branch `m0-steps-5-6-frontend` from `m0-step-4-catalog` ⏸ not answered. Local backup branch `backup/m0-step-4-catalog-56ed7ca` kept until the owner says to delete it
+- **Notes:** The rules were followed exactly and still left a push-only prompt out of its push; the gap was in the rules. Auto mode blocked the first repair attempt (turn 3), and the retry was approved (turn 4)
 
 ### Turn 1 — 13:12 CET — the push left its own log entry uncommitted
 
@@ -1314,4 +1315,12 @@ sorry, I think I made a wrong decision last time, actually I'd like to go with o
 
 ````text
 yes, retry the repair and force-push
+````
+
+### Turn 5 — 13:49 CET — commit the rule change on the step 4 branch
+
+**Context — the agent's question:** commit the `AGENTS.md` change on `m0-step-4-catalog` or on a new branch from `main` ✅ `m0-step-4-catalog`, and push
+
+````text
+commit AGENTS.md on m0-step-4-catalog and push
 ````
