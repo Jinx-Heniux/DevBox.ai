@@ -53,6 +53,9 @@ filterwarnings = ["error"]
 [tool.coverage.run]
 source = ["app"]
 branch = true
+# SQLAlchemy asyncio resumes coroutines in greenlets; without this, lines after an await are
+# reported as missed.
+concurrency = ["greenlet", "thread"]
 
 [[tool.mypy.overrides]]
 module = ["asyncpg", "asyncpg.*"]

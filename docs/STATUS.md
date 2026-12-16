@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-15_
+_Last updated: 2026-12-16_
 
 ## Current phase
 
@@ -33,6 +33,7 @@ _Last updated: 2026-12-15_
 - [x] Build preconditions (#028): `uv` 0.13.15 installed; development GitHub OAuth app registered by the owner; PrimeVue CSP spike run — PrimeVue injects styles at runtime and 5.x is no longer MIT, so D-1 was revised to PrimeVue 4.5.5 with a three-hash `style-src` allowlist. Phase 0 removed from `PLAN.md`
 - [x] M0 step 2, repo skeleton (#029, committed): `compose.yaml` (Postgres 17.12, localhost only), `.env.example`, `.gitignore`, `.gitleaks.toml`, CI workflow (gitleaks over full history, compose start-up check), `README.md` stub
 - [x] M0 step 3, backend skeleton (#029, committed): settings, async DB session, Alembic with a baseline revision, `GET /api/v1/health`, JSON logs with redaction and request ids, security headers with the SPEC §3 CSP, `/docs` off in production; pytest harness on a real Postgres (43 tests); backend CI job
+- [x] M0 step 4, catalog data and API (#029, signed off; committed on branch `m0-step-4-catalog`): migration `0002` with `users`, `categories` (8 seeded from `INTENT.md`), `apps` (weighted full-text `search_vector` + GIN, verification columns reserved), `audit_events`, `audit_event_context`, `rate_limit_buckets`; application role `devbox_app` with least-privilege grants, append-only on `audit_events`; `GET /categories`, `GET /apps`, `GET /apps/{slug}`; `app/audit.py`; bundled OSI licence list (SPDX 3.29.0) and `scripts/update_spdx.py`; `scripts/bench_apps.py` (p95 84 ms at 10 000 apps, NFR-11); SEC-8 import-rule test; services coverage gate in CI; 159 tests
 - [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Superseded
@@ -57,7 +58,6 @@ Matches the build order in `SPEC.md` §17.
 
 - [ ] Owner review of `SPEC.md` — remaining decisions D-5 – D-12, D-15 (§16) and the open conflicts in §15.1
 - [ ] After the decisions: align `SECURITY.md`, `TECH_STACK.md` and `INTENT.md` with them, as listed in `SPEC.md` §15.3
-- [ ] Catalog tables, seed categories, public catalog endpoints
 - [ ] Frontend skeleton — TS, router, Pinia, themed component library, generated API client, sidebar
 - [ ] Marketplace and app detail pages
 - [ ] GitHub sign-in, sessions, CSRF

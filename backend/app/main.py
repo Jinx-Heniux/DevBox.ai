@@ -15,7 +15,7 @@ from app.db.session import create_engine, create_sessionmaker
 from app.logging import configure_logging, limit_url_logging
 from app.middleware.request_context import RequestContextMiddleware
 from app.middleware.security_headers import SecurityHeadersMiddleware
-from app.routers import health
+from app.routers import catalog, health
 
 API_PREFIX = "/api/v1"
 
@@ -27,7 +27,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         configure_logging(settings.log_level)
     limit_url_logging()  # always, so tests exercise it too (SEC-11)
 
-    engine = create_engine(str(settings.database_url))
+    engine = create_engine(str(settings.database_url), settings.database_role or None)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -49,6 +49,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.sessionmaker = create_sessionmaker(engine)
 
     app.include_router(health.router, prefix=API_PREFIX)
+    app.include_router(catalog.router, prefix=API_PREFIX)
 
     # Added last = outermost: every response, including errors, gets the request id and headers.
     app.add_middleware(SecurityHeadersMiddleware, send_hsts=settings.send_hsts)
