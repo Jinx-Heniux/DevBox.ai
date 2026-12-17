@@ -1450,3 +1450,28 @@ commit the changes to a new branch instead of the main branch
 ````text
 yes, push the make-test branch to GitHub
 ````
+
+## #033 — Compare the running Home page with mockup D and fix differences
+
+- **Started:** 2026-12-17 14:38 CET
+- **Completed:** 2026-12-17 15:36 CET (turn 2: committed on branch `m0-steps-5-6-test`; turn 3: pushed to GitHub, no PR opened)
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `frontend/src/pages/HomePage.vue` ("All categories" and "See all apps" arrows: the mockup's SVG icon beside the label instead of a "→" text character inside the underline), `docs/STATUS.md`
+- **Open threads:** Committed on the branch `m0-steps-5-6-test` (from `main`) and pushed to GitHub; not merged, no PR opened. Differences kept as expected, not changed: data comes from the e2e seed rather than the mockup's sample apps and counts; dates follow the browser locale (UX-13); tech tags are links (FR-3 tag filter), so they show underlines and padding; the sidebar has no "Sign in with GitHub" button until sign-in lands (M0 step 7)
+- **Notes:** Compared at 1440 px light and dark and at 390 px phone, against `docs/mockups/home-d-mix-a-c.html` served locally; the app ran as in e2e (backend on 8001 serving `dist/`, seeded `<db>_e2e`). Gates and `make test` passed (Vitest 72, pytest 178, Playwright 47)
+
+### Turn 1 — 14:38 CET — request
+
+````text
+Start the app, use Playwright to compare it with the chosen mockup, and fix any material or unexpected differences. Show me the screenshots.
+````
+
+### Turn 2 — 15:34 CET — "please commit"
+
+### Turn 3 — 15:36 CET — push to GitHub
+
+**Context:** #033 committed on the local branch `m0-steps-5-6-test`, not yet on the remote ✅ push
+
+````text
+push to github
+````
