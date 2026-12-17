@@ -75,6 +75,14 @@ npx playwright install chromium   # once
 npm run e2e                       # needs Postgres up and DATABASE_URL set, as for the backend
 ```
 
+Every test in the project in one command, from the repo root — Vitest, backend pytest, then the build and Playwright; stops and exits non-zero at the first failure:
+
+```bash
+make test                         # parts: make test-unit · make test-backend · make test-e2e
+```
+
+A test marked `.only` fails `make test`, so it always runs every test; `npx vitest` and `npx playwright test` still allow `.only` while you work.
+
 The full "clone to running stack" guide is completed at the end of M0 (`SPEC.md` §7.4).
 
 ## Reporting a security issue

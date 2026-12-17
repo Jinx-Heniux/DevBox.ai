@@ -1370,3 +1370,83 @@ yes, push m0-steps-5-6-frontend to GitHub
 ````text
 I checked the five decisions you listed before and I signed off
 ````
+
+---
+
+## #032 — One command for every test: `make test` (frontend unit, backend, end-to-end)
+
+- **Started:** 2026-12-17 11:27 CET
+- **Completed:** 2026-12-17 12:49 CET (turn 2: backend pytest added to `npm test`; turn 3: `npm` judged the wrong runner; turn 4: switched to a repo-root `make test`; turn 5: recommendations for the two open threads; turn 6: both applied; turn 7: committed on the new branch `make-test`; turn 8: pushed to GitHub, no PR opened)
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `Makefile` (new: `test`, `test-unit`, `test-backend`, `test-e2e`; rejects `.only`), `AGENTS.md` (Engineering standards: run `make test`), `README.md`, `docs/TECH_STACK.md` (GNU Make in §8, repo layout, decision-log row), `docs/STATUS.md`
+- **Open threads:** Committed on the new branch `make-test` from `main` and pushed to GitHub; not merged, no PR opened. `frontend/package.json` and `.github/workflows/ci.yml` changed in turns 1–4 and were restored to `main` in turn 6, so the PR touches no CI and needs no `SECURITY.md` §7 note
+- **Notes:** All tests passed on every run (Vitest 72, pytest 178, Playwright 47), so nothing needed fixing; deliberate failing tests made the runner exit non-zero and skip the later parts, including under `make -j`; a temporary `test.only` failed `make test-unit` and `make test-e2e`
+
+### Turn 1 — 11:27 CET — request
+
+````text
+Make sure npm test runs all the unit and end-to-end tests and fails if any fail. Add it to AGENTS.md, run it, fix failures until it passes, and show me the output.
+````
+
+### Turn 2 — 11:40 CET — include backend pytest
+
+**Context:** the agent had wired `npm test` to frontend tests only (Vitest, then Playwright), read "npm test" as the frontend package, and offered to add backend `pytest` ✅ add it
+
+````text
+actually, backend pytest should also be included, I said the wording `npm test`, which is not correct, please correct it accordingly
+````
+
+### Turn 3 — 12:04 CET — is `npm` the right runner?
+
+**Context:** after turn 2, `frontend/package.json`'s `npm test` runs Vitest, then `cd ../backend && uv run --locked pytest`, then the build and Playwright
+
+````text
+since the frontend test is vitest and the backend test is pytest, do you think 'npm' is suitable, appropriate and reasonable?
+````
+
+### Turn 4 — 12:17 CET — switch to a root `make test`
+
+**Context — runner options the agent offered (with `npm test` back to frontend-only and backend on `uv run pytest`):**
+- repo-root `Makefile`, `make test` (recommended; GNU Make is a new tool to record) ✅ chosen
+- `scripts/test.sh`, no new tool ❌ declined
+- keep `npm test` running everything from `frontend/` ❌ declined
+
+````text
+I want you to switch to a root make test
+````
+
+### Turn 5 — 12:24 CET — recommendations for the open threads
+
+**Context — the two open threads the agent named after turn 4:**
+- a stray `.only` in a Vitest or Playwright test narrows a local `make test` (`forbidOnly` is CI-only)
+- the CI change (frontend job's Vitest step from `npm test` to `npm run test:unit`) needs a security note in its PR (`SECURITY.md` §7)
+
+````text
+could you give me recemmendations for the two open points?
+````
+
+### Turn 6 — 12:37 CET — apply both recommendations
+
+**Context — the agent's recommendations:**
+- `.only`: reject it in the `Makefile` only (`--allowOnly=false` for Vitest, `--forbid-only` for Playwright) ✅ chosen; turning it off in the configs ❌ declined; setting `CI=1` ❌ declined
+- security note: set `npm test` back to plain `vitest run`, drop `test:unit`, revert `ci.yml` so the PR touches no CI ✅ chosen; keeping the CI change with a drafted note ❌ declined
+
+````text
+yes, make both changes based on your recommendations
+````
+
+### Turn 7 — 12:47 CET — commit on a new branch
+
+**Context:** all #032 changes uncommitted on `main`; the agent noted nothing was committed
+
+````text
+commit the changes to a new branch instead of the main branch
+````
+
+### Turn 8 — 12:49 CET — push the branch
+
+**Context:** #032 committed on the local branch `make-test`; the agent asked whether to push it to GitHub ✅ push
+
+````text
+yes, push the make-test branch to GitHub
+````

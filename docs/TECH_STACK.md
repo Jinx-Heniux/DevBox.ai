@@ -133,6 +133,7 @@ Planned shape for M0, with later additions marked.
 DevBox.ai/
 ├── AGENTS.md
 ├── README.md
+├── Makefile                 # make test: Vitest, pytest, Playwright in one run
 ├── docs/                    # INTENT, TECH_STACK, SPEC, STATUS, SECURITY, PROMPT_LOG
 ├── .github/workflows/       # CI: lint, typecheck, test, build, audit, secret scan
 ├── compose.yaml             # local dev: postgres (redis from M2)
@@ -215,6 +216,7 @@ All run in CI on every pull request and must pass before merge:
 | Docker | 29.7.2 installed | Local Postgres; image builds |
 | Docker Compose | v5.5.0 installed | |
 | Git | 2.43.0 installed | Remote on GitHub |
+| GNU Make | 4.3 installed | Repo-root `Makefile`: `make test` runs every test suite (#032) |
 | AI agent | Claude Code | See `AGENTS.md` |
 
 ---
@@ -277,3 +279,4 @@ Rows before 2026-12-12 belong to the earlier learning framings. They are not edi
 | 2026-12-15 | **Backend skeleton** (M0 step 3, #029): FastAPI 0.168, Uvicorn 0.57, Pydantic 2.14, pydantic-settings 2.16, SQLAlchemy 2.1, Alembic 1.20, **asyncpg 0.32** (new: async Postgres driver); dev: pytest 9.2, pytest-cov 7.1, httpx 0.29, anyio 4.16, Ruff 0.17, mypy 2.4 (strict), pip-audit 2.10; uv 0.13.15 in CI via `astral-sh/setup-uv` pinned by SHA | Majors recorded on first install (version policy). asyncpg is the standard async driver for SQLAlchemy on Postgres. Async tests use AnyIO's pytest plugin (already a FastAPI dependency) instead of adding pytest-asyncio |
 | 2026-12-16 | **Catalog data and API** (M0 step 4, #029): no new dependencies. Search uses Postgres full-text search (`english` configuration, weighted generated `tsvector`, GIN index, prefix matching); the OSI licence list is bundled from `spdx.org/licenses/licenses.json` (list 3.29.0) and refreshed by `scripts/update_spdx.py`; coverage measures greenlets (`concurrency = ["greenlet", "thread"]`) | Postgres search meets NFR-11 at 10 000 apps (benchmark p95 84 ms) with no search service. SQLAlchemy's asyncio layer runs in greenlets, so without the setting coverage under-reports async code |
 | 2026-12-16 | **Frontend skeleton and browse pages** (M0 steps 5–6, #031): Vue 3.5, Vue Router 5.6, Pinia 4.1, PrimeVue 4.5.5 (unstyled, themed by pass-through classes), `openapi-fetch` 0.17, `markdown-it` 14.3; dev: Vite 8.4, `@vitejs/plugin-vue` 6.1, **TypeScript 5.9**, `vue-tsc` 3.3, Vitest 5.1 + `@vitest/coverage-v8`, Vue Test Utils 2.6, jsdom 31, ESLint 10 + `typescript-eslint` 8.74 + `eslint-plugin-vue` 10 + `eslint-config-prettier`, Prettier 3.10, stylelint 18 + `stylelint-config-standard` / `-html` + `postcss-html`, `openapi-typescript` 7.13, Playwright 1.65 + `@axe-core/playwright` 4.14. Proposed → Decided: `markdown-it`, axe, stylelint, `openapi-typescript`, `openapi-fetch`. npm resolves only releases at least 14 days old and runs no install scripts (`frontend/.npmrc`); CI action `actions/setup-node` v7.1.0 and `actions/upload-artifact` v7.0.2 pinned by SHA | Majors recorded on first install. TypeScript 7 (current) was declined: `typescript-eslint` supports < 6.1 and `openapi-typescript` needs 5.x, so 5.9 is the newest every tool accepts. The release-age rule and disabled install scripts cut the window for a hijacked package (T11). `npm audit` reports 5 moderate advisories in `@vue/test-utils`' dev-only HTML formatter (`js-beautify` → `glob`/`minimatch`); the CI gate is high and above (SEC-12) |
+| 2026-12-17 | **GNU Make as the test entry point** (#032): repo-root `Makefile`, `make test` runs Vitest, backend pytest, then the build and Playwright | One command for a two-language repo from the root, without the frontend package running Python. `npm test` stays Vitest only, so CI is unchanged; `make test` rejects `.only` (`--allowOnly=false`, `--forbid-only`) so the gate cannot quietly run fewer tests; no package dependency added |
