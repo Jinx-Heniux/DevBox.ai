@@ -16,6 +16,7 @@ from app.logging import configure_logging, limit_url_logging
 from app.middleware.request_context import RequestContextMiddleware
 from app.middleware.security_headers import SecurityHeadersMiddleware
 from app.routers import catalog, health
+from app.spa import SpaStaticFiles
 
 API_PREFIX = "/api/v1"
 
@@ -50,6 +51,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
 
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(catalog.router, prefix=API_PREFIX)
+    if settings.frontend_dist is not None:
+        # Mounted after the API routes, so it only sees paths they do not match.
+        app.mount("/", SpaStaticFiles(settings.frontend_dist), name="spa")
 
     # Added last = outermost: every response, including errors, gets the request id and headers.
     app.add_middleware(SecurityHeadersMiddleware, send_hsts=settings.send_hsts)

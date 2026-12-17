@@ -42,6 +42,11 @@ class Settings(BaseSettings):
         "Empty disables the switch, for a login role that already is the application role.",
     )
     log_level: str = "INFO"
+    frontend_dist: Path | None = Field(
+        default=None,
+        description="Built SPA (frontend/dist) to serve from the API process. Unset in local "
+        "development, where Vite serves the SPA and proxies /api.",
+    )
 
     @property
     def is_production(self) -> bool:

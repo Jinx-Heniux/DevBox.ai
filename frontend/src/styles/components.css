@@ -1,0 +1,85 @@
+/* PrimeVue components themed from tokens (D-1, unstyled mode). Class names come from the
+   pass-through config in src/primevue.ts. */
+
+.pv-select {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  width: 100%;
+  min-height: 44px;
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-small);
+  background: var(--panel);
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.pv-select:focus-within {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+.pv-select-label {
+  flex: 1;
+  min-width: 0;
+  padding: 10px 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.pv-select-label:focus-visible {
+  outline: none;
+}
+
+.pv-select-dropdown {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  color: var(--ink-muted);
+}
+
+.pv-select-dropdown svg {
+  width: 14px;
+  height: 14px;
+}
+
+.pv-select-overlay {
+  margin-top: var(--space-1);
+  padding: var(--space-1);
+  border: 1px solid var(--control-border);
+  border-radius: var(--radius-small);
+  background: var(--panel);
+  color: var(--ink);
+}
+
+.pv-select-list-container {
+  /* Lists are short (categories, sort orders) and shown in full: a scrolling list that only
+     the combobox's arrow keys can scroll fails axe's scrollable-region-focusable rule. */
+  overflow: visible;
+}
+
+.pv-select-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.pv-select-option {
+  display: flex;
+  align-items: center;
+  min-height: 40px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.pv-select-option.is-focused {
+  background: var(--bg);
+}
+
+/* Selected is shown by weight and a tint, not colour alone (UX-8) */
+.pv-select-option.is-selected {
+  background: color-mix(in srgb, var(--primary) 16%, transparent);
+  font-weight: 600;
+}

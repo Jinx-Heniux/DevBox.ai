@@ -2,7 +2,7 @@
 
 > Companion to [`INTENT.md`](./INTENT.md) (why) and [`SPEC.md`](./SPEC.md) (what and how). This file says **in what order we build it, what can go wrong, and how we prove it works**. Progress is tracked in [`STATUS.md`](./STATUS.md), not here.
 >
-> Status: **Draft, 2026-12-15** (`PROMPT_LOG.md` #027; preconditions finished and removed in #028). No code written yet.
+> Status: **Draft, 2026-12-15** (`PROMPT_LOG.md` #027; preconditions finished and removed in #028). Build progress is in `STATUS.md`.
 
 ## Scope
 
