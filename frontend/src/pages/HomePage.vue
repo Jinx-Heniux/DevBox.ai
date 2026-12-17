@@ -90,8 +90,18 @@ function search(): void {
     <div class="section-head">
       <h2 id="cat-title">Browse by category</h2>
       <RouterLink class="more" to="/categories"
-        >All categories <span aria-hidden="true">→</span></RouterLink
-      >
+        >All categories
+        <svg
+          class="more-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </RouterLink>
     </div>
     <LoadState
       :loading="categories.loading.value"
@@ -119,8 +129,18 @@ function search(): void {
     <div class="section-head">
       <h2 id="new-title">Recently published</h2>
       <RouterLink class="more" to="/apps"
-        >See all apps <span aria-hidden="true">→</span></RouterLink
-      >
+        >See all apps
+        <svg
+          class="more-icon"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14M13 6l6 6-6 6" />
+        </svg>
+      </RouterLink>
     </div>
     <LoadState
       :loading="recent.loading.value"
@@ -195,8 +215,18 @@ function search(): void {
   flex-wrap: wrap;
 }
 
+/* Arrow as an icon beside the label, outside the underline (mockup D) */
 .more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
   font-weight: 500;
+}
+
+.more-icon {
+  width: 18px;
+  height: 18px;
+  flex: none;
 }
 
 .steps {
