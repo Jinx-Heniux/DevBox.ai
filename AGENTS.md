@@ -28,6 +28,7 @@ DevBox.ai is a product: an open-source application marketplace and deployment po
 - **Unconfirmed items wait.** Requirements marked [AD] or [P], and the defaults in `docs/SPEC.md` §16, are not implemented until the owner has confirmed them. Build only what a confirmed requirement needs.
 - **Small, reviewable changes.** One pull request = one step of the build order, sized so the human can review it in one sitting.
 - **Tests are part of done.** Every change ships with tests. Every endpoint on owned data has a cross-tenant test. Do not skip, weaken or delete a test to make CI pass.
+- **Run `make test` before you call any work done.** From the repo root, it runs every test in the project — frontend unit tests (Vitest), backend tests (pytest), then end-to-end tests (production build + Playwright with axe) — and exits non-zero if any test fails. A test marked `.only` also fails it, so it always runs every test. It needs local Postgres up (`docker compose up -d`), `.env` filled in, and Chromium installed (`cd frontend && npx playwright install chromium`). `make test-unit`, `make test-backend` and `make test-e2e` run each part on its own.
 - **All quality gates pass** (`docs/TECH_STACK.md` §7) before you call work finished. Report failures honestly, with output.
 - **Schema changes are Alembic migrations**, never manual edits to a database.
 - **Dependencies are decisions.** Add one only when needed, prefer maintained and widely used packages, and record it in `docs/TECH_STACK.md` in the same change.
