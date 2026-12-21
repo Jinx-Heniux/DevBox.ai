@@ -51,13 +51,20 @@ def _in(column: str, values: type[StrEnum]) -> str:
     return f"{column} IN ({', '.join(repr(v.value) for v in values)})"
 
 
-# Weighted full-text document for FR-3: name (A), tags and summary (B), description (C).
-# devbox_tags_text() is an IMMUTABLE wrapper (array_to_string is only STABLE); see the migration.
-SEARCH_VECTOR_SQL = (
-    "setweight(to_tsvector('english'::regconfig, name), 'A') || "
-    "setweight(to_tsvector('english'::regconfig, devbox_tags_text(tags)), 'B') || "
-    "setweight(to_tsvector('english'::regconfig, summary), 'B') || "
-    "setweight(to_tsvector('english'::regconfig, description), 'C')"
+# Weighted full-text document for FR-3: name (A), tags and summary (B), description (C). Each
+# field is stored twice: stemmed ('english', so "teams" finds "team") and unstemmed ('simple',
+# so a partial word such as "analyti" still prefixes "analytics"; migration 0003).
+# devbox_tags_text() is an IMMUTABLE wrapper (array_to_string is only STABLE); see migration 0002.
+_SEARCH_FIELDS = (
+    ("name", "A"),
+    ("devbox_tags_text(tags)", "B"),
+    ("summary", "B"),
+    ("description", "C"),
+)
+SEARCH_VECTOR_SQL = " || ".join(
+    f"setweight(to_tsvector('{config}'::regconfig, {field}), '{weight}')"
+    for field, weight in _SEARCH_FIELDS
+    for config in ("english", "simple")
 )
 
 

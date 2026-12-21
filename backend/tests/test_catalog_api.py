@@ -145,6 +145,34 @@ async def test_q_matches_word_prefixes_and_ignores_case(client: AsyncClient) -> 
     assert _slugs(await _get(client, "/api/v1/apps", q="cha")) == ["unrelated"]
 
 
+@pytest.fixture
+async def stemmed(db_session: AsyncSession) -> None:
+    provider = await make_user(db_session)
+    await make_app(db_session, provider, slug="stats", name="Analytics", summary="Monitoring.")
+    await make_app(db_session, provider, slug="themes", name="Theme gallery", summary="Looks.")
+    await make_app(db_session, provider, slug="team-chat", name="Chat", summary="For teams.")
+
+
+@pytest.mark.usefixtures("stemmed")
+@pytest.mark.parametrize("q", ["analyti", "ANALYTIC", "analytics", "monitori", "monitoring"])
+async def test_partial_words_past_the_stem_still_match(client: AsyncClient, q: str) -> None:
+    # Review #035 R-1: the English stem of "Analytics" is "analyt", so "analyti" used to miss.
+    assert _slugs(await _get(client, "/api/v1/apps", q=q)) == ["stats"]
+
+
+@pytest.mark.usefixtures("stemmed")
+async def test_stemming_still_applies(client: AsyncClient) -> None:
+    assert _slugs(await _get(client, "/api/v1/apps", q="team")) == ["team-chat"]
+    assert _slugs(await _get(client, "/api/v1/apps", q="teams")) == ["team-chat"]
+
+
+@pytest.mark.usefixtures("stemmed")
+async def test_a_stop_word_matches_as_a_word_prefix(client: AsyncClient) -> None:
+    # Review #035 R-2: a query of only stop words used to match nothing.
+    assert _slugs(await _get(client, "/api/v1/apps", q="the")) == ["themes"]
+    assert _slugs(await _get(client, "/api/v1/apps", q="for teams")) == ["team-chat"]
+
+
 @pytest.mark.usefixtures("searchable")
 async def test_every_search_term_must_match(client: AsyncClient) -> None:
     assert _slugs(await _get(client, "/api/v1/apps", q="wiki teams")) == ["by-summary"]

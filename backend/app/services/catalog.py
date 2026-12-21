@@ -7,10 +7,11 @@ viewer and decides visibility for non-published apps (FR-5).
 
 import re
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Any, Protocol
 from uuid import UUID
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import ColumnElement, Select, func, literal, select
+from sqlalchemy.dialects.postgresql import REGCONFIG
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import App, AppStatus, Category, User
@@ -27,6 +28,10 @@ MAX_TAG_FILTERS = 10
 # Letters and digits in any script. Everything else, including every tsquery operator
 # (& | ! ( ) : * ' < >), is a separator, so user input never reaches the query syntax.
 _TERM = re.compile(r"[^\W_]+")
+
+# Text-search configurations, as typed literals so Postgres picks to_tsquery(regconfig, text).
+_ENGLISH = literal("english", REGCONFIG)
+_SIMPLE = literal("simple", REGCONFIG)
 
 
 class Viewer(Protocol):
@@ -57,9 +62,23 @@ def search_terms(q: str | None) -> list[str]:
     return list(dict.fromkeys(terms))[:MAX_QUERY_TERMS]
 
 
-def to_prefix_tsquery(terms: list[str]) -> str:
-    """Every term must match, each as a prefix: ``wiki git`` → ``wiki:* & git:*``."""
-    return " & ".join(f"{t}:*" for t in terms)
+def prefix_match(terms: list[str]) -> ColumnElement[Any]:
+    """A tsquery where every term must match as a word prefix, stemmed or not (FR-3).
+
+    Each term is tried in both forms the search vector stores (migration 0003): stemmed
+    (``english``: "teams" finds "team") and unstemmed (``simple``: "analyti" finds "analytics",
+    which the stem ``analyt`` alone would miss). A stop word has no English form; the empty
+    query that gives is dropped by ``||``, so the word still matches as a plain prefix. Terms
+    are letters and digits only (``search_terms``) and are sent as bound parameters.
+    """
+    per_term = [
+        func.to_tsquery(_ENGLISH, f"{t}:*").op("||")(func.to_tsquery(_SIMPLE, f"{t}:*"))
+        for t in terms
+    ]
+    query = per_term[0]
+    for part in per_term[1:]:
+        query = query.op("&&")(part)
+    return query
 
 
 def normalise_tags(tags: tuple[str, ...] | list[str]) -> tuple[str, ...]:
@@ -113,8 +132,7 @@ async def search_published_apps(session: AsyncSession, query: AppQuery) -> AppPa
     conditions = [App.status == AppStatus.PUBLISHED]
     terms = search_terms(query.q)
     if terms:
-        tsquery = func.to_tsquery("english", to_prefix_tsquery(terms))
-        conditions.append(App.search_vector.op("@@")(tsquery))
+        conditions.append(App.search_vector.op("@@")(prefix_match(terms)))
     if query.category:
         conditions.append(App.category_id == query.category)
     tags = normalise_tags(query.tags)

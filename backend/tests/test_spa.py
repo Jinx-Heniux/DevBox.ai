@@ -72,6 +72,15 @@ async def test_fingerprinted_assets_are_cached_for_a_year(spa: AsyncClient) -> N
     assert response.headers["x-content-type-options"] == "nosniff"
 
 
+@pytest.mark.parametrize("path", ["/assets/index-old999.js", "/assets/x/y.css"])
+async def test_missing_assets_are_404_not_index(spa: AsyncClient, path: str) -> None:
+    # Review #035 R-3: a stale tab asking for an old chunk must not get index.html as a script.
+    response = await spa.get(path)
+    assert response.status_code == 404
+    assert response.text != INDEX
+    assert response.headers["content-security-policy"] == EXPECTED["content-security-policy"]
+
+
 async def test_other_static_files_are_revalidated(spa: AsyncClient) -> None:
     response = await spa.get("/fonts/a.woff2")
     assert response.status_code == 200
