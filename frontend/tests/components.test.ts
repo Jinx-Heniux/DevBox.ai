@@ -8,6 +8,7 @@ import ExternalLink from '@/components/ExternalLink.vue';
 import ListingBadge from '@/components/ListingBadge.vue';
 import LoadState from '@/components/LoadState.vue';
 import { absoluteDate, formatDate, relativeDate } from '@/lib/dates';
+import { safeExternalHref } from '@/lib/urls';
 import { SKELETON_DELAY_MS, useAsync } from '@/lib/useAsync';
 
 describe('ListingBadge (UX-8)', () => {
@@ -29,6 +30,36 @@ describe('ExternalLink (UX-11)', () => {
     expect(a.attributes('rel')).toBe('noopener noreferrer');
     expect(a.find('.visually-hidden').text()).toBe('(opens in a new tab)');
     expect(a.find('svg').attributes('aria-hidden')).toBe('true');
+  });
+
+  it.each([
+    'javascript:alert(1)',
+    'JavaScript:alert(1)',
+    ' javascript:alert(1)',
+    'data:text/html,x',
+    'http://example.org',
+    'vbscript:x',
+    '/relative',
+    '//example.org',
+    '',
+  ])('renders %j as plain text, not a link (SEC-7, review #035 R-4)', (href) => {
+    const w = mount(ExternalLink, { props: { href }, slots: { default: 'Source' } });
+    expect(w.find('a').exists()).toBe(false);
+    expect(w.text()).toBe('Source');
+  });
+
+  it('normalises the URL it links to', () => {
+    const a = mount(ExternalLink, { props: { href: 'https://Example.org/a b' } }).find('a');
+    expect(a.attributes('href')).toBe('https://example.org/a%20b');
+  });
+});
+
+describe('safeExternalHref', () => {
+  it('accepts absolute https URLs only', () => {
+    expect(safeExternalHref('https://a.example/x')).toBe('https://a.example/x');
+    for (const bad of ['mailto:a@example.org', 'http://a.example', 'javascript:x', null]) {
+      expect(safeExternalHref(bad)).toBeNull();
+    }
   });
 });
 

@@ -8,6 +8,8 @@ import MarkdownIt from 'markdown-it';
 import type Token from 'markdown-it/lib/token.mjs';
 import { h, type VNode, type VNodeArrayChildren } from 'vue';
 
+import { allowedUrl } from '@/lib/urls';
+
 import ExternalLink from '../ExternalLink.vue';
 
 const md = new MarkdownIt({ html: false, linkify: false, typographer: false, breaks: false });
@@ -39,15 +41,7 @@ export function clampHeading(tag: string): string {
 
 /** Only `https:` and `mailto:` links survive; anything else renders as its text. */
 export function safeHref(href: string | null | undefined): string | null {
-  if (!href) return null;
-  let url: URL;
-  try {
-    url = new URL(href);
-  } catch {
-    return null; // relative URLs have no meaning on a portal page
-  }
-  if (url.protocol === 'https:' || url.protocol === 'mailto:') return url.href;
-  return null;
+  return allowedUrl(href, ['https:', 'mailto:']);
 }
 
 interface Frame {

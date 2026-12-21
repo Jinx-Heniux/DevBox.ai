@@ -16,7 +16,7 @@ Each phase is made of the build steps in `SPEC.md` §17. **One step = one pull r
 
 ## 1. Files that change
 
-Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. "New" means the file does not exist today; the repo currently holds only `AGENTS.md`, `docs/` and `.claude/`.
+Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. "New" means the file did not exist when this plan was written (2026-12-15, when the repo held only `AGENTS.md`, `docs/` and `.claude/`). What has been built since is tracked in `STATUS.md`.
 
 ### 1.1 Repository root
 

@@ -5,7 +5,8 @@ styles and fonts carry the same security headers and CSP as the API (SEC-6). In 
 Vite serves the SPA instead and proxies ``/api`` here.
 
 Any path that is not a file in ``dist`` gets ``index.html`` so client-side routes survive a
-reload (UX-2), except under ``/api/``, where an unknown path stays a JSON 404.
+reload (UX-2), except under ``/api/``, where an unknown path stays a JSON 404, and under
+``/assets/``, where a missing build file stays a 404.
 """
 
 from pathlib import Path
@@ -15,8 +16,10 @@ from starlette.responses import Response
 from starlette.staticfiles import StaticFiles
 from starlette.types import Scope
 
-# Paths the SPA fallback must never answer: the API and the backend's own docs.
-_NOT_SPA = ("api/", "docs", "openapi.json")
+# Paths the SPA fallback must never answer: the API, the backend's own docs, and build assets.
+# A missing asset (an old chunk name asked for by a tab opened before a deploy) is a 404, not
+# index.html served as if it were a script (review #035 R-3).
+_NOT_SPA = ("api/", "docs", "openapi.json", "assets/")
 
 
 class SpaStaticFiles(StaticFiles):

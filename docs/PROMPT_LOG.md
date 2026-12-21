@@ -1475,3 +1475,94 @@ Start the app, use Playwright to compare it with the chosen mockup, and fix any 
 ````text
 push to github
 ````
+
+## #034 — Review branch `m0-steps-5-6-deploy` against `main` with `docs/REVIEW.md`
+
+- **Started:** 2026-12-18 11:06 CET
+- **Completed:** 2026-12-18 11:08 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** —
+- **Open threads:** Nothing to review, checked twice: the branch points at the same commit as `main` (`ec8bcc5`), with no commits and no tracked changes; the only differences are the untracked `docs/REVIEW.md` (the review policy itself) and this log entry
+
+### Turn 1 — 11:06 CET — request
+
+````text
+Review this branch against main with docs/REVIEW.md. Report only, skip style.
+````
+
+### Turn 2 — 11:08 CET — request repeated
+
+**Context:** the agent reported the branch is identical to `main`, with nothing to review
+
+````text
+Review this branch with docs/REVIEW.md. Report only, skip style.
+````
+
+## #035 — Review the whole project on `m0-steps-5-6-deploy` with `docs/REVIEW.md`
+
+- **Started:** 2026-12-18 11:29 CET
+- **Completed:** 2026-12-21 12:34 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `backend/migrations/versions/20261221_0003_search_vector_simple.py`, `backend/app/db/models.py`, `backend/app/services/catalog.py`, `backend/app/spa.py`, `backend/tests/test_catalog_api.py`, `backend/tests/test_catalog_service.py`, `backend/tests/test_spa.py`, `backend/tests/test_scoping_rule.py`, `frontend/src/lib/urls.ts`, `frontend/src/components/ExternalLink.vue`, `frontend/src/components/markdown/render.ts`, `frontend/tests/components.test.ts`, `docs/STATUS.md`, `docs/PLAN.md`, `docs/SECURITY.md`
+- **Open threads:** Changes not committed — on branch `m0-steps-5-6-deploy`, awaiting owner review. The PR needs a security note (owned-data query in `services/catalog.py`, link handling, SEC-8 test). `docs/REVIEW.md` is still untracked
+- **Notes:** Turn 2 review found seven issues (R-1 Important, R-2–R-7 minor), recorded in `STATUS.md`; all fixed in Turn 3. `make test` after the fixes: Vitest 83, pytest 201, Playwright 47; ruff, mypy, ESLint, Prettier, stylelint, vue-tsc, API drift check, `alembic check` and the upgrade/downgrade round trip, services coverage 100 % and the NFR-11 benchmark (p95 55 ms) all pass
+
+### Turn 1 — 2026-12-18 11:29 CET — request
+
+````text
+Review the whole project in the current branch with docs/REVIEW.md. Report only, skip style.
+````
+
+### Turn 2 — 2026-12-21 12:10 CET — request repeated in a new session
+
+**Context:** the Turn 1 review left no recorded findings
+
+````text
+Review the whole project in the current branch with docs/REVIEW.md. Report only, skip style.
+````
+
+### Turn 3 — 2026-12-21 12:25 CET — record the findings, fix them all, test again
+
+**Context — findings from the Turn 2 review:**
+- Prefix search misses partial words past the English stem (`analyti` ≠ Analytics) — Important
+- Stop-word-only search (`the`) returns no apps
+- SPA fallback answers a missing `/assets/*` file with `index.html`
+- `ExternalLink` puts `repo_url` / `homepage_url` into `href` unchecked
+- SEC-8 import-rule test misses `import sqlalchemy`, `from sqlalchemy import sql`, `sqlalchemy.future`
+- `STATUS.md` out of date (branch, "not merged", M0 milestone row); `PLAN.md` §1 says the repo holds only docs
+
+````text
+please record these issues discovered in docs/STATUS.md then fix them all, including the nits, then test again.
+````
+
+
+## #036 — Review the whole project on `m0-steps-5-6-deploy` again, after the #035 fixes
+
+- **Started:** 2026-12-21 13:27 CET
+- **Completed:** 2026-12-21 13:42 CET
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/STATUS.md`
+- **Open threads:** No Important findings; recorded in `STATUS.md` as R-8 – R-10, still open. The #035 fixes, the R-8 – R-10 records and `docs/REVIEW.md` committed on branch `m0-steps-5-6-deploy`, not pushed: nothing checks that the `search_vector` expression in the database matches `models.py` (`alembic check` cannot see generated-column changes); the SEC-8 rule's docstring says every other form fails, but `import app` plus attribute access still gets through; migration `0003` locks `apps` while it rewrites the table (risk for a large production table)
+
+### Turn 1 — 13:27 CET — request
+
+````text
+Review the whole project in the current branch with docs/REVIEW.md. Report only, skip style.
+````
+
+### Turn 2 — 13:33 CET — record the findings in STATUS.md
+
+**Context — the three Turn 1 findings, not yet in `STATUS.md`:**
+- Nothing checks the database `search_vector` expression against `models.py`
+- SEC-8 rule docstring overclaims; `import app` plus attribute access gets through
+- Migration `0003` locks `apps` while it rewrites the table
+
+````text
+please check if your findings discovered have been recorded in docs/STATUS.md, if not, please record them accordingly
+````
+
+### Turn 3 — 13:42 CET — commit
+
+````text
+please commit
+````

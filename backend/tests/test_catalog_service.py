@@ -92,8 +92,18 @@ def test_search_terms_are_limited_in_number_and_length() -> None:
     assert catalog.search_terms("y" * 500) == ["y" * catalog.MAX_TERM_LENGTH]
 
 
-def test_prefix_tsquery() -> None:
-    assert catalog.to_prefix_tsquery(["wiki", "git"]) == "wiki:* & git:*"
+def test_prefix_match_binds_every_term_in_both_configurations() -> None:
+    compiled = catalog.prefix_match(["wiki", "git"]).compile()
+    # User text only ever travels as bound parameters, never inside the SQL string.
+    assert "wiki" not in str(compiled)
+    assert "git" not in str(compiled)
+    assert sorted(v for v in compiled.params.values() if v.endswith(":*")) == [
+        "git:*",
+        "git:*",
+        "wiki:*",
+        "wiki:*",
+    ]
+    assert {"english", "simple"} <= set(compiled.params.values())
 
 
 def test_normalise_tags() -> None:
