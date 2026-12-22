@@ -3,7 +3,8 @@
 Tables: users, categories, apps, audit_events, audit_event_context, rate_limit_buckets
 (SPEC.md §12.1).
 
-Roles (SPEC.md §12.1, PLAN.md R7). Migrations run as the database owner. The API runs as
+Roles (SPEC.md §12.1; risk R7 in docs/changes/001-m0-catalog-and-accounts/PLAN.md).
+Migrations run as the database owner. The API runs as
 ``devbox_app``, a NOLOGIN group role created here: the API's engine switches to it on every
 connection (``app.db.session``), and in deployed environments the API's login role is only a
 member of it. ``devbox_app`` gets the least it needs per table; on ``audit_events`` that is
@@ -39,7 +40,7 @@ GRANTS = {
     "rate_limit_buckets": "SELECT, INSERT, UPDATE, DELETE",
 }
 
-# Initial categories from INTENT.md "Categories and tech tags" (revisable; changes are new
+# Initial categories, as listed in SPEC.md §1.3 (revisable; changes are new
 # migrations so history stays reproducible).
 CATEGORIES = [
     ("dev-tools", "Developer tools", "Code hosting, CI, editors and tools for building software."),

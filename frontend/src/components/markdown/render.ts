@@ -1,4 +1,5 @@
-// Provider Markdown → Vue VNodes through an allowlist (SEC-7, PLAN.md R3).
+// Provider Markdown → Vue VNodes through an allowlist (SEC-7; risk R3 in
+// docs/changes/001-m0-catalog-and-accounts/PLAN.md).
 //
 // The text is parsed with raw HTML disabled, so markup in it stays literal text. The token
 // stream is then turned into VNodes: only the elements below are ever created, attributes are

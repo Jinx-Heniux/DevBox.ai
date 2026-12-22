@@ -1,38 +1,33 @@
-# Plan: DevBox.ai — M0 and M1
+# Plan: change 001 — M0, catalog and accounts
 
-> Companion to [`INTENT.md`](./INTENT.md) (why) and [`SPEC.md`](./SPEC.md) (what and how). This file says **in what order we build it, what can go wrong, and how we prove it works**. Progress is tracked in [`STATUS.md`](./STATUS.md), not here.
+> Companion to this change's [`INTENT.md`](./INTENT.md) (why) and [`SPEC.md`](../../SPEC.md) (what and how). This file says **in what order we build it, what can go wrong, and how we prove it works**. Progress is tracked in [`STATUS.md`](../../STATUS.md), not here.
 >
-> Status: **Draft, 2026-12-15** (`PROMPT_LOG.md` #027; preconditions finished and removed in #028). Build progress is in `STATUS.md`.
+> Status: **Draft, 2026-12-15** (`PROMPT_LOG.md` #027; preconditions finished and removed in #028). Split on 2026-12-22 (#037) from the joint M0 + M1 plan formerly at `docs/PLAN.md`; the M1 half is [`../002-m1-packaging-self-host/PLAN.md`](../002-m1-packaging-self-host/PLAN.md). Phase, step, risk (R*n*) and end-to-end test (E*n*) numbers are shared by both plans and never reused, so a reference such as "`PLAN.md` R7" stays unambiguous.
 
 ## Scope
 
-This plan covers **M0 (catalog and accounts)** and **M1 (packaging, self-host, first public launch)**, the two milestones `SPEC.md` marks build-ready. M2–M4 are design direction only and blocked by open questions (Q5, Q29, Q31–Q33) and decisions (D-5 – D-7). They get their own plan once those are answered.
+This plan covers **M0 (catalog and accounts)**: phases 1–4, build steps 2–10. M1 (phases 5–7, steps 11–18) is in change 002. M2–M4 are design direction only and get their own plan once their open questions are answered.
 
-Each phase is made of the build steps in `SPEC.md` §17. **One step = one pull request**, sized for one review sitting. Steps marked † touch a `SECURITY.md` §7 area and need a security note and owner sign-off.
+Build steps are numbered 2–18 across M0 and M1; step 1, the preconditions, was finished on 2026-12-15 (#028). **One step = one pull request**, sized for one review sitting. Steps marked † touch a `SECURITY.md` §7 area and need a security note and owner sign-off.
 
-**What waits on the owner.** Per `AGENTS.md`, rows marked [AD] or [P] and the open defaults in `SPEC.md` §16 are not built until confirmed. M0 has no unconfirmed blockers except FR-8's [AD] marker (community listings, Q38), which only sets a default column value. M1 depends on D-8 – D-12 and D-15; each phase below names the decisions it needs before it starts.
+**What waits on the owner.** Per `AGENTS.md`, rows marked [AD] or [P] and the open defaults in `SPEC.md` §16 are not built until confirmed. M0 has no unconfirmed blockers except FR-8's [AD] marker (community listings, Q38), which only sets a default column value; risk R1 in change 002 tracks the rest.
 
 ---
 
 ## 1. Files that change
 
-Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. "New" means the file did not exist when this plan was written (2026-12-15, when the repo held only `AGENTS.md`, `docs/` and `.claude/`). What has been built since is tracked in `STATUS.md`.
+Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. "New" means the file did not exist when this plan was written (2026-12-15, when the repo held only `AGENTS.md`, `docs/` and `.claude/`). What has been built since is tracked in `STATUS.md`. Files that M1 changes again are listed once more in change 002.
 
 ### 1.1 Repository root
 
 | Path | Change | Phase | Requirements |
 |---|---|---|---|
-| `compose.yaml` | New — local Postgres (M0); worker container added in M1 | 1, 5 | NFR-12, NFR-30 |
-| `.env.example` | New — every variable with a dummy value; grows each phase | 1 → 7 | NFR-8 |
+| `compose.yaml` | New — local Postgres | 1 | NFR-12 |
+| `.env.example` | New — every variable with a dummy value; grows each phase | 1 → 4 | NFR-8 |
 | `.gitignore` | New — `.env`, build output, caches, Playwright reports | 1 | NFR-8 |
 | `.gitleaks.toml` | New — secret-scan config | 1 | SEC-12 |
 | `.github/workflows/ci.yml` | New — every gate in `TECH_STACK.md` §7; Postgres service; e2e job added in phase 2 | 1, 2 | SEC-12, NFR-7, NFR-9 |
-| `.github/workflows/selfhost-s1.yml` | New — builds `hello-echo`, generates its bundle, runs it, waits for healthy | 6 | FR-55, S1 |
 | `README.md` | New stub in phase 1; complete "clone to running stack" in phase 4 | 1, 4 | NFR-12, §7.4 |
-| `SECURITY` policy file (GitHub format) | New — private vulnerability reporting | 7 | FR-57 |
-| `schemas/devbox.schema.json` | New — manifest schema v1 | 5 | SEC-14, §8.2 |
-| `examples/hello-echo/` | New — `Dockerfile`, app source, `devbox.yaml` | 5 | FR-55 |
-| `deploy/` | New — infrastructure as code for the public deployment (tool decided with Q29) | 7 | NFR-31, PRIV-2 |
 
 ### 1.2 Backend (`backend/`)
 
@@ -43,24 +38,20 @@ Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. "New" means the file did n
 | `app/config.py` | New — `pydantic-settings`; environment flag (`development`, `test`, `production`) | 1 | NFR-8 |
 | `app/logging.py` | New — JSON logs, request id, redaction filter | 1 | SEC-11, NFR-13 |
 | `app/middleware/` | New — request id, security headers + CSP, CSRF/Origin check, rate limiting | 1, 3 | SEC-3, SEC-5, SEC-6 |
-| `app/db/` | New — async engine, session, models per table in `SPEC.md` §12.1 / §12.2 | 1, 2, 5, 6 | NFR-7 |
-| `migrations/` | New — Alembic env; one migration per step that changes schema | 1 → 6 | NFR-7 |
-| `migrations/versions/*_roles_and_grants.py` | New — application role without `UPDATE`/`DELETE` on `audit_events`; worker role limited to `jobs`, `releases`, `release_images` | 2, 5 | §12.1, NFR-30 |
+| `app/db/` | New — async engine, session, models per table in `SPEC.md` §12.1 | 1, 2 | NFR-7 |
+| `migrations/` | New — Alembic env; one migration per step that changes schema | 1 → 4 | NFR-7 |
+| `migrations/versions/*_roles_and_grants.py` | New — application role without `UPDATE`/`DELETE` on `audit_events` | 2 | §12.1 |
 | `app/data/spdx_osi.json` | New — bundled OSI licence list. Seed categories are rows in the step-4 migration instead of a `categories.json`, so a later edit cannot change what an old migration inserts; category changes are new migrations | 2 | FR-8, FR-14 |
 | `scripts/update_spdx.py` | New — refreshes the licence list | 2 | FR-8 |
 | `scripts/bench_apps.py` | New — seeds 10 000 apps and measures `GET /apps` p95 | 2 | NFR-11 |
 | `app/routers/health.py`, `catalog.py`, `apps.py`, `me.py`, `auth.py`, `reports.py`, `admin.py` | New | 1 → 4 | §13.1 |
-| `app/routers/releases.py`, `manifests.py`, `bundles.py`, `verify.py`, `account.py` | New | 5, 6 | §13.2 |
-| `app/schemas/` | New — Pydantic request/response models for every endpoint | 2 → 6 | NFR-6 |
-| `app/services/` | New — owner-scoped data access: `catalog`, `apps`, `reports`, `audit`, `releases`, `verification`, `bundles`, `accounts` | 2 → 6 | SEC-8, NFR-1 |
+| `app/schemas/` | New — Pydantic request/response models for every endpoint | 2 → 4 | NFR-6 |
+| `app/services/` | New — owner-scoped data access: `catalog`, `apps`, `reports`, `audit` | 2 → 4 | SEC-8, NFR-1 |
 | `app/auth/` | New — GitHub OAuth (Authlib), PKCE + state, sessions, CSRF token, `current_user` / `require_admin` dependencies, 12-hour admin freshness | 3 | SEC-1, SEC-2, SEC-4, SEC-15, SEC-16 |
 | `app/audit.py` | New — write audit event + context in the caller's transaction | 2 | SEC-10, FR-13, PRIV-3 |
 | `app/cli.py` | New — `admin grant` / `admin revoke` | 4 | FR-19 |
-| `app/manifest/` | New — schema load, validator with JSON-pointer errors, digest and registry checks, Compose and `.env.template` generator | 5, 6 | SEC-13, SEC-14, FR-31, FR-50, FR-51 |
-| `app/worker/` | New — job claim loop (`SKIP LOCKED`), timeouts, scan handler (Trivy), weekly rescan scheduler | 5 | FR-32, FR-36, NFR-30 |
-| `Dockerfile.worker` | New — worker image with Trivy, scratch volume | 5 | NFR-30, T14 |
-| `app/github.py` | New — profile call, repository permission call, token revocation | 3, 6 | FR-6, FR-42, SEC-15 |
-| `tests/` | New — see §4 Proof | 1 → 7 | NFR-9 |
+| `app/github.py` | New — profile call | 3 | FR-6, SEC-15 |
+| `tests/` | New — see §4 Proof | 1 → 4 | NFR-9 |
 
 ### 1.3 Frontend (`frontend/`)
 
@@ -71,23 +62,22 @@ Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. "New" means the file did n
 | `public/fonts/` | New — copy the five woff2 files already in `docs/mockups/fonts/` | 2 | D-2, PRIV-4 |
 | `src/styles/tokens.css`, `src/styles/base.css` | New — tokens from `SPEC.md` §6.2, light and dark, focus ring, forced-colours outline | 2 | §6, UX-6, UX-9 |
 | `src/main.ts`, `src/App.vue`, `src/layouts/` | New — sidebar layout, skip link, collapsing top bar below 768 px | 2 | FR-1, UX-6, UX-7 |
-| `src/router/` | New — routes from `SPEC.md` §14.1, query-string state, guards | 2 → 6 | UX-2 |
+| `src/router/` | New — routes from `SPEC.md` §14.1, query-string state, guards | 2 → 4 | UX-2 |
 | `src/api/` | New — generated `schema.d.ts` + `openapi-fetch` client with CSRF header | 2, 3 | NFR-6, SEC-3 |
 | `src/stores/session.ts` | New — Pinia store loading `GET /me` | 3 | §14.2 |
 | `src/components/markdown/` | New — `markdown-it` tokens → VNodes through an allowlist | 2 | SEC-7 |
 | `src/components/` | New — app card, badges, status text, skeleton/empty/error states, toast region, confirm dialog, form error summary, external link | 2 → 4 | UX-3, UX-4, UX-5, UX-8, UX-11, UX-12 |
-| `src/pages/` | New — Home, Categories, Marketplace, AppDetail, NotFound (phase 2); MyApps, AppForm (phase 3); admin Reports, Audit (phase 4); ReleaseNew, Releases tab, Deploy, Verify, admin Releases (phase 5–6); Account, Privacy, Terms (phase 6) | 2 → 6 | FR-1 – FR-22, FR-30 – FR-56 |
-| `src/lib/secrets.ts` | New — browser-side secret generation and `.env` download | 6 | FR-52 |
-| `tests/` | New — Vitest unit tests | 2 → 6 | NFR-9 |
-| `e2e/` | New — Playwright specs, axe fixture for both themes, fake GitHub fixture | 2 → 7 | UX-1, NFR-9 |
+| `src/pages/` | New — Home, Categories, Marketplace, AppDetail, NotFound (phase 2); MyApps, AppForm (phase 3); admin Reports, Audit (phase 4) | 2 → 4 | FR-1 – FR-22 |
+| `tests/` | New — Vitest unit tests | 2 → 4 | NFR-9 |
+| `e2e/` | New — Playwright specs, axe fixture for both themes, fake GitHub fixture | 2 → 4 | UX-1, NFR-9 |
 
 ### 1.4 Documentation (updated in the same pull request as the change)
 
 | File | When |
 |---|---|
 | `docs/STATUS.md` | End of every step |
-| `docs/TECH_STACK.md` | When each Proposed dependency is installed (Authlib, `markdown-it`, `jsonschema`, Trivy, gitleaks, `@axe-core/playwright`, stylelint, `openapi-typescript`, `openapi-fetch`); fix §6's pointer to `SPEC.md` §4 (the API is now §13) |
-| `docs/SECURITY.md` | Phase 2 (DB roles); phase 3 (test-only fake OAuth, see risk R4); phase 5 (worker role, scanner container); phase 6 (verification, account deletion); phase 7 (`deploy/`, hosting provider as a new boundary) |
+| `docs/TECH_STACK.md` | When each Proposed dependency is installed (Authlib, `markdown-it`, gitleaks, `@axe-core/playwright`, stylelint, `openapi-typescript`, `openapi-fetch`); fix §6's pointer to `SPEC.md` §4 (the API is now §13) |
+| `docs/SECURITY.md` | Phase 2 (DB roles); phase 3 (test-only fake OAuth, see risk R4) |
 | `docs/SPEC.md` | Only if a requirement turns out wrong or silent — after asking the owner |
 | `docs/PROMPT_LOG.md` | Every prompt |
 
@@ -95,7 +85,7 @@ Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. "New" means the file did n
 
 ## 2. Order of work
 
-Phases run in sequence. The preconditions (`SPEC.md` §17 step 1: `uv` installed, a development GitHub OAuth app registered, the PrimeVue CSP spike) were finished on 2026-12-15 (#028). Inside a phase, steps run in the listed order unless noted. A phase is finished when every step's pull request is approved by the owner and CI is green on `main`.
+Phases run in sequence. The preconditions (step 1: `uv` installed, a development GitHub OAuth app registered, the PrimeVue CSP spike) were finished on 2026-12-15 (#028). Inside a phase, steps run in the listed order unless noted. A phase is finished when every step's pull request is approved by the owner and CI is green on `main`.
 
 ### Phase 1 — Foundations (steps 2–3)
 
@@ -132,60 +122,25 @@ Phases run in sequence. The preconditions (`SPEC.md` §17 step 1: `uv` installed
 | 9 † | Reports and admin | `app_reports`; report endpoint with its rate limit; `admin grant/revoke` CLI writing `admin.grant` / `admin.revoke` with actor `system`; takedown and restore; report queue and resolve; `GET /admin/audit` with filters; admin pages; admin session freshness (SEC-16) |
 | 10 † | M0 review and acceptance | `security-review` on the M0 code against T1–T4, T10, T11; fixes as separate commits; `README.md` complete; full acceptance run of §7.4 on a fresh clone, recorded in the PR |
 
-**Exit — M0 done** (`INTENT.md` definition and `SPEC.md` §7.4, all nine items). `STATUS.md` moves to M1.
-
-### Phase 5 — Releases and scanning (steps 11–13)
-
-**Needs from the owner before starting:** D-15 (confirm Q37–Q41), D-8 (community releases need admin approval), D-10 (scan policy). Without D-8 and D-10, step 13 cannot start; steps 11–12 can.
-
-| Step | PR | Contents |
-|---|---|---|
-| 11 † | Manifest | `schemas/devbox.schema.json` v1 with every rule in §8.2; validator returning JSON-pointer errors; `POST /manifests/validate`; `examples/hello-echo` with `Dockerfile` and `devbox.yaml` |
-| 12 † | Worker and scanning | `jobs` table; worker role with its own grants; claim loop with `SKIP LOCKED`, 15-minute timeout, retries, scratch disk wipe; registry digest resolution with the 4 GiB limit; Trivy scan handler; worker container in `compose.yaml` |
-| 13 † | Releases | `releases`, `release_images`, `release_download_counts`; create (repository and community), state machine, withdraw, admin approval queue, weekly rescans with provider notice; Releases tab; New release page with live validation; release rate limit |
-
-### Phase 6 — Trust, self-host and data rights (steps 14–16)
-
-**Needs from the owner before starting:** D-9 ("My instances" hidden until M2), D-12 (account deletion leaves unowned listings), D-11 retention (needed for the deletion and purge job).
-
-| Step | PR | Contents |
-|---|---|---|
-| 14 † | Verification and claiming | Step-up OAuth with `purpose=verify`; GitHub repository permission check, token revoked; `maintainer_verifications`; claim transfer; duplicate repository id refusal; re-check on release creation; "Maintainer-verified" badge |
-| 15 | Self-host bundle | `GET /releases/{id}/bundle` generating `compose.yaml` and `.env.template` per FR-51; Deploy page with browser-generated secrets and `.env` download; download counter with no personal data; bundle rate limit; `selfhost-s1.yml` CI job |
-| 16 † | Account data rights | `GET /me/export`; `DELETE /me` with a 10-minute fresh session and type-to-confirm; anonymisation; context purge; retention job for sessions and `audit_event_context`; Account, Privacy and Terms pages (Terms content waits for Q34) |
-
-### Phase 7 — Public launch (steps 17–18)
-
-**Needs from the owner before starting:** every launch gate in `SPEC.md` §8.9 — hosting provider in an EU region (Q29), terms and moderation policy (Q34), DevBox.ai's licence (Q36), retention confirmed (D-11), catalog seeded.
-
-| Step | PR | Contents |
-|---|---|---|
-| 17 † | Infrastructure as code | `deploy/` for one API process group behind TLS, worker, Postgres with daily encrypted backups, EU region; `SECURITY` policy file. The agent shows the plan output and **applies nothing without the owner's explicit yes**, per action (`AGENTS.md`) |
-| 18 † | M1 review and launch | `security-review` against T1–T5, T10, T11, T13, T14 with no open high or critical findings (S5); acceptance §8.8 run; launch gates checked off in `STATUS.md` |
-
-**Exit — M1 launched.** S1 measured on `hello-echo` and every seeded app.
+**Exit — M0 done** (the "done when" in this change's `INTENT.md` and `SPEC.md` §7.4, all nine items). `STATUS.md` moves to change 002 (M1).
 
 ---
 
 ## 3. Risks
 
+R1 and R10 – R14 concern M1 and are in change 002.
+
 | # | Risk | Effect | Likelihood | Mitigation |
 |---|---|---|---|---|
-| R1 | **Unconfirmed decisions change.** Q37–Q41 were chosen by the agent (C-13); D-5 – D-12 and D-15 are open | M1 phases rework or stall | Medium | Gate each phase on the decisions it needs (§2); M0 depends on none of them beyond a column default. Ask for D-8, D-10, D-15 while M0 is being built, not when phase 5 starts |
 | R2 | **PrimeVue style hashes drift, or 4.x stops getting fixes.** The spike (#028) showed PrimeVue injects `<style>` at runtime even unstyled; D-1 keeps `style-src` strict by allowing exactly three hashes, and pins 4.5.5 because 5.x is no longer MIT | A new component or version breaks styling under the CSP; an unpatched 4.x vulnerability | Medium | Exact version pin; an e2e test that fails on any CSP violation on every page (E1), so a changed hash fails CI instead of the page; `npm audit` in CI; if 4.x gets a high or critical advisory with no fix, revisit D-1 (Reka UI was the alternative considered) |
 | R3 | **XSS through provider Markdown** | Session-riding attacks on admins and providers | Medium | VNode renderer with an allowlist, no `v-html` lint, CSP; a fixture of known XSS payloads in unit tests; renderer is the first file the M0 security review reads |
 | R4 | **GitHub OAuth cannot run in CI e2e tests.** Real GitHub needs real accounts and secrets. `SPEC.md` is silent on how sign-in is tested | Sign-in flows untested end to end, or real credentials in CI | High | **Decided by the owner 2026-12-15 (#027, `SPEC.md` D-16, SEC-17):** a small fake GitHub OAuth/API server used only by tests, wired in by configuration that the app refuses to start with when `ENVIRONMENT=production`, plus a test that proves that refusal. The control is added to `SECURITY.md` in step 7 |
 | R5 | **Cross-tenant leaks** (IDOR) in owner-scoped queries | Breaks S5, the core safety promise | Medium | SEC-8 import rule test (routers may not import models of owned tables); SEC-9 cross-tenant test for every owned-data endpoint; 404 vs 403 rules from `SPEC.md` §13 asserted explicitly |
 | R6 | **Audit writes drift from data writes** | Gaps in the audit trail (rule 6) | Low | `audit.record()` takes the caller's session, so the event and the change commit together; a test per action fails the write when the audit insert fails and checks nothing persisted |
 | R7 | **Two DB roles complicate migrations and tests** | Grants missing in CI or production, or tests passing as superuser | Medium | Migrations run as the owner role; the app and tests connect as the application role; a test asserts `UPDATE`/`DELETE` on `audit_events` is refused for that role |
-| R8 | **Postgres-backed rate limiting is slow or racy** | Limits leak under concurrency; latency on writes | Low | Single upsert per check; concurrency test; revisit if Redis arrives in M2 (`SPEC.md` §15.3) |
+| R8 | **Postgres-backed rate limiting is slow or racy** | Limits leak under concurrency; latency on writes | Low | Single upsert per check; concurrency test; revisit if Redis arrives in M2 (`SPEC.md` §15.2) |
 | R9 | **NFR-11 search target** (p95 < 300 ms at 10 000 apps) missed | Slow marketplace | Low | GIN index on `search_vector`, generated column; benchmark script run in phase 2 and before M0 close |
-| R10 | **Worker or scanner compromise** by a crafted image (T14) | Database tampering | Medium | Separate container, worker role limited to three tables, no API credentials, time and size limits, scratch wipe, images never run; a test proves the worker role cannot read `users` or `sessions` |
-| R11 | **Generated secrets leak** through server logs or the DB (FR-52) | Breaks "secrets never pass through DevBox" | Low | Secrets generated only in the browser; M1 acceptance item 6 greps logs and DB after a bundle run, automated as an e2e test |
-| R12 | **S1 CI job is slow or flaky** (image pulls, Docker in CI) | Blocked PRs | Medium | Run it only on changes to `app/manifest/`, `examples/` or the workflow, plus nightly; small `hello-echo` image; generous health-wait timeout separate from the 10-minute S1 budget |
-| R13 | **Community releases point a well-known name at a malicious image** (C-7) | Users run malware through a trusted-looking bundle | Medium | Admin approval (D-8), "packaged by community member" label in the UI and the Compose header; this is a human judgement, so the owner's review load is a known cost |
-| R14 | **Launch gates have no owner** (§8.9: hosting, terms, licence, retention) | M1 code done but launch blocked | High | List them in `STATUS.md` from phase 5; they are product work for the owner, raised early |
-| R15 | **Review load.** 13 of the 17 steps (2–18) are † and need owner sign-off | Throughput limited by review time | High | Keep PRs to one step; security note template in every PR; split a step if its diff passes one sitting |
+| R15 | **Review load.** 13 of the 17 steps (2–18, across M0 and M1) are † and need owner sign-off | Throughput limited by review time | High | Keep PRs to one step; security note template in every PR; split a step if its diff passes one sitting |
 | R16 | **Dependency or toolchain surprises** (Node 26 very new for some packages) | Setup delays | Low | `uv` 0.13.15 already installed (#028); pin Node in CI to the installed major; record versions in `TECH_STACK.md` on first install |
 
 ---
@@ -230,29 +185,11 @@ Backend tests run with pytest and httpx against a real Postgres. Pure-function t
 
 ### 4.2 Unit and API tests — M1
 
-| Area | Test | Kind | Requirements |
-|---|---|---|---|
-| Manifest schema | Valid example passes; unknown keys rejected; `privileged`, `network_mode`, `pid`, `ipc`, host mounts, `devices` and non-allowlisted `cap_add` rejected; image without digest rejected; registry outside the allowlist rejected; limits on services, env vars, secrets and size; exactly one entrypoint; entrypoint uid non-zero; `license` must equal the listing's SPDX id; each error carries the right JSON pointer | unit | SEC-13, SEC-14, FR-31, §8.2 |
-| Validate endpoint | `POST /manifests/validate` returns 422 with pointers; signed-in only | API | FR-31 |
-| Jobs | Two workers never claim the same job; timeout releases the job and records the error; retries bounded | API (DB) | NFR-30 |
-| Worker role | Worker role can read/update `jobs` and write scan results to `releases` and `release_images` only; reading `users` or `sessions` fails | API (DB) | NFR-30, T14 |
-| Scanning | Digest must exist; image over 4 GiB refused; scan summary stored; fixable critical → `rejected`; otherwise `ready` (verified) or `awaiting_approval` (community). Trivy and the registry are faked in unit tests; one real scan of `hello-echo` runs in the S1 job | unit, API | FR-32, FR-33 |
-| Release states | Every transition in FR-35; version SemVer and unique per app; withdrawn releases keep a notice and reason | unit, API | FR-30, FR-35 |
-| Approval | Admin queue lists only `awaiting_approval`; approve/reject with reason; non-admins 403 | API | FR-34 |
-| Rescans | Weekly job rescans ready releases; new fixable critical adds a warning and a provider notice, does not withdraw | API | FR-36 |
-| Verification | Push, maintain or admin permission verifies; read-only does not; repository id recorded; token revoked after the call and never stored; second listing for the same repo id refused; permission lost at release time returns the listing to community and refuses the release | API (fake GitHub) | FR-42 – FR-46, SEC-15 |
-| Claim | Listing transfers to the verifier; previous provider loses edit rights and sees a notice; authorship kept on their community releases; audited | API | FR-44 |
-| Bundle | Generated Compose has digests only, `no-new-privileges`, `cap_drop: [ALL]` plus allowlisted adds, read-only and tmpfs where declared, named volumes only, health checks, ports bound to `127.0.0.1`, the header comment; `.env.template` lists every variable and secret with its description and no values; only ready releases | unit, API | FR-50, FR-51, T13 |
-| Downloads | Counter increments per release and day; no IP or user stored; works signed out; rate limit 60/min per IP | API | FR-54, FR-58 |
-| Secrets in browser | `secrets.ts` uses `crypto.getRandomValues`, honours bytes and encoding, builds `.env` locally; no network call carries the values | unit (Vitest) | FR-52 |
-| Export | `GET /me/export` contains profile, apps, releases, reports filed and own audit events, and nothing about other users | API | FR-40, PRIV-6 |
-| Delete account | Requires a session < 10 min; sessions and drafts deleted; published listings become unowned; context rows deleted; user anonymised and GitHub id removed; audit events kept with the anonymous actor | API | FR-41, PRIV-3 |
-| Retention | Purge job deletes expired sessions and context rows older than the confirmed period | API | PRIV-5 |
-| **Cross-tenant** | Every new owned-data endpoint (`POST /apps/{slug}/releases`, `GET` on non-ready releases, withdraw, verify start, export, delete account) tested as user B | API | SEC-9, §8.8 (5) |
+In change 002, §4.2. The number is kept so section references stay the same in both plans.
 
 ### 4.3 End-to-end tests (Playwright, composed stack)
 
-Every spec runs axe on each page it visits, in light and dark themes, and fails on serious or critical violations (UX-1). Sign-in uses the test-only fake GitHub (R4).
+Every spec runs axe on each page it visits, in light and dark themes, and fails on serious or critical violations (UX-1). Sign-in uses the test-only fake GitHub (R4). E11 – E19 (M1) are in change 002.
 
 | # | Spec | Covers | Phase |
 |---|---|---|---|
@@ -266,18 +203,8 @@ Every spec runs axe on each page it visits, in light and dark themes, and fails 
 | E8 | **Moderation:** operator grants admin via CLI; admin sees the report, takes the app down with a reason (confirm dialog names the app); app disappears from the marketplace; provider sees the takedown notice and reason; admin restores it | FR-12, FR-17, FR-19, UX-5, §7.4 (6) | 4 |
 | E9 | **Audit:** admin audit page shows every action from E5–E8 with filters; a DB check confirms no IPs in `audit_events` | FR-13, FR-20, §7.4 (7) | 4 |
 | E10 | **M0 acceptance run:** E1–E9 in sequence on a fresh database seeded only by migrations | §7.4 (1)–(9) | 4 |
-| E11 | **Manifest editor:** a manifest requesting `privileged` and an image without a digest shows errors next to the offending lines | FR-31, §8.8 (3) | 5 |
-| E12 | **Verified release:** verified provider creates a release from a tag; status steps update by polling and survive a reload; release becomes ready; Releases tab shows the scan summary | FR-30, FR-32, FR-37, UX-10, §8.8 (1) | 5 |
-| E13 | **Community release:** waits in the admin queue, is approved, and shows "packaged by community member" on the Releases tab, the deploy page and in the downloaded Compose header | FR-34, FR-51, §8.8 (2) | 5 |
-| E14 | **Claim:** a maintainer verifies a community listing; it shows Maintainer-verified; the previous provider sees the notice and no edit actions; audit shows the transfer | FR-42 – FR-44, §8.8 (4) | 6 |
-| E15 | **Deploy it yourself:** signed out, open the deploy page, download `compose.yaml`, `.env.template` and a browser-built `.env`; the network log shows no request carrying the generated secret values | FR-50 – FR-54 | 6 |
-| E16 | **Account:** export downloads JSON; delete account with type-to-confirm; the user's drafts are gone and published listings show as unowned | FR-40, FR-41, UX-5, §8.8 (5) | 6 |
-| E17 | **No secret leaks:** after E15 and a bundle run, grep the API and worker logs and dump the database for the generated secret values; none found | FR-52, §8.8 (6), T10 | 6 |
-| E18 | **S1 self-host (CI job `selfhost-s1.yml`):** build `hello-echo`, create its release, download the bundle, `docker compose up -d`, wait for healthy, request `http://localhost:<port>`, then `docker compose down -v`; fails if the whole run exceeds 10 minutes | FR-55, S1, §8.8 (1) | 6 |
-| E19 | **M1 acceptance run:** E11–E18 in sequence, plus E18 repeated for every seeded app before launch | §8.8 | 7 |
 
 ### 4.4 Proof that is not a test
 
-- **Security reviews** at phases 4 and 7 (`security-review` skill plus manual review against the threats listed in §2), with zero open high or critical findings (S5).
-- **Acceptance runs** E10 and E19 recorded in the closing PR of each milestone, with the CI run link.
-- **Infrastructure plan output** for step 17 shown to the owner before any apply.
+- **Security review** at phase 4 (`security-review` skill plus manual review against the threats listed for step 10), with zero open high or critical findings (S5).
+- **Acceptance run** E10 recorded in the closing PR of M0, with the CI run link.

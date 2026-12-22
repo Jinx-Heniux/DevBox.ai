@@ -8,11 +8,13 @@ An open-source application marketplace and deployment portal: find open-source a
 
 | File | What it holds |
 |---|---|
-| [`docs/INTENT.md`](docs/INTENT.md) | What we are building and why |
-| [`docs/SPEC.md`](docs/SPEC.md) | Requirements and design |
-| [`docs/PLAN.md`](docs/PLAN.md) | Build plan, risks and tests |
+| [`docs/SPEC.md`](docs/SPEC.md) | **Start here.** The current product: why it exists, constraints, success criteria, requirements and design |
+| [`docs/STATUS.md`](docs/STATUS.md) | What is built, and the active change |
+| [`docs/changes/`](docs/changes/) | One folder per change, each with its `INTENT.md` and `PLAN.md` |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Answered questions and decisions, with the alternatives declined |
 | [`docs/TECH_STACK.md`](docs/TECH_STACK.md) | Technologies and versions |
 | [`docs/SECURITY.md`](docs/SECURITY.md) | Threat model and security rules |
+| [`docs/REVIEW.md`](docs/REVIEW.md) | Review policy |
 | [`AGENTS.md`](AGENTS.md) | Standing instructions for AI agents working on this repo |
 
 ## Local development

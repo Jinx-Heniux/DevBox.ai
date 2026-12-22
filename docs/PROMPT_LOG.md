@@ -2,7 +2,7 @@
 
 A chronological record of every prompt the owner has given an AI agent on this project, except those taken off the record.
 
-Part of the AI-native SDLC practice described in [`INTENT.md`](./INTENT.md): the prompts *are* the source material of this codebase, so they are version-controlled alongside it. Over time this log doubles as a dataset for a question worth answering — which prompts produced good work, and why.
+Part of the AI-native SDLC practice described in [`AGENTS.md`](../AGENTS.md) ("Way of working"): the prompts *are* the source material of this codebase, so they are version-controlled alongside it. Over time this log doubles as a dataset for a question worth answering — which prompts produced good work, and why.
 
 ## Conventions
 
@@ -1565,4 +1565,80 @@ please check if your findings discovered have been recorded in docs/STATUS.md, i
 
 ````text
 please commit
+````
+
+## #037 — Reorganise the documentation: per-change folders, SPEC as the current product, reading order, unspecced-code review rule
+
+- **Started:** 2026-12-22 12:08 CET
+- **Completed:** 2026-12-22 14:29 CET — four commits on `m0-step-harness`: a (moves and the PLAN split), b (SPEC rewrite, `DECISIONS.md`, proposed changes 003–005), c (`AGENTS.md`, `REVIEW.md`, `README.md`, cross-references), and a comments-only commit updating the old doc paths in code and CI comments. Branch pushed to `origin`; PR description drafted by the agent, PR to be opened by the owner on GitHub
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/INTENT.md` → `docs/changes/000-founding/INTENT.md` (frozen, header note added); `docs/PLAN.md` → `docs/changes/001-m0-catalog-and-accounts/PLAN.md` (cut to M0); new `docs/changes/001-m0-catalog-and-accounts/INTENT.md`, `docs/changes/002-m1-packaging-self-host/INTENT.md` and `PLAN.md`; `docs/SPEC.md` rewritten as the current product (founding problem, concepts, constraints and S1–S6 in §1; M2–M4 out; open questions and decisions in §16); new `docs/DECISIONS.md`; new `docs/changes/003-m2-public-demos/INTENT.md`, `004-m3-private-cloud-instances/INTENT.md`, `005-m4-operate-at-scale/INTENT.md`; `AGENTS.md` (read-first order, active change only, change workflow, way of working); `docs/REVIEW.md` ("Nothing outside the spec" pass, Important); `README.md`, `docs/STATUS.md` (active change, #037 done item, list of docs to align after the §16 decisions), `docs/SECURITY.md`, `docs/TECH_STACK.md` and the log header now point at `SPEC.md`, `DECISIONS.md` and `docs/changes/`; comments only in `.github/workflows/ci.yml`, `backend/app/db/session.py`, `backend/migrations/versions/20261216_0002_catalog_and_audit.py`, `backend/tests/conftest.py`, `backend/tests/test_db_session.py`, `backend/tests/test_schema_and_roles.py`, `frontend/playwright.config.ts`, `frontend/src/components/markdown/render.ts`, `frontend/tests/markdown.test.ts`
+- **Open threads:** Earlier dated `STATUS.md` "Done" lines keep the file names of their time, as the log does
+
+### Turn 1 — 12:08 CET — request
+
+````text
+I would like to reorganize the project documentation to prepare for future changes.
+I have the following ideas. Please analyze them and give me your suggestions and recommendations:
+Regarding the Intent documents: My idea is that the overall project intent (i.e., the initial project intent) can be saved in a separate INTENT.md file and placed in an appropriate location in the project. For each future change (e.g., a new intent, a new feature, a new issue, a modification or update to an existing intent, etc.), it will be saved in its own separate INTENT.md file under the docs/changes/<relevant name>/ directory, which will also contain a corresponding PLAN.md file. Alternatively, the initial INTENT.md and its related PLAN.md can also be placed under docs/changes/<relevant name>/. For example, regarding the current docs/INTENT.md and docs/PLAN.md in the project, content related to M0 (Milestone 0) can be moved to docs/changes/M0/, content related to M1 (Milestone 1) can be moved to docs/changes/M1/, and so on.
+Rewrite docs/SPEC.md: Make it describe the complete current state of the entire product—incorporating the "problem statement" from the original intent document, and removing any phrasing that treats the intent document (INTENT.md) as the ultimate authority.
+Update AGENTS.md: Clarify that docs/SPEC.md is the first file to read; each change has a corresponding docs/changes/<relevant name>/ folder containing the INTENT.md and PLAN.md for that change; and only the folder for the current change should be read.
+Update docs/REVIEW.md: Add a new rule to flag any code that is not described in docs/SPEC.md.
+Please understand my entire project first, then analyze my ideas above and provide your suggestions and recommendations. The ultimate goal is to reorganize the project documentation to prepare for future changes.
+Please do not modify any code.
+````
+
+### Turn 2 — 12:29 CET — owner delegates the five decisions to the agent
+
+**Context — five decisions the agent asked for, and what it chose:**
+- What `SPEC.md` holds: (a) built only ❌ declined · (b) built plus accepted, updated in the same PR as the code ✅ chosen
+- Folder names: plain `M0/` ❌ declined · numbered `NNN-short-name/` ✅ chosen
+- M2–M4 as `proposed` change folders: ✅ chosen, moved out of SPEC
+- Open questions and resolved decisions: inside SPEC ❌ declined · new `docs/DECISIONS.md` ✅ chosen
+- Stale `SPEC.md §n` / `PLAN.md Rn` code comments fixed in a later comment-only PR: ✅ chosen, waits for owner approval
+
+````text
+please make the decisions for me based on your knowledge and experience, Please do not modify any code.
+````
+
+### Turn 3 — 13:36 CET — use the current branch, three commits; start commit a
+
+**Context — the three docs-only units the agent proposed as PRs on a new branch `docs-reorg`:**
+- a. moves and the PLAN split ✅ started
+- b. the SPEC rewrite plus `docs/DECISIONS.md` ⏸ deferred
+- c. `AGENTS.md`, `REVIEW.md`, `README.md` and the cross-references ⏸ deferred
+- New branch `docs-reorg` ❌ declined — current branch `m0-step-harness` used instead
+
+````text
+Instead of creating a new branch, please use the current branch, and the work you listed above in the "Delivery" comes as three docs-only commits in the same branch: 
+a. moves and the PLAN split 
+b. the SPEC rewrite plus DECISIONS.md
+c. AGENTS, REVIEW, README and the cross-references
+please start the first commit: moving INTENT and splitting PLAN
+````
+
+### Turn 4 — 13:56 CET — start commit b
+
+````text
+please start commit b
+````
+
+### Turn 5 — 14:06 CET — start commit c
+
+````text
+please start commit c
+````
+
+### Turn 6 — 14:15 CET — comments-only commit for the old doc paths
+
+**Context — offered by the agent after commit c:** a separate comments-only commit updating the old `PLAN.md` path in code and CI comments (`ci.yml`, `playwright.config.ts`, `conftest.py` and others) ✅ chosen
+
+````text
+yes, please make a separate comments-only commit that updates the old PLAN.md path in the code and CI comments
+````
+
+### Turn 7 — 14:29 CET — push; draft the PR description, owner opens the PR
+
+````text
+please push the branch and  generate a PR description for me instead of creating a pull request, I'll create it on the GitHub by myself.
 ````

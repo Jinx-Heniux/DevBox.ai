@@ -1,20 +1,24 @@
 # Status
 
-_Last updated: 2026-12-21_
+_Last updated: 2026-12-22_
+
+## Active change
+
+**[`docs/changes/001-m0-catalog-and-accounts/`](changes/001-m0-catalog-and-accounts/)** — read its `INTENT.md` and `PLAN.md` after `SPEC.md`. Next: [`002-m1-packaging-self-host`](changes/002-m1-packaging-self-host/) (proposed). Proposed and not accepted: `003` (M2 demos), `004` (M3 user's cloud), `005` (M4 operate at scale). Done: `000-founding`.
 
 ## Current phase
 
-**M0 — Catalog and accounts.** Building — `PLAN.md` phases 1 and 2 (steps 2–6) built and merged into `main`; review fixes from #035 on branch `m0-steps-5-6-deploy`; phase 3 (sign-in, step 7) next. On 2026-12-12 DevBox.ai was re-founded as a real product — an open-source app marketplace with public demo and private instance deployment (`PROMPT_LOG.md` #015).
+**M0 — Catalog and accounts.** Building — change `001` plan phases 1 and 2 (steps 2–6) built and merged into `main`; review fixes from #035 merged (PR #7); phase 3 (sign-in, step 7) next. On 2026-12-12 DevBox.ai was re-founded as a real product — an open-source app marketplace with public demo and private instance deployment (`PROMPT_LOG.md` #015).
 
 ## Milestones
 
 | Milestone | Scope | State |
 |---|---|---|
 | M0 | Catalog and accounts — browse, search, GitHub sign-in, provider listings, reports, admin takedown, audit log | Building: steps 2–6 merged (public catalog); steps 7–10 to go |
-| M1 | Packaging and self-host — releases, `devbox.yaml`, image digests and scans, maintainer verification, Compose bundle — **first public launch** | Spec drafted (`SPEC.md` §8), awaiting review |
-| M2 | Public demo instances — DevBox-hosted Kubernetes, isolation, quotas, expiry | Design direction (`SPEC.md` §9); not build-ready |
-| M3 | Private instances in the user's own cloud — federated credentials, per-cloud adapters | Design direction (`SPEC.md` §10); not build-ready |
-| M4 | Operate at scale — more clouds, upgrades, backups, metrics | Not started |
+| M1 | Packaging and self-host — releases, `devbox.yaml`, image digests and scans, maintainer verification, Compose bundle — **first public launch** | Spec accepted for engineering (`SPEC.md` §8, change `002`), awaiting owner decisions |
+| M2 | Public demo instances — DevBox-hosted Kubernetes, isolation, quotas, expiry | Proposed (change `003`); not build-ready |
+| M3 | Private instances in the user's own cloud — federated credentials, per-cloud adapters | Proposed (change `004`); not build-ready |
+| M4 | Operate at scale — more clouds, upgrades, backups, metrics | Proposed (change `005`), outline only |
 
 ## Done
 
@@ -37,6 +41,7 @@ _Last updated: 2026-12-21_
 - [x] M0 steps 5–6, frontend skeleton and browse pages (#031, merged, PR #4): `frontend/` with Vue 3 + TypeScript 5.9 + Vite, Vue Router, Pinia, PrimeVue 4.5.5 unstyled (Select themed by pass-through classes), `tokens.css` and self-hosted fonts, generated `openapi-fetch` client with CSRF middleware and a CI drift check, sidebar layout with skip link and a top bar below 768 px; Home (FR-21), Categories (FR-22), Marketplace with URL-held search, category and tag filters, sort and pages (FR-2 – FR-4), App detail with the allowlisted Markdown → VNode renderer (FR-5, FR-18, SEC-7), Not found; loading, empty and error states (UX-3). Backend serves the built SPA under its security headers (`FRONTEND_DIST`), `scripts/export_openapi.py`, `scripts/e2e_db.py`. Tests: backend 178 (19 new), Vitest 72, Playwright 47 (E1–E4, axe in both themes, zero CSP violations). CI: frontend and e2e jobs; npm supply-chain controls in `frontend/.npmrc`
 - [x] One command for every test (#032, merged, PR #5): `make test` at the repo root (new `Makefile`) runs Vitest, backend pytest, then the build and Playwright, and stops with a non-zero exit at the first failure; a test marked `.only` fails it. Parts: `make test-unit`, `make test-backend`, `make test-e2e`. `frontend/package.json` and CI unchanged. GNU Make recorded in `TECH_STACK.md`; rule in `AGENTS.md`, `README.md` updated. Run: Vitest 72, pytest 178, Playwright 47, all passing
 - [x] Home page checked against mockup D with Playwright (#033, merged, PR #6): light, dark and phone match; the "All categories" and "See all apps" arrows now use the mockup's icon beside the label. Expected differences kept: seeded data, locale dates (UX-13), linked tags (FR-3), no sidebar sign-in button until M0 step 7
+- [x] Documentation reorganised for future changes (#037): `SPEC.md` is now the current product and the first file to read (founding problem, concepts, constraints and S1–S6 in §1; open questions and decisions in §16); one folder per change under `docs/changes/` with `INTENT.md` and `PLAN.md` — founding intent frozen in `000`, M0 plan in `001`, M1 plan in `002`, M2–M4 as proposed `003`–`005`; answered questions and decisions in new `DECISIONS.md`; `AGENTS.md` reading order and change workflow; `REVIEW.md` flags code that `SPEC.md` does not describe. No requirement changed
 - [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Review findings (#035, 2026-12-21)
@@ -79,16 +84,16 @@ Second review after the fixes (#036, 2026-12-21): no Important findings. Reporte
 
 ## Next up
 
-Matches the build order in `SPEC.md` §17.
+Matches the plans of changes `001` (M0, steps 7–10) and `002` (M1, steps 11–18).
 
 - [ ] Owner review of `SPEC.md` — remaining decisions D-5 – D-12, D-15 (§16) and the open conflicts in §15.1
-- [ ] After the decisions: align `SECURITY.md`, `TECH_STACK.md` and `INTENT.md` with them, as listed in `SPEC.md` §15.3
+- [ ] After the decisions: align the docs with them — `SECURITY.md` (community release approval, demo isolation details, PRIV-3 table split, SEC-16, data-protection changes, retention once confirmed), `TECH_STACK.md` (worker in M1, fonts, the Proposed dependencies, extra quality gates), and record each answer in `DECISIONS.md`
 - [ ] GitHub sign-in, sessions, CSRF
 - [ ] Provider flows with cross-tenant tests
 - [ ] Reports, admin CLI, takedown and audit log
 - [ ] M0 security review and acceptance run
 
-**M1** (`SPEC.md` §17, steps 11–18)
+**M1** (change `002`, steps 11–18)
 
 - [ ] Manifest schema v1 and validator; `examples/hello-echo`
 - [ ] Job table and worker; Trivy scanning
@@ -103,4 +108,4 @@ Matches the build order in `SPEC.md` §17.
 
 Q5 status updates, polling proposed (M2) · Q29 hosting and demo budget (before launch / M2) · Q31 job runner (M2) · Q32 IaC tool (M3) · Q33 first cloud adapter (M3) · Q34 moderation and terms (before launch) · Q36 DevBox.ai's own licence (before the repo is public as a product).
 
-Other M1 launch gates (`SPEC.md` §8.9): retention periods confirmed, privacy notice published, repository security policy with private reporting, M1 security review with no open high or critical findings, catalog seeded.
+Other M1 launch gates (`SPEC.md` §8.9; open questions in §16.2): retention periods confirmed, privacy notice published, repository security policy with private reporting, M1 security review with no open high or critical findings, catalog seeded.

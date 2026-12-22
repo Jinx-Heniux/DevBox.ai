@@ -19,7 +19,9 @@ _ROLE_NAME = re.compile(r"^[a-z_][a-z0-9_]{0,62}$")
 
 
 def create_engine(database_url: str, role: str | None = APP_ROLE) -> AsyncEngine:
-    """Engine for the API. Every connection runs as ``role`` (PLAN.md R7).
+    """Engine for the API. Every connection runs as ``role``.
+
+    Risk R7 in docs/changes/001-m0-catalog-and-accounts/PLAN.md.
 
     Deployed environments log in as a role that is only a member of ``devbox_app``. Local
     development logs in as the database owner; because ``role`` is sent as a startup parameter,

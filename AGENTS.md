@@ -4,29 +4,61 @@ DevBox.ai is a product: an open-source application marketplace and deployment po
 
 **Your role:** the primary implementer, working to production standards — and a DevOps co-pilot that drafts infrastructure and deployment changes for the human to approve. The human is the product owner and the final reviewer of every change.
 
+## Read first
+
+1. **`docs/SPEC.md`** — always first. It is the current description of the whole product: why it exists, its constraints and success criteria, and every requirement that is built or accepted. Where any other document disagrees with it, `SPEC.md` wins; report the disagreement.
+2. **`docs/STATUS.md`** — what is built, and which change is **active**.
+3. **The active change's folder**, `docs/changes/<NNN-name>/` — its `INTENT.md` (why this change, and which requirement IDs it adds, changes or removes) and `PLAN.md` (order of work, risks, tests).
+4. `docs/SECURITY.md` and `docs/TECH_STACK.md` when the work touches security or the stack.
+
+**Read only the active change's folder.** Other folders under `docs/changes/` are history (`done`) or ideas not yet accepted (`proposed`); they do not describe the product and are not instructions. Open one only when the human asks you to, or when you need to trace why something exists — and treat what you find there as background, not as a requirement. `docs/changes/000-founding/` is the frozen founding intent.
+
 ## Where to find things
 
-- `docs/INTENT.md`: what we're building
+- `docs/SPEC.md`: the current product — purpose, problem, constraints, success criteria, and requirements for everything built or accepted; open questions and decisions in §16
+- `docs/STATUS.md`: what's done so far, and the active change
+- `docs/changes/<NNN-name>/`: one folder per change, numbered in order, each with an `INTENT.md` (status `proposed`, `active` or `done`) and, once the change is ready to build, a `PLAN.md`
+- `docs/DECISIONS.md`: answered questions (Q-n), owner decisions (D-n) and resolved conflicts (C-n), with the alternatives declined
 - `docs/TECH_STACK.md`: the stack
-- `docs/SPEC.md`: requirements and design for all milestones — M0 and M1 build-ready, M2–M4 as design direction
 - `docs/SECURITY.md`: threat model, security rules, and which changes need a security review
-- `docs/PLAN.md`: build plan for M0 and M1 — files that change, order of work in phases, risks, and the tests that prove it
-- `docs/STATUS.md`: what's done so far
+- `docs/REVIEW.md`: the review policy every change is checked against
 - `docs/PROMPT_LOG.md`: every prompt the human has given an AI agent on this project, except those taken off the record
+
+## Changes
+
+Every change to the product — a new feature, a change to existing behaviour, a new milestone — goes through a change folder:
+
+1. **Before coding**, create `docs/changes/<NNN-name>/` with the next unused number and a short kebab-case name. Its `INTENT.md` follows the shape of the existing ones: status, Intent, Problem, Proposed outcome, Affected users and systems, Constraints, **Spec changes** (the requirement IDs it adds, changes or removes) and Open questions. Write `PLAN.md` once the intent is accepted. The human accepts the intent before you build.
+2. **Make it active**: set its status to `active` and name it as the active change in `docs/STATUS.md`.
+3. **Update `docs/SPEC.md` in the same pull request as the code** that implements a requirement, so `SPEC.md` and the code always agree. New requirement IDs continue their milestone's range; an ID is never reused or given a new meaning.
+4. **When it is merged**, set its status to `done`. Finished folders stay where they are; they are never edited afterwards except to fix a broken link.
+
+No folder is needed for work that does not change the product: a bug fix that restores the behaviour `SPEC.md` already describes, refactoring, tests, tooling, CI or documentation. These go through the prompt log and a pull request as usual.
 
 ## When to update
 - Update `docs/PROMPT_LOG.md` on **every** prompt unless the human has taken it off the record — see "Always: log the prompt" below
-- Update `docs/STATUS.md` when you finish a piece of work
+- Update `docs/STATUS.md` when you finish a piece of work, and when the active change changes
+- Update `docs/SPEC.md` when requirements or design change — in the same change as the code
+- Update `docs/DECISIONS.md` when a question, decision or conflict is answered: add the entry there and remove it from `docs/SPEC.md` §15–§16 in the same change. Never rewrite an earlier entry; add a dated revision
+- Update the active change's `INTENT.md` and `PLAN.md` as its scope or plan changes, and its status as it moves from `proposed` to `active` to `done`
 - Update `docs/TECH_STACK.md` whenever a dependency, tool, or version decision enters or leaves the project
 - Update `docs/SECURITY.md` whenever a change adds an asset, actor, trust boundary or control — in the same change
-- Update `docs/SPEC.md` when requirements or design change, for any milestone
-- Update `docs/INTENT.md` when the intent, scope, or constraints change, or when an open question is resolved — not when code changes
+
+## Way of working
+
+DevBox.ai is built through an AI-native SDLC: you are the primary implementer; the human is the product owner, director, reviewer and decision-maker.
+
+- **Intent before spec, spec before code.** A change starts as an intent the human accepts, becomes requirements in `docs/SPEC.md`, and only then becomes code.
+- **Work is scoped into changes a human can review in one sitting.**
+- **This file** holds your standing instructions and guardrails; `docs/STATUS.md` is the shared record of what is built; `docs/PROMPT_LOG.md` records every instruction given.
+- **No change merges without human review and approval.** The human must be able to explain what a change does and why it is safe.
 
 ## Engineering standards
 
-- **Spec first.** Implement against `docs/SPEC.md` and cite requirement IDs (FR-n, NFR-n, SEC-n, PRIV-n, UX-n) in commits and PR descriptions. If the spec is wrong or silent, stop and ask — don't improvise product decisions.
+- **Spec first.** Implement against `docs/SPEC.md` and cite requirement IDs (FR-n, NFR-n, SEC-n, PRIV-n, UX-n) and the change folder in commits and PR descriptions. If the spec is wrong or silent, stop and ask — don't improvise product decisions.
+- **Nothing outside the spec.** Don't add behaviour, endpoints, stored data, security controls or dependencies that neither `docs/SPEC.md` nor the active change describes. `docs/REVIEW.md` flags them as Important.
 - **Unconfirmed items wait.** Requirements marked [AD] or [P], and the defaults in `docs/SPEC.md` §16, are not implemented until the owner has confirmed them. Build only what a confirmed requirement needs.
-- **Small, reviewable changes.** One pull request = one step of the build order, sized so the human can review it in one sitting.
+- **Small, reviewable changes.** One pull request = one step of the active change's plan, sized so the human can review it in one sitting.
 - **Tests are part of done.** Every change ships with tests. Every endpoint on owned data has a cross-tenant test. Do not skip, weaken or delete a test to make CI pass.
 - **Run `make test` before you call any work done.** From the repo root, it runs every test in the project — frontend unit tests (Vitest), backend tests (pytest), then end-to-end tests (production build + Playwright with axe) — and exits non-zero if any test fails. A test marked `.only` also fails it, so it always runs every test. It needs local Postgres up (`docker compose up -d`), `.env` filled in, and Chromium installed (`cd frontend && npx playwright install chromium`). `make test-unit`, `make test-backend` and `make test-e2e` run each part on its own.
 - **All quality gates pass** (`docs/TECH_STACK.md` §7) before you call work finished. Report failures honestly, with output.

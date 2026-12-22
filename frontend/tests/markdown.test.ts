@@ -1,4 +1,5 @@
-// SEC-7, PLAN.md R3: the Markdown renderer only ever creates allowlisted elements.
+// SEC-7, risk R3 in docs/changes/001-m0-catalog-and-accounts/PLAN.md:
+// the Markdown renderer only ever creates allowlisted elements.
 import { mount } from '@vue/test-utils';
 import { describe, expect, it } from 'vitest';
 

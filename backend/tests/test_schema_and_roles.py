@@ -1,4 +1,7 @@
-"""Schema rules and application-role grants (SPEC.md §12.1, PLAN.md R7, SEC-10, FR-9)."""
+"""Schema rules and application-role grants (SPEC.md §12.1, SEC-10, FR-9).
+
+Risk R7 in docs/changes/001-m0-catalog-and-accounts/PLAN.md.
+"""
 
 from typing import Any
 
