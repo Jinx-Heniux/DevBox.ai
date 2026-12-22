@@ -1,8 +1,8 @@
 # Tech Stack: DevBox.ai
 
-> Companion to [`INTENT.md`](./INTENT.md) and [`SECURITY.md`](./SECURITY.md). This file records **what we use and why**. Update it whenever a dependency, tool, or version decision enters or leaves the project.
+> Companion to [`SPEC.md`](./SPEC.md) and [`SECURITY.md`](./SECURITY.md). This file records **what we use and why**. Update it whenever a dependency, tool, or version decision enters or leaves the project.
 >
-> Backend installed in M0 steps 3–4 and frontend in step 5 (versions in §10). _Decided_ is a commitment; _Proposed_ is a default we will adopt unless a reason appears; _Open_ is an unresolved question tracked in `INTENT.md`. The milestone column says when a component is first needed — nothing is introduced earlier.
+> Backend installed in M0 steps 3–4 and frontend in step 5 (versions in §10). _Decided_ is a commitment; _Proposed_ is a default we will adopt unless a reason appears; _Open_ is an unresolved question tracked in `SPEC.md` §16.2; answered questions are in `DECISIONS.md`. The milestone column says when a component is first needed — nothing is introduced earlier.
 >
 > Re-founded 2026-12-12 for the real product (`PROMPT_LOG.md` #015). Choices whose only justification was learning have been revisited.
 
@@ -121,7 +121,7 @@ A release pins a container image **by digest** and attaches a `devbox.yaml` mani
 | **Public demo** | DevBox-hosted Kubernetes; one namespace per instance, gVisor runtime class, default-deny network policy, quotas, TTL, per-instance subdomain with TLS | M2 |
 | **User's cloud** | Per-cloud adapter, IaC-driven, using federated short-lived credentials; the user chooses the cloud | M3 |
 
-Hosting **private** instances on DevBox-owned infrastructure is a non-goal (`INTENT.md` question 25).
+Hosting **private** instances on DevBox-owned infrastructure is a non-goal (`SPEC.md` §1.9; question 25 in `DECISIONS.md`).
 
 ---
 
@@ -134,7 +134,8 @@ DevBox.ai/
 ├── AGENTS.md
 ├── README.md
 ├── Makefile                 # make test: Vitest, pytest, Playwright in one run
-├── docs/                    # INTENT, TECH_STACK, SPEC, STATUS, SECURITY, PROMPT_LOG
+├── docs/                    # SPEC, STATUS, DECISIONS, TECH_STACK, SECURITY, REVIEW, PROMPT_LOG
+│   └── changes/             # one folder per change: NNN-name/INTENT.md, PLAN.md
 ├── .github/workflows/       # CI: lint, typecheck, test, build, audit, secret scan
 ├── compose.yaml             # local dev: postgres (redis from M2)
 ├── frontend/

@@ -1,6 +1,6 @@
 # Security: DevBox.ai
 
-> Companion to [`INTENT.md`](./INTENT.md). This file records **what we protect, from whom, and the rules that follow**. Update it whenever a change adds an asset, an actor, a trust boundary or a control — in the same pull request.
+> Companion to [`SPEC.md`](./SPEC.md). This file records **what we protect, from whom, and the rules that follow**. Update it whenever a change adds an asset, an actor, a trust boundary or a control — in the same pull request.
 >
 > Status: initial threat model, written 2026-12-12 before any code exists (`PROMPT_LOG.md` #015); aligned with `SPEC.md` on 2026-12-13 (#020) where no owner decision was pending.  Application database role and T15 added 2026-12-16 (#029, M0 step 4); SPA served by the API, npm supply-chain controls and the Markdown renderer added 2026-12-16 (#031, M0 steps 5–6). Link check on provider URLs outside Markdown added 2026-12-21 (#035). Controls are marked by the milestone that introduces them. Detailed requirements are `SEC-n` and `PRIV-n` in `SPEC.md` §3–§4.
 
@@ -13,7 +13,7 @@ DevBox.ai does two things that are dangerous by nature:
 1. **It runs code written by strangers.** Public demo instances execute provider-supplied container images on DevBox infrastructure (M2).
 2. **It acts inside other people's cloud accounts.** Private instances are provisioned into users' AWS, Azure or GCP accounts (M3).
 
-Either one, done carelessly, turns DevBox.ai into an attack platform. Security is therefore a hard constraint (`INTENT.md` → "Constraints"), not a later hardening pass.
+Either one, done carelessly, turns DevBox.ai into an attack platform. Security is therefore a hard constraint (`SPEC.md` §1.7), not a later hardening pass.
 
 ## 2. Assets
 
@@ -73,7 +73,7 @@ Every arrow crosses a boundary and must authenticate and validate. **Boundary 4 
 | T9 | Provisioning beyond what the user approved | Plan shown to the user before apply; adapters limited to declared resource types; resources tagged with the instance ID; deletion removes everything tagged | M3 |
 | T10 | Secrets leaking through code, logs or CI | No secrets in the repo; `.env` git-ignored, `.env.example` committed; secret scanning in CI; log redaction for tokens and credentials (sensitive keys and GitHub-token shapes); query strings and request bodies never logged; request ids generated server-side; HTTP client libraries that log full URLs limited to warnings | M0 |
 | T11 | Vulnerable or tampered dependencies | Lockfiles committed; automated dependency updates; dependency audit in CI; CI actions and container images pinned to a full commit SHA or digest, never a moving tag; CI token read-only (`permissions: contents: read`) and checkout without persisted credentials; npm resolves only versions published at least 14 days ago and runs no dependency install scripts (`frontend/.npmrc`: `min-release-age=14`, `ignore-scripts=true`), exact versions saved; `npm audit --audit-level=high` in CI | M0 |
-| T12 | Prompt injection against an in-product AI assistant | Out of scope until question 35 is decided; if built, the assistant may never trigger infrastructure changes without explicit user confirmation | — |
+| T12 | Prompt injection against an in-product AI assistant | Out of scope until question 35 (`SPEC.md` §16.2) is decided; if built, the assistant may never trigger infrastructure changes without explicit user confirmation | — |
 | T13 | Harmful or unsafe self-host bundle (the user runs a provider's images on their own machine) | Only releases that passed validation and scanning get a bundle; images by digest; generated Compose drops all capabilities except an allowlist, sets `no-new-privileges`, uses named volumes only and binds ports to `127.0.0.1`; manifests may not request privileged mode, host networking, host mounts or devices; the bundle names who packaged it; secret values are generated in the user's browser and never reach DevBox | M1 |
 | T14 | Compromise through the image scanner (a crafted image attacks the worker that pulls and scans it) | Scanner runs in its own container with a limited database role and no access to user or session data; per-job time and size limits; scratch disk wiped after each job; pulled images are never run | M1 |
 | T15 | Tampering with or erasing the audit trail through the application (SQL injection, a bug, a compromised API process) | `audit_events` is append-only for the application role (insert and select grants only, a test proves `UPDATE`/`DELETE`/`TRUNCATE` are refused); events are written in the same transaction as the change they describe; personal data kept out of `audit_events` in a separately deletable `audit_event_context` (PRIV-3); search input never reaches tsquery syntax (only letters and digits are passed through) | M0 |
