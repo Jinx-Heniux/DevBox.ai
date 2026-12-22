@@ -1,4 +1,7 @@
-"""PLAN.md R7: the API's engine always runs as the application role."""
+"""The API's engine always runs as the application role.
+
+Risk R7 in docs/changes/001-m0-catalog-and-accounts/PLAN.md.
+"""
 
 import pytest
 from sqlalchemy import text

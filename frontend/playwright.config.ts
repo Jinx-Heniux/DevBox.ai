@@ -1,4 +1,5 @@
-// End-to-end tests (PLAN.md §4.3) against the composed stack: local Postgres from
+// End-to-end tests (E1–E19, §4.3 of the plans in docs/changes/001-m0-catalog-and-accounts/
+// and docs/changes/002-m1-packaging-self-host/) against the composed stack: local Postgres from
 // compose.yaml, and the backend serving the production build from dist/ under the real
 // security headers and CSP (SEC-6). Run `npm run build` first; `npm run e2e` does both.
 //

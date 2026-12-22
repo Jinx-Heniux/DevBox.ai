@@ -91,8 +91,9 @@ def settings() -> Settings:
 async def db_session() -> AsyncIterator[AsyncSession]:
     """A session inside an outer transaction that is always rolled back.
 
-    It connects exactly as the API does, as the application role ``devbox_app`` (PLAN.md R7),
-    so a test passes only if the application role's grants allow what it does.
+    It connects exactly as the API does, as the application role ``devbox_app`` (risk R7 in
+    docs/changes/001-m0-catalog-and-accounts/PLAN.md), so a test passes only if the
+    application role's grants allow what it does.
     """
     engine = create_engine(TEST_DATABASE_URL)
     async with engine.connect() as connection:

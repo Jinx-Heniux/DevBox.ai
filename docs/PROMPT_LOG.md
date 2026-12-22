@@ -1570,10 +1570,10 @@ please commit
 ## #037 — Reorganise the documentation: per-change folders, SPEC as the current product, reading order, unspecced-code review rule
 
 - **Started:** 2026-12-22 12:08 CET
-- **Completed:** 2026-12-22 14:06 CET — all three commits on `m0-step-harness`, not pushed: a (moves and the PLAN split), b (SPEC rewrite, `DECISIONS.md`, proposed changes 003–005), c (`AGENTS.md`, `REVIEW.md`, `README.md`, cross-references)
+- **Completed:** 2026-12-22 14:29 CET — four commits on `m0-step-harness`: a (moves and the PLAN split), b (SPEC rewrite, `DECISIONS.md`, proposed changes 003–005), c (`AGENTS.md`, `REVIEW.md`, `README.md`, cross-references), and a comments-only commit updating the old doc paths in code and CI comments. Branch pushed to `origin`; PR description drafted by the agent, PR to be opened by the owner on GitHub
 - **Agent:** Claude Code (Opus 5.5)
-- **Artifacts:** `docs/INTENT.md` → `docs/changes/000-founding/INTENT.md` (frozen, header note added); `docs/PLAN.md` → `docs/changes/001-m0-catalog-and-accounts/PLAN.md` (cut to M0); new `docs/changes/001-m0-catalog-and-accounts/INTENT.md`, `docs/changes/002-m1-packaging-self-host/INTENT.md` and `PLAN.md`; `docs/SPEC.md` rewritten as the current product (founding problem, concepts, constraints and S1–S6 in §1; M2–M4 out; open questions and decisions in §16); new `docs/DECISIONS.md`; new `docs/changes/003-m2-public-demos/INTENT.md`, `004-m3-private-cloud-instances/INTENT.md`, `005-m4-operate-at-scale/INTENT.md`; `AGENTS.md` (read-first order, active change only, change workflow, way of working); `docs/REVIEW.md` ("Nothing outside the spec" pass, Important); `README.md`, `docs/STATUS.md` (active change, #037 done item, list of docs to align after the §16 decisions), `docs/SECURITY.md`, `docs/TECH_STACK.md` and the log header now point at `SPEC.md`, `DECISIONS.md` and `docs/changes/`
-- **Open threads:** Code and CI comments still cite `PLAN.md` (R3, R7, §2 phase 1, §4.3 — e.g. `.github/workflows/ci.yml`, `frontend/playwright.config.ts`, `backend/tests/conftest.py`); the numbers still resolve in the change plans, but the path is stale. Update them only in a separate comment-only change, after the owner says yes. Earlier dated `STATUS.md` "Done" lines keep the file names of their time
+- **Artifacts:** `docs/INTENT.md` → `docs/changes/000-founding/INTENT.md` (frozen, header note added); `docs/PLAN.md` → `docs/changes/001-m0-catalog-and-accounts/PLAN.md` (cut to M0); new `docs/changes/001-m0-catalog-and-accounts/INTENT.md`, `docs/changes/002-m1-packaging-self-host/INTENT.md` and `PLAN.md`; `docs/SPEC.md` rewritten as the current product (founding problem, concepts, constraints and S1–S6 in §1; M2–M4 out; open questions and decisions in §16); new `docs/DECISIONS.md`; new `docs/changes/003-m2-public-demos/INTENT.md`, `004-m3-private-cloud-instances/INTENT.md`, `005-m4-operate-at-scale/INTENT.md`; `AGENTS.md` (read-first order, active change only, change workflow, way of working); `docs/REVIEW.md` ("Nothing outside the spec" pass, Important); `README.md`, `docs/STATUS.md` (active change, #037 done item, list of docs to align after the §16 decisions), `docs/SECURITY.md`, `docs/TECH_STACK.md` and the log header now point at `SPEC.md`, `DECISIONS.md` and `docs/changes/`; comments only in `.github/workflows/ci.yml`, `backend/app/db/session.py`, `backend/migrations/versions/20261216_0002_catalog_and_audit.py`, `backend/tests/conftest.py`, `backend/tests/test_db_session.py`, `backend/tests/test_schema_and_roles.py`, `frontend/playwright.config.ts`, `frontend/src/components/markdown/render.ts`, `frontend/tests/markdown.test.ts`
+- **Open threads:** Earlier dated `STATUS.md` "Done" lines keep the file names of their time, as the log does
 
 ### Turn 1 — 12:08 CET — request
 
@@ -1627,4 +1627,18 @@ please start commit b
 
 ````text
 please start commit c
+````
+
+### Turn 6 — 14:15 CET — comments-only commit for the old doc paths
+
+**Context — offered by the agent after commit c:** a separate comments-only commit updating the old `PLAN.md` path in code and CI comments (`ci.yml`, `playwright.config.ts`, `conftest.py` and others) ✅ chosen
+
+````text
+yes, please make a separate comments-only commit that updates the old PLAN.md path in the code and CI comments
+````
+
+### Turn 7 — 14:29 CET — push; draft the PR description, owner opens the PR
+
+````text
+please push the branch and  generate a PR description for me instead of creating a pull request, I'll create it on the GitHub by myself.
 ````

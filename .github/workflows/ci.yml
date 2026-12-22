@@ -1,5 +1,5 @@
 # CI quality gates (TECH_STACK.md §7). Jobs are added in the same change that adds the code
-# they check (PLAN.md §2, phase 1).
+# they check (docs/changes/001-m0-catalog-and-accounts/PLAN.md §2, phase 1).
 #
 # Supply chain: third-party actions and images are pinned to a full commit SHA or
 # image digest, never a moving tag (SECURITY.md T11). The workflow token is read-only.
