@@ -1,6 +1,8 @@
 # Intent: DevBox.ai
 
-> Status: Draft — living document. Update this file when the intent changes, not when the code changes (that's `STATUS.md`).
+> **Change 000 — founding intent. Status: done, frozen 2026-12-22** (`PROMPT_LOG.md` #037). Kept as history: this is the intent the project was founded on, moved here from `docs/INTENT.md`. Do not edit it. The current description of the product is [`docs/SPEC.md`](../../SPEC.md); later changes each have their own folder under `docs/changes/`. File names and section references below are as they were when the file was frozen.
+>
+> _Original status line:_ Draft — living document. Update this file when the intent changes, not when the code changes (that's `STATUS.md`).
 >
 > Follows Anthropic's intent template — *Intent · Problem · Proposed outcome · Affected users and systems · Constraints · Open questions* — in that order, with two local changes: **Success criteria** is added before the questions, and **Open questions** is renamed **Questions and answers** because resolved questions stay in the document rather than being deleted.
 >

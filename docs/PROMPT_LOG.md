@@ -1566,3 +1566,53 @@ please check if your findings discovered have been recorded in docs/STATUS.md, i
 ````text
 please commit
 ````
+
+## #037 — Reorganise the documentation: per-change folders, SPEC as the current product, reading order, unspecced-code review rule
+
+- **Started:** 2026-12-22 12:08 CET
+- **Completed:** in progress — commit a of three (moves and the PLAN split) committed on `m0-step-harness`, not pushed; commits b and c to come
+- **Agent:** Claude Code (Opus 5.5)
+- **Artifacts:** `docs/INTENT.md` → `docs/changes/000-founding/INTENT.md` (frozen, header note added); `docs/PLAN.md` → `docs/changes/001-m0-catalog-and-accounts/PLAN.md` (cut to M0); new `docs/changes/001-m0-catalog-and-accounts/INTENT.md`, `docs/changes/002-m1-packaging-self-host/INTENT.md` and `PLAN.md`
+- **Open threads:** Commit b (SPEC rewrite, `docs/DECISIONS.md`, proposed folders 003–005 for M2–M4) and commit c (`AGENTS.md`, `REVIEW.md`, `README.md`, cross-references) not started. Until c, links to `docs/INTENT.md` and `docs/PLAN.md` in `README.md`, `SPEC.md`, `SECURITY.md`, `TECH_STACK.md`, `STATUS.md` and the log header are broken. Code comments citing `PLAN.md Rn` / `§n` will be updated only in a later comment-only change, after the owner says yes; risk, test, step and §4 section numbers were kept so those citations still resolve
+
+### Turn 1 — 12:08 CET — request
+
+````text
+I would like to reorganize the project documentation to prepare for future changes.
+I have the following ideas. Please analyze them and give me your suggestions and recommendations:
+Regarding the Intent documents: My idea is that the overall project intent (i.e., the initial project intent) can be saved in a separate INTENT.md file and placed in an appropriate location in the project. For each future change (e.g., a new intent, a new feature, a new issue, a modification or update to an existing intent, etc.), it will be saved in its own separate INTENT.md file under the docs/changes/<relevant name>/ directory, which will also contain a corresponding PLAN.md file. Alternatively, the initial INTENT.md and its related PLAN.md can also be placed under docs/changes/<relevant name>/. For example, regarding the current docs/INTENT.md and docs/PLAN.md in the project, content related to M0 (Milestone 0) can be moved to docs/changes/M0/, content related to M1 (Milestone 1) can be moved to docs/changes/M1/, and so on.
+Rewrite docs/SPEC.md: Make it describe the complete current state of the entire product—incorporating the "problem statement" from the original intent document, and removing any phrasing that treats the intent document (INTENT.md) as the ultimate authority.
+Update AGENTS.md: Clarify that docs/SPEC.md is the first file to read; each change has a corresponding docs/changes/<relevant name>/ folder containing the INTENT.md and PLAN.md for that change; and only the folder for the current change should be read.
+Update docs/REVIEW.md: Add a new rule to flag any code that is not described in docs/SPEC.md.
+Please understand my entire project first, then analyze my ideas above and provide your suggestions and recommendations. The ultimate goal is to reorganize the project documentation to prepare for future changes.
+Please do not modify any code.
+````
+
+### Turn 2 — 12:29 CET — owner delegates the five decisions to the agent
+
+**Context — five decisions the agent asked for, and what it chose:**
+- What `SPEC.md` holds: (a) built only ❌ declined · (b) built plus accepted, updated in the same PR as the code ✅ chosen
+- Folder names: plain `M0/` ❌ declined · numbered `NNN-short-name/` ✅ chosen
+- M2–M4 as `proposed` change folders: ✅ chosen, moved out of SPEC
+- Open questions and resolved decisions: inside SPEC ❌ declined · new `docs/DECISIONS.md` ✅ chosen
+- Stale `SPEC.md §n` / `PLAN.md Rn` code comments fixed in a later comment-only PR: ✅ chosen, waits for owner approval
+
+````text
+please make the decisions for me based on your knowledge and experience, Please do not modify any code.
+````
+
+### Turn 3 — 13:36 CET — use the current branch, three commits; start commit a
+
+**Context — the three docs-only units the agent proposed as PRs on a new branch `docs-reorg`:**
+- a. moves and the PLAN split ✅ started
+- b. the SPEC rewrite plus `docs/DECISIONS.md` ⏸ deferred
+- c. `AGENTS.md`, `REVIEW.md`, `README.md` and the cross-references ⏸ deferred
+- New branch `docs-reorg` ❌ declined — current branch `m0-step-harness` used instead
+
+````text
+Instead of creating a new branch, please use the current branch, and the work you listed above in the "Delivery" comes as three docs-only commits in the same branch: 
+a. moves and the PLAN split 
+b. the SPEC rewrite plus DECISIONS.md
+c. AGENTS, REVIEW, README and the cross-references
+please start the first commit: moving INTENT and splitting PLAN
+````
