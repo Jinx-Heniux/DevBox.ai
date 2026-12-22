@@ -1,66 +1,151 @@
-# Spec: DevBox.ai — requirements and design
+# Spec: DevBox.ai
 
-> Companion to [`INTENT.md`](./INTENT.md) (why), [`TECH_STACK.md`](./TECH_STACK.md) (with what) and [`SECURITY.md`](./SECURITY.md) (what we protect). This file says **what we build and how**. Visual rules come from the project `brand` skill (`.claude/skills/brand`).
+> **The current description of the product**: what DevBox.ai is, why it exists, and every requirement that is built or accepted for building. Read this file first. [`TECH_STACK.md`](./TECH_STACK.md) says with what we build it, [`SECURITY.md`](./SECURITY.md) what we protect, [`DECISIONS.md`](./DECISIONS.md) why past decisions went the way they did, and [`STATUS.md`](./STATUS.md) what is built so far and which change is active. Visual rules come from the project `brand` skill (`.claude/skills/brand`).
 >
-> Status: **Draft, 2026-12-13** (`PROMPT_LOG.md` #017). Supersedes the M0-only draft of 2026-12-12 (#015); M0 requirement IDs FR-1 – FR-15 and NFR-1 – NFR-12 keep their numbers and meaning, with the changes listed in §1.3. **Partly reviewed:** the M0-blocking decisions D-1 – D-4, D-13 and D-14 were decided by the owner on 2026-12-13 (#021); the rest of §16 is open. The Home page (FR-21, FR-22, §6.4, §14.1) follows mockup D, chosen by the owner on 2026-12-14 (#024, #025). The PrimeVue CSP spike ran on 2026-12-15 (#028); D-1 was revised to PrimeVue 4.5.5 with a style-hash allowlist (§3). M0 may start.
+> **How it changes.** Every change to the product has a folder under [`docs/changes/`](./changes/) with its own `INTENT.md` and `PLAN.md`. When a change is accepted, the requirements it adds or alters are written into this file in the same pull request as the code that implements them, so this file and the code always agree. Proposed changes that are not accepted yet live only in their folder.
+>
+> Living document; last restructured 2026-12-22 (`PROMPT_LOG.md` #037). Requirement IDs never change meaning and are never reused.
 
 ---
 
 ## 0. How to read this
 
-| Part | Sections | Readiness |
+| Part | Sections | State |
 |---|---|---|
-| Summary and concerns | §1, §15, §16 | Read first. §15 lists the policy conflicts this spec cannot fully resolve |
+| The product: purpose, problem, concepts, constraints, success criteria | §1 | Read first |
 | Cross-cutting rules | §2 architecture · §3 security · §4 privacy · §5 UX standards · §6 visual design | Apply to every milestone |
-| **M0 — Catalog and accounts** | §7 | **Build-ready**; the M0 decisions are made (§16) and the PrimeVue CSP spike is done (§3) |
-| **M1 — Packaging and self-host (first public launch)** | §8 | **Build-ready** for engineering; launch also needs the gates in §8.9 |
-| M2 — Public demo instances | §9 | Design direction. Not build-ready; blocked by Q29, Q31 |
-| M3 — Private instances in the user's cloud | §10 | Design direction. Not build-ready; blocked by Q32, Q33 |
-| M4 — Operate at scale | §11 | Outline only |
-| Data model, API, frontend, build order, traceability | §12 – §14, §17, §18 | Reference |
+| **M0 — Catalog and accounts** | §7 | Accepted, being built — change [`001`](./changes/001-m0-catalog-and-accounts/) |
+| **M1 — Packaging and self-host (first public launch)** | §8 | Accepted for engineering, waiting on owner decisions (§16) and launch gates (§8.9) — change [`002`](./changes/002-m1-packaging-self-host/) |
+| M2 – M4 | §9 – §11 | Not accepted yet; design direction lives in proposed changes `003` – `005` |
+| Data model, API, frontend | §12 – §14 | Reference for M0 and M1 |
+| Known tensions, open questions and decisions | §15, §16 | What still needs the owner |
+| Traceability | §18 | Product promise → requirement |
 
 **Markers used in requirement tables**
 
-- **[AD]** — depends on an answer the agent chose in #016 on the owner's delegation (Q37 – Q41, partial Q29). These are still awaiting owner review (`INTENT.md` → "Questions and answers"). If the owner changes one of those answers, every [AD] row needs another look.
-- **[P]** — a design choice this spec proposes where `INTENT.md` and `SECURITY.md` are silent. Listed again in §16 for a decision.
-- Requirement IDs are grouped by milestone so they stay stable: M0 `FR-1`–`FR-29`, M1 `FR-30`–`FR-59`, M2 `FR-60`–`FR-79`, M3 `FR-80`–`FR-94`, M4 `FR-95`+. Cross-cutting rules use `SEC-n`, `PRIV-n`, `UX-n`.
+- **[AD]** — depends on an answer the agent chose on the owner's delegation (Q37 – Q41, part of Q29; see `DECISIONS.md`) that the owner has not reviewed yet (D-15). If the owner changes one of those answers, every [AD] row needs another look.
+- **[P]** — a design choice this spec proposes that the owner has not confirmed yet. Listed in §16. Per `AGENTS.md`, [AD] and [P] rows are not built until confirmed.
+- Requirement IDs are grouped by milestone so they stay stable: M0 `FR-1`–`FR-29`, M1 `FR-30`–`FR-59`, M2 `FR-60`–`FR-79`, M3 `FR-80`–`FR-94`, M4 `FR-95`+. Cross-cutting rules use `SEC-n`, `PRIV-n`, `UX-n`. Success targets are `S1`–`S6` (§1.8), questions `Q-n`, owner decisions `D-n`, policy conflicts `C-n`; resolved ones are in `DECISIONS.md`.
 
 ---
 
-## 1. Summary
+## 1. The product
 
-### 1.1 Skills and policies applied
+### 1.1 What DevBox.ai is
 
-| Asked for | What exists in the repo | How it was applied |
-|---|---|---|
-| Brand guidelines | `brand` skill | Loaded and applied to §6. Every brand colour pairing was measured against WCAG 2.2 AA (results in §6.2) |
-| Security policies | `docs/SECURITY.md` (no skill) | §3 maps every threat T1 – T12 and rule 1 – 8 to requirements; §17 traces them |
-| UX standards | **None found** — no skill, no document | §5 writes a UX standard from NFR-10, the existing M0 behaviour rules and WCAG 2.2 AA. **The owner should confirm it or supply the real one** (§15, C-1) |
+DevBox.ai is an **open-source application marketplace and deployment portal**: a single-page web application with a left sidebar where open-source applications are listed, tried and deployed.
 
-The built-in `security-review` skill reviews code changes on a branch. There is no code yet, so it was not run; it applies to every pull request from M0 step 3 onward (§17).
+- **Providers** — app developers and maintainers — register their applications, showcase them, manage their listings and releases, and offer **public demo instances** that anyone can try.
+- **Users** search and browse the catalog, try an app through its public demo instance, and deploy **private instances** of their own, over which they have full control: start, stop, upgrade, configure, delete.
 
-### 1.2 Shape of the product, by milestone
+It works like the marketplace in a cloud portal — Microsoft Azure, AWS, Google Cloud — with one fundamental difference: **every application is open source and free.** DevBox.ai never charges for an app. Money is involved only when a user deploys a private instance onto a cloud platform, and then the user pays that cloud provider directly for the infrastructure.
 
-```text
-M0  catalog + accounts            local / dev only
-M1  releases + self-host bundle   ← first public launch [AD]
-M2  DevBox-hosted public demos    Kubernetes, sandboxed, budget-capped
-M3  deploy into the user's cloud  federated credentials, per-cloud adapters
-M4  upgrades, backups, metrics, more clouds
-```
-
-### 1.3 Changes to the previous M0 draft
-
-| Change | Why |
+| Cloud portal | DevBox.ai |
 |---|---|
-| New apps are **community listings** (`listing_kind`), verification fields reserved | Q38 [AD]; avoids an M1 migration of meaning |
-| **Report a listing** added to M0 (FR-16, FR-17) | `SECURITY.md` T4 lists the report button as an M0 control; the old draft had it out of scope |
-| Markdown rendered **without `v-html`** (FR-5, SEC-7) | `SECURITY.md` T3 says "no `v-html` on user content" and also "Markdown rendered with a sanitiser"; only a VNode renderer satisfies both |
-| GitHub sign-in asks for **no OAuth scopes**; email not collected (FR-6) | `SECURITY.md` §8 "collect the minimum"; nothing in M0 or M1 needs email |
-| Provider avatars shown as **initials**, not loaded from GitHub (FR-6, PRIV-4), decided D-14 | Loading `avatars.githubusercontent.com` sends every visitor's IP to GitHub |
-| Fonts **self-hosted** instead of loaded from Google's servers (§6.1), decided D-2 | EU data-protection constraint; supersedes the 2026-12-11 decision (C-2) |
-| Audit storage split into an append-only event table and a deletable context table (FR-13, PRIV-3) | Reconciles "append-only" with "personal fields removed on account deletion" (§15.2) |
-| Admin bootstrap command (FR-19) | The old draft never said how the first admin is created |
+| Marketplace catalog | the app catalog — browse, search, filter |
+| Product listing | an app's detail page: description, licence, source, releases |
+| Vendor / publisher | **provider** |
+| Customer | **user** |
+| "Try it" / sandbox | **public demo instance** — DevBox-hosted, time-limited, shared by no one |
+| "Create resource" | **deploy a private instance** |
+| Resource blade / console | the instance page: status, endpoint, logs, lifecycle actions |
+| Billing | **none from DevBox.** Infrastructure is billed by the user's own cloud provider |
+
+What the analogy deliberately does **not** carry over: DevBox.ai sells nothing, takes no commission, and does not resell cloud capacity.
+
+### 1.2 Problem
+
+1. **Finding good open-source software is scattered.** Apps live across GitHub, GitLab, personal sites and awesome-lists, with inconsistent descriptions and no way to compare or try them side by side.
+2. **Trying an app costs too much.** Evaluating an open-source app usually means cloning it, reading its README, and getting its dependencies running — just to discover whether it is worth it.
+3. **Running it properly requires ops skill.** Deploying to a cloud means containers, networking, TLS, secrets, storage and upgrades. Many people who would benefit from self-hosting never get there.
+4. **Providers lack a showcase.** Open-source authors have no common place to present an app with a working demo and a one-click path for others to deploy it.
+5. **Commercial marketplaces are built around selling.** Cloud marketplaces are designed to bill, and their catalogs mix free and paid offerings with vendor lock-in.
+
+DevBox.ai closes the gap from *"I found an interesting open-source app"* to *"I have my own instance running, under my control"*.
+
+### 1.3 Core concepts
+
+| Concept | Meaning |
+|---|---|
+| **App** | A listed open-source application: name, summary, description, category, tech tags, licence (SPDX), source repository, provider |
+| **Release** | A deployable version of an app: an OCI container image pinned by digest, plus a **`devbox.yaml` manifest** declaring ports, environment variables, secrets, volumes, resources and health check (from M1, §8.2) |
+| **Public demo instance** | A DevBox-hosted instance of a release, offered for anyone to try. Isolated, resource-capped, and automatically expired (from M2) |
+| **Private instance** | An instance a user deploys and owns, with full management rights |
+| **Deployment target** | Where a private instance runs: a **self-host bundle** the user runs themselves (M1), or **the user's own cloud account**, on a cloud the user chooses (M3) |
+
+**Categories and tech tags.** Two ways to find an app. **Category** — "what does it do?" — exactly one per app, from a list owned by DevBox.ai and served by `GET /categories` (FR-14); the initial eight are seeded by migration: Developer Tools, Productivity, AI & Machine Learning, Data & Analytics, Content & Media, Communication & Collaboration, Security & Identity, Monitoring & Operations. Changes to the list are new migrations. **Tech tags** — "what is it built with?" — any number, lowercase common names (`go`, `postgres`, `react`).
+
+### 1.4 Roles and users
+
+- **User** — browses, tries demos, deploys and manages private instances. **The first audience is technical self-hosters** who already run Docker on a machine or server they control [AD]; users without ops skills (Problem 3) are served from M3, when DevBox deploys into their own cloud account.
+- **Provider** — any signed-in user who registers an app. A listing starts as a **community listing**; it becomes **maintainer-verified** once the provider proves maintainer rights on its source repository (M1, GitHub first). A verified maintainer can claim a community listing of their app. Only maintainer-verified apps may publish releases that power public demos [AD].
+- **Admin / moderator** — reviews reports, takes down apps or instances that break the rules. Initially the project owner.
+- **The project owner** — product owner and reviewer of every change.
+
+### 1.5 Milestones
+
+Milestones are an order, not a schedule. Each is usable on its own.
+
+| Milestone | What ships | State |
+|---|---|---|
+| **M0 — Catalog and accounts** | Sidebar portal; browse, search and app detail; sign-in; providers register and manage app listings; reports; admin takedown; audit log. Runs locally and in a dev environment only | Accepted, being built (§7, change `001`) |
+| **M1 — Packaging and self-host** · **first public launch** [AD] | Releases with `devbox.yaml` and pinned image digests; manifest validation, licence check and vulnerability scan; maintainer verification and community listings; **"Deploy it yourself" bundle** (generated Compose file) — the first private-instance path; account export and deletion | Accepted for engineering (§8, change `002`) |
+| M2 — Public demo instances | DevBox-hosted runtime on Kubernetes; per-instance isolation, quotas, automatic expiry, per-instance subdomain and TLS; signed images required; egress blocked by default; abuse controls; demo budget cap | Proposed (change `003`) |
+| M3 — Private instances in the user's cloud | User connects a cloud account with federated, short-lived credentials and picks the cloud; DevBox provisions and manages the instance there; lifecycle actions in the portal | Proposed (change `004`) |
+| M4 — Operate at scale | More cloud adapters, upgrades between releases, backups, logs and metrics per instance | Proposed (change `005`) |
+
+M1 is the first public launch because a catalog alone does not deliver the core promise, while the self-host bundle gives users a real path to their own instance at no hosting cost to DevBox. The catalog is seeded before launch by the owner with community listings of well-known open-source apps.
+
+### 1.6 Affected systems
+
+Portal frontend (Vue SPA, TypeScript) · control-plane API (FastAPI) · PostgreSQL · workers for background jobs (release scanning from M1; provisioning, expiry and reconciliation from M2) · identity through GitHub OAuth · demo runtime on a DevBox-hosted Kubernetes cluster (M2) · one cloud adapter per supported cloud (M3) · secrets management · provider-built container images referenced by digest · CI on GitHub Actions. Architecture in §2; technologies and versions in `TECH_STACK.md`.
+
+### 1.7 Constraints
+
+**Hard**
+
+- **Only open-source apps.** Every listed app declares an OSI-approved licence and a public source repository.
+- **DevBox.ai charges nothing.** No payments, commissions or resold capacity. Infrastructure costs are between a user and their cloud provider.
+- **Security is a product requirement.** DevBox runs third-party code and may act inside users' cloud accounts. Isolation, least privilege, tenancy scoping and auditability are not optional. See `SECURITY.md` and §3.
+- **Users stay in control.** A private instance belongs to its owner; deleting it, or disconnecting a cloud account, is always possible from the portal.
+- **No long-lived cloud credentials where federation is available.** Cloud access uses short-lived, federated credentials scoped to what DevBox needs.
+- **Portal is Vue + FastAPI.** The left-sidebar SPA layout is the portal's defining shape.
+- **EU data protection.** Personal data is minimised, deletable on request, and documented. DevBox-run infrastructure that stores personal data — portal, database, backups, demo cluster — runs in an **EU region** [AD] (§4).
+- **Provider images are untrusted.** A release is pinned by digest and vulnerability-scanned (M1); a release may power a public demo only if its image is also signature-verified, and demo instances have **no outbound internet access by default** (M2) [AD].
+- **Demo hosting has a hard monthly cap.** When the cap is reached, no new demos start until the next month; running demos finish at their normal expiry [AD].
+
+**Guiding**
+
+- **Ship in milestones.** Nothing is built for a later milestone except data-model decisions that would be expensive to change (§12).
+- **Boring technology.** Prefer well-understood, widely-operated components over novel ones.
+- **Everything as code.** Infrastructure, configuration and policies live in the repo and are reviewed like code.
+- **Tests and documentation are part of done**, from the first commit.
+- **Agent-friendly repo.** Conventional structure, explicit naming, instructions in `AGENTS.md`.
+
+### 1.8 Success criteria
+
+1. **Users get from discovery to a running instance.** Trying an app takes one click; deploying a private instance takes minutes, without writing infrastructure code.
+2. **Providers choose to list here.** Registering an app and a release is straightforward enough that maintainers do it unprompted.
+3. **It is safe to run.** No cross-tenant data access, no leaked credentials, abuse of demo instances contained by quotas and expiry, and incidents traceable through the audit log.
+4. **It stays free.** No path in the product charges users; demo hosting costs stay within a known budget.
+5. **It is maintainable by a small team with an AI agent.** Current docs, tests in CI, reviewed changes, reproducible infrastructure.
+
+**Measurable targets** [AD]. Revisable; measured from the public launch (M1) unless stated:
+
+| # | Target | Measure |
+|---|---|---|
+| S1 | Time to a running self-host instance | ≤ 10 minutes from "Deploy it yourself" to a healthy instance, on a machine that already runs Docker, for every reference example and seeded app |
+| S2 | Time to a running demo (from M2) | ≤ 2 minutes from "Try it" to a reachable demo instance |
+| S3 | Catalog size | ≥ 50 published apps within 6 months of launch |
+| S4 | Providers choose to list | ≥ 10 maintainer-verified providers not invited by the owner within 6 months of launch |
+| S5 | Safe to run | Zero open high or critical security findings at each milestone release; cross-tenant tests for every owned-data endpoint, always passing |
+| S6 | Stays free | Demo hosting spend never exceeds the monthly cap; no charge to users anywhere in the product |
+
+### 1.9 Non-goals
+
+Payments or billing of any kind; proprietary or paid apps; reselling cloud capacity; hosting private instances on DevBox-owned infrastructure; becoming a general-purpose PaaS.
+
+**Ideas, not committed:** an in-product AI deployment assistant (Q35); ratings and reviews; organisations and teams; screenshots (C-5).
 
 ---
 
@@ -87,11 +172,11 @@ browser ──HTTPS──► SPA (static) + FastAPI /api/v1 ──► PostgreSQL
 | Portal SPA (Vue 3 + TS) | M0 | Built to static files; served from the same origin as the API in every environment |
 | Control-plane API (FastAPI) | M0 | Stateless; all state in Postgres |
 | PostgreSQL | M0 | Only data store until M2 |
-| Worker process | **M1** | Same codebase as the API (`backend/app/worker/`), separate process. See C-6 |
+| Worker process | **M1** | Same codebase as the API (`backend/app/worker/`), separate process. Decided in D-13 (`DECISIONS.md`) |
 | Job table (Postgres, `SKIP LOCKED`) | **M1** | Enough for scans in M1. Q31 decides whether M2 moves to ARQ/Celery/Temporal |
 | Image scanner (Trivy) | M1 | Runs in the worker; pulls images, never runs them |
 | Demo cluster | M2 | Kubernetes + gVisor in a separate account/project from the control plane |
-| Cloud adapters | M3 | One per cloud, behind one interface (§10.3) |
+| Cloud adapters | M3 | One per cloud, behind one interface (proposed change `004`) |
 | OIDC token issuer | M3 | DevBox's own issuer, trusted by users' clouds for workload identity federation |
 
 ### 2.2 Trust boundaries
@@ -99,7 +184,7 @@ browser ──HTTPS──► SPA (static) + FastAPI /api/v1 ──► PostgreSQL
 As in `SECURITY.md` §4, which now includes these two boundaries:
 
 - **(7) worker → image registries.** Registries are untrusted. The worker pulls by digest only, with size and time limits, and never executes a pulled image.
-- **(8) visitor browser → demo instance (M2).** Demo instances are served from a **separate registrable domain** (§9.3) so a malicious demo can never read or set portal cookies.
+- **(8) visitor browser → demo instance (M2).** Demo instances are served from a **separate registrable domain** (proposed change `003`, runtime design) so a malicious demo can never read or set portal cookies.
 
 ### 2.3 Repository layout delta
 
@@ -154,7 +239,7 @@ font-src 'self'; connect-src 'self'; form-action 'self' https://github.com;
 frame-ancestors 'none'; base-uri 'none'; object-src 'none'
 ```
 
-**Styles (D-1, revised 2026-12-15, #028).** The PrimeVue CSP spike showed that PrimeVue injects `<style>` elements at runtime even in unstyled mode (versions 4.5.5 and 5.0.6). Instead of `'unsafe-inline'`, `style-src` allows **exactly three hashes**: PrimeVue's two built-in styles (`base`, `virtualscroller`) and an empty `<style>` element (the third hash is SHA-256 of the empty string). With them, the spike page (DataTable, Dialog, Toast, ConfirmDialog, Stepper, Select, Tabs, Message, form inputs) ran with zero violations. PrimeVue is pinned to exactly **4.5.5**, the last MIT release: 5.x moved to a proprietary PrimeUI licence with a licence key and adds an inline-styled licence element. The hashes belong to that version — the e2e suite fails on any CSP violation (`PLAN.md` E1), so an upgrade or a newly used component that changes them fails CI, and the list is updated in the same change. Scripts stay strict; inline `style` attributes stay blocked.
+**Styles (D-1, revised 2026-12-15, #028).** The PrimeVue CSP spike showed that PrimeVue injects `<style>` elements at runtime even in unstyled mode (versions 4.5.5 and 5.0.6). Instead of `'unsafe-inline'`, `style-src` allows **exactly three hashes**: PrimeVue's two built-in styles (`base`, `virtualscroller`) and an empty `<style>` element (the third hash is SHA-256 of the empty string). With them, the spike page (DataTable, Dialog, Toast, ConfirmDialog, Stepper, Select, Tabs, Message, form inputs) ran with zero violations. PrimeVue is pinned to exactly **4.5.5**, the last MIT release: 5.x moved to a proprietary PrimeUI licence with a licence key and adds an inline-styled licence element. The hashes belong to that version — the e2e suite fails on any CSP violation (E1, change `001` plan), so an upgrade or a newly used component that changes them fails CI, and the list is updated in the same change. Scripts stay strict; inline `style` attributes stay blocked.
 
 ---
 
@@ -316,6 +401,8 @@ Plain business English, short labels, no jargon, no exclamation marks. Actions a
 
 ## 7. M0 — Catalog and accounts
 
+> Change [`001`](./changes/001-m0-catalog-and-accounts/) — accepted, being built.
+
 **Goal:** a visitor can browse and search the catalog; a signed-in provider can register, edit, publish and unpublish a listing; an admin can take it down; every write is audited. Runs locally and in a dev environment only. Not launched publicly.
 
 ### 7.1 Scope
@@ -386,6 +473,8 @@ M0 is done when, on a fresh clone, following only `README.md`:
 ---
 
 ## 8. M1 — Packaging and self-host · first public launch [AD]
+
+> Change [`002`](./changes/002-m1-packaging-self-host/) — accepted for engineering; each phase waits on the owner decisions its plan names (§16).
 
 **Goal:** a technical self-hoster [AD] finds an app, downloads a generated Compose bundle, and has a healthy instance in ≤ 10 minutes (S1). Providers publish releases; maintainers verify and claim listings. DevBox becomes publicly reachable.
 
@@ -524,87 +613,23 @@ These are product and operations decisions, not engineering tasks. The launch is
 
 ---
 
-## 9. M2 — Public demo instances (design direction, not build-ready)
+## 9. M2 — Public demo instances
 
-Blocked by: hosting provider and confirmed budget (Q29), job runner (Q31), status transport (Q5, polling proposed in UX-10), and decision D-5 (who may start a demo).
+Not accepted yet. Design direction, requirement sketch FR-60 – FR-67, runtime design and the instance state machine: proposed change [`003-m2-public-demos`](./changes/003-m2-public-demos/INTENT.md). Blocked by Q5, Q29, Q31 and D-5.
 
-### 9.1 Model
+## 10. M3 — Private instances in the user's cloud
 
-The intent describes a demo as "shared by no one" and targets ≤ 2 minutes from "Try it" to a reachable instance (S2). This spec reads that as **one short-lived instance per visitor request**, not one long-running shared instance per app (§15.3).
+Not accepted yet. Requirement sketch FR-80 – FR-86, proposed first target, adapter interface and security additions: proposed change [`004-m3-private-cloud-instances`](./changes/004-m3-private-cloud-instances/INTENT.md). Blocked by Q32, Q33, D-6 and D-7.
 
-### 9.2 Requirements sketch
+## 11. M4 — Operate at scale
 
-| ID | Requirement |
-|---|---|
-| FR-60 | A ready release of a **maintainer-verified** app whose images are **signature-verified** may be enabled for demos by its provider. [AD] |
-| FR-61 | Signature verification uses Sigstore cosign keyless signatures; the certificate identity must be a GitHub Actions workflow in the app's verified repository (ties image trust to maintainer verification). |
-| FR-62 | "Try it" starts a demo instance; the page shows provisioning steps (UX-10) and opens the instance when healthy. |
-| FR-63 | Each demo has a TTL (manifest `demo.ttl_minutes`, max 60, default 30), visible as a countdown; it is deleted at expiry with all its data. |
-| FR-64 | Limits [P]: 1 concurrent demo per user; 5 per user per day; a per-app and a global concurrency cap set by admins. |
-| FR-65 | **Budget cap:** the worker keeps an estimated spend ledger per calendar month in EUR. When the estimate reaches the cap, no new demos start until the 1st of next month; running demos finish at their normal expiry. The cap is €150/month as proposed, pending owner confirmation. [AD] |
-| FR-66 | Kill switches for admins: one demo, all demos of an app, all demos globally. Each is audited. |
-| FR-67 | Demo instances have no outbound internet by default; the provider may list hostnames in `demo.egress`, which take effect only after admin approval, through an egress proxy that allows only those hosts. [AD] |
-
-### 9.3 Runtime design
-
-- Kubernetes cluster in a **separate cloud account/project** from the control plane, EU region.
-- One namespace per demo; `RuntimeClass` gVisor; Pod Security Admission `restricted`; non-root, read-only root filesystem, no privilege escalation, no service-account token mounted.
-- `NetworkPolicy` default-deny in both directions; ingress only from the ingress controller; egress only to cluster DNS and the egress proxy. Cloud metadata endpoint blocked at node level.
-- `ResourceQuota` and `LimitRange` per namespace from the manifest, capped by platform maxima.
-- Demo hostnames on a **separate registrable domain** (`<random-id>.<demo-domain>`, ideally on the Public Suffix List), wildcard TLS via cert-manager DNS-01. Never a subdomain of the portal's domain.
-- The worker is the only component with cluster credentials, scoped to namespaces it labels; the API never talks to the cluster.
-- Images are pulled by digest after signature verification at admission (policy controller), so a release that is not signed cannot run even if the worker is tricked.
-
-### 9.4 Instance state machine (shared with M3)
-
-```text
-requested → provisioning → running ⇄ stopping / stopped / starting
-any non-terminal state → deleting → deleted
-provisioning | starting | stopping → failed → (retry) | deleting
-public demos: expires_at reached → deleting
-```
-
----
-
-## 10. M3 — Private instances in the user's cloud (design direction, not build-ready)
-
-Blocked by: IaC tool (Q32), first cloud adapter (Q33), secrets manager choice, and decisions D-6, D-7.
-
-### 10.1 Requirements sketch
-
-| ID | Requirement |
-|---|---|
-| FR-80 | A user connects a cloud account by deploying a DevBox-published, least-privilege trust template (role or federated identity) in their own account; the portal shows the template's full content before they deploy it. |
-| FR-81 | Credentials are federated and short-lived: AWS role assumption with an external ID unique per connection; Azure and GCP workload identity federation trusting DevBox's OIDC issuer. No long-lived keys are accepted where federation exists. |
-| FR-82 | Before any apply, the portal shows a plan in plain language — resources, region, estimated monthly cost **in the cloud provider's currency, labelled as an estimate billed by that provider** — and applies only after the user confirms (T9). |
-| FR-83 | Every resource DevBox creates is tagged `devbox:instance-id` and `devbox:managed=true`; delete removes everything with the instance's tag and reports anything it could not remove. |
-| FR-84 | Lifecycle actions: start, stop, restart, upgrade (M4), delete; logs view. Each action is audited with the cloud request ids. |
-| FR-85 | **Disconnect is always available**, even with running instances. The portal warns, lists instances and resources still running in that account, and gives the commands or console links to remove them, because DevBox can no longer act there (C-8). |
-| FR-86 | Instance secrets are generated inside the user's cloud (on first boot, or in the cloud's secret service) and never pass through DevBox. |
-
-### 10.2 Proposed first target [P, D-6]
-
-A single VM in the user's account running the same Compose bundle M1 produces, plus a Caddy reverse proxy for TLS. It reuses the M1 artifact, behaves the same on every cloud, and keeps each adapter small. Managed container services (ECS, Container Apps, Cloud Run) can follow as further adapters.
-
-### 10.3 Adapter interface
-
-`validate_connection` · `plan(instance_spec) → Plan` · `apply(plan)` · `status(instance)` · `start` · `stop` · `destroy(instance)` · `list_managed()` · `estimate_cost(plan)`. Adapters run only in the worker, with credentials obtained per job and never persisted.
-
-### 10.4 Security additions
-
-DevBox's OIDC signing key and AWS identity are the most sensitive secrets in the system: stored in a managed KMS/HSM, never exportable, rotation procedure documented and tested. `SECURITY.md` must gain these assets and the issuer trust boundary in the change that introduces them.
-
----
-
-## 11. M4 — Operate at scale (outline)
-
-More cloud adapters by demand (Q33); upgrade between releases with a pre-upgrade backup and rollback; scheduled backups to the user's own storage; per-instance logs and metrics; OpenTelemetry, Prometheus and Grafana for DevBox itself (`TECH_STACK.md`).
+Not accepted yet. Outline: proposed change [`005-m4-operate-at-scale`](./changes/005-m4-operate-at-scale/INTENT.md).
 
 ---
 
 ## 12. Data model
 
-Only the tables of the milestone being built are created. Later milestones' tables are sketched in §12.3 so that earlier schemas leave room for them; this is the one thing built ahead of its milestone (`INTENT.md` → "Ship in milestones").
+Only the tables of the milestone being built are created. Later milestones' tables are sketched in §12.3 so that earlier schemas leave room for them; this is the one thing built ahead of its milestone (§1.7, "Ship in milestones").
 
 ### 12.1 M0 tables
 
@@ -632,7 +657,7 @@ App status: `draft → published ⇄ unpublished`; any non-draft `→ taken_down
 | `jobs` | `id` · `kind` · `payload` JSONB (no secrets) · `status` · `attempts` · `run_after` · `locked_by` · `locked_until` · `last_error` · `created_at` |
 | `release_download_counts` | `release_id` · `day` · `count` |
 
-### 12.3 M2 / M3 tables (reserved, not built earlier)
+### 12.3 M2 / M3 tables (reserved, not built earlier; proposed changes `003` and `004`)
 
 `instances` (`id`, `release_id`, `owner_id` nullable for demos, `kind` `public_demo` \| `private`, `target_id`, `state`, `endpoint_url`, `expires_at`, `created_at`) · `demo_budget_months` (`month`, `cap_eur`, `estimated_spend_eur`) · `deployment_targets` (`id`, `owner_id`, `cloud`, `display_name`, `trust_config` JSONB without secrets, `status`, `connected_at`, `disconnected_at`) · `provision_plans` (`id`, `instance_id`, `plan` JSONB, `cost_estimate`, `currency`, `confirmed_at`) · `cloud_resources` (`instance_id`, `resource_id`, `type`, `region`).
 
@@ -685,7 +710,7 @@ All routes under `/api/v1`. Errors: 422 with FastAPI's default body; otherwise `
 
 ### 13.3 Reserved for M2 / M3
 
-`POST /instances`, `GET /instances`, `GET /instances/{id}`, `POST /instances/{id}/start|stop|restart`, `DELETE /instances/{id}`, `GET /instances/{id}/logs`; `POST /deployment-targets`, `GET /deployment-targets`, `DELETE /deployment-targets/{id}`; `POST /instances/{id}/plan`, `POST /plans/{id}/confirm`; `POST /admin/demos/kill`.
+Instance, deployment-target, plan and demo-admin endpoints are sketched in proposed changes `003` and `004`. No route under `/instances`, `/deployment-targets` or `/plans` is built before those changes are accepted.
 
 ---
 
@@ -719,101 +744,65 @@ Per §5. In addition: the Pinia session store loads `GET /me` once at start and 
 
 ---
 
-## 15. Areas of concern
+## 15. Known tensions and gaps
 
-### 15.1 Conflicts this spec cannot fully satisfy — need an owner decision
+Conflicts between requirements and policy that are still open, and gaps with no owner yet. Resolved conflicts (C-1 – C-4, C-6) and the design resolutions behind the current spec are in `DECISIONS.md`. The tensions that concern only M2 and M3 (C-8 – C-12) are recorded in those proposed changes.
+
+### 15.1 Open conflicts
 
 | # | Conflict | What this spec does | What it costs |
 |---|---|---|---|
-| **C-1** | **You asked for conformance with "UX standards", but none exist** ✅ **Resolved by D-4 (#021).** — no skill, no document. Only the brand skill and `SECURITY.md` exist as policy. | §5 writes a UX standard (WCAG 2.2 AA plus product rules). | Until confirmed, this is the agent's standard, not the team's. If a real UX standard exists elsewhere, §5 and §6 need checking against it. |
-| **C-2** | **Brand "fonts from Google Fonts" vs EU data protection and strict CSP.** ✅ **Resolved by D-2 (#021).** Loading from Google's servers sends visitor IPs to Google; A German regional court (Munich, 2022) found this unlawful without consent. `TECH_STACK.md` (2026-12-11) chose the Google `<link>` and declined self-hosting. | Self-host the same font files (§6.1). The brand's families are kept; only the delivery changes. | Reverses a logged decision; adds woff2 files (or `@fontsource/*` packages) to the repo. If declined, the CSP must allow `fonts.googleapis.com` and `fonts.gstatic.com`, and the privacy notice must disclose Google as a recipient — or a consent banner is needed. |
-| **C-3** | **Brand colour pairings fail WCAG AA.** ✅ **Resolved by D-3 (#021).** Brand skill updated. White on Cerulean is 3.96:1 and white on Raspberry 3.62:1 (AA needs 4.5:1 for normal text). The brand prescribes both. | Darker fills `#0C617D` and `#C8113D` for anything under 24 px (18.66 px bold); brand values kept for large text and decoration (§6.2). | The product shows two colours that are not in the brand palette. The `brand` skill should be updated to name them, or the owner accepts the deviation explicitly. |
-| **C-4** | **Brand "panels with no outline" and "no single-line borders" vs accessibility.** ✅ **Resolved by D-3 (#021).** Residual cost below still applies. White panels on the light page are 1.11:1 and black on dark 1.29:1 — invisible to many low-vision users and in Windows forced-colours mode. WCAG 1.4.11 requires a 3:1 boundary on form controls. | "No outline" read as applying to panels only. Inputs and controls get a `--control-border` (3.9:1 / 5.4:1). Panels get a transparent outline that only forced-colours mode draws. Table rows use alternating backgrounds; only the table header has an underline. | Panels stay hard to distinguish for some users in normal mode; meeting that fully would need outlines or stronger surface contrast, which the brand forbids. The table header underline is arguably a single-line border. |
-| **C-5** | **Rich showcase vs strict CSP and privacy.** Problem 4 and the analogy table promise screenshots and attractive listings. Remote images in Markdown would let any provider log visitors' IPs and need `img-src *`. | Markdown images render as links (SEC-7). No screenshots in M0/M1. | Listings look plain at launch. Screenshots need an upload feature with DevBox-hosted object storage (new infrastructure, new asset, moderation load) — a later decision. |
-| **C-6** | **`TECH_STACK.md` said "M0 and M1 need no worker", but M1 scanning cannot run inside a web request** ✅ **Resolved by D-13 (#021).** (image pulls and scans take minutes). | A minimal Postgres-backed job table and a worker process in M1 (§2.1). Q31 still decides the M2 engine. | Pulls part of Q31 forward. `TECH_STACK.md` §3 needs updating if accepted. |
-| **C-7** | **Community-packaged releases.** S1 requires every *seeded* app to run in ≤ 10 minutes, but seeded apps are community listings whose upstream repos have no `devbox.yaml`. So someone other than the maintainer must write the manifest — and could point a well-known app's name at a malicious image. | Community releases need admin approval and are labelled "packaged by community member" everywhere (FR-34, FR-51). | Admin (the owner) reviews every community release by hand. Approval is a judgement on image provenance that a scan cannot make. |
-| **C-8** | **"Users stay in control: disconnecting a cloud account is always possible" vs `SECURITY.md` T9 "deletion removes everything tagged".** After a disconnect DevBox cannot delete anything, so resources keep running and costing the user money. | Disconnect is never blocked; the portal lists what is still running and how to remove it (FR-85). | A user can end up with orphaned, billed resources. The alternative — refusing to disconnect until instances are deleted — breaks the hard constraint. |
-| **C-9** | **Takedown vs user control.** An admin takedown stops new downloads and demos. What happens to private instances already running in users' clouds (M3) is not defined. | Proposed: DevBox never stops or deletes a user's private instance because of a takedown; it notifies the owner and disables upgrades and redeploys. Demos (DevBox's own infrastructure) are killed immediately. | If a takedown is for malware, users keep running it unless they act. Only the owner can weigh user control against harm here. |
-| **C-10** | **"One-click try" and anonymous demos vs abuse control and GDPR.** `SECURITY.md` lists anonymous visitors starting demos, and S2 promises one click. Per-visitor limits for anonymous users need IP tracking (personal data) and are easy to evade; anonymous demos are a phishing and mining vector. | Proposed (D-5): sign-in required to start a demo; one click after that. | Adds a sign-in step for first-time visitors and departs from `SECURITY.md` §3 as written. |
-| **C-11** | **Demo egress blocked by default vs apps that need the internet** (OAuth, email, package or model downloads). Many apps will not work as demos. | Provider-declared, admin-approved egress allowlist through a proxy (FR-67). | Admin review load; some apps will never be demo-able. S2 applies only to apps that work without egress. |
-| **C-12** | **€150/month demo cap vs a managed Kubernetes cluster's fixed cost.** A cluster's control plane, nodes, load balancer and egress proxy have a baseline monthly cost before any demo runs; depending on the provider, it can use most of the cap. | Budget ledger and hard stop (FR-65). | Needs real costing once the provider is chosen (Q29). The cap may allow only a handful of concurrent demos. |
-| **C-13** | **The spec rests on unreviewed decisions.** Q37 – Q41 and part of Q29 were chosen by the agent on delegation; `AGENTS.md` says not to improvise product decisions. | Rows that depend on them are marked [AD]; agent proposals where the docs are silent are marked [P] and listed in §16. | If the owner changes Q37 (launch milestone) or Q38 (who lists), §7 and §8 change substantially. |
+| **C-5** | **Rich showcase vs strict CSP and privacy.** Problem 4 and the analogy table promise attractive listings. Remote images in Markdown would let any provider log visitors' IPs and need `img-src *`. | Markdown images render as links (SEC-7). No screenshots in M0/M1. | Listings look plain at launch. Screenshots need an upload feature with DevBox-hosted object storage (new infrastructure, new asset, moderation load) — a later decision. |
+| **C-7** | **Community-packaged releases.** S1 requires every *seeded* app to run in ≤ 10 minutes, but seeded apps are community listings whose upstream repos have no `devbox.yaml`. So someone other than the maintainer must write the manifest — and could point a well-known app's name at a malicious image. | Community releases need admin approval and are labelled "packaged by community member" everywhere (FR-34, FR-51); D-8. | Admin (the owner) reviews every community release by hand. Approval is a judgement on image provenance that a scan cannot make. |
+| **C-13** | **The spec rests on unreviewed decisions.** Q37 – Q41 and part of Q29 were chosen by the agent on delegation; `AGENTS.md` says not to improvise product decisions. | Rows that depend on them are marked [AD]; agent proposals are marked [P] and listed in §16. | If the owner changes Q37 (launch milestone) or Q38 (who lists), §7 and §8 change substantially. |
 
-### 15.2 Conflicts resolved within policy (recorded so reviewers know why)
-
-- **`SECURITY.md` T3: "no `v-html`" and "Markdown rendered with a sanitiser".** A sanitiser normally produces HTML for `v-html`. Resolved by rendering a Markdown token stream straight to VNodes through an allowlist (SEC-7), so no HTML string is ever inserted.
-- **`SECURITY.md` T4 lists a report button from M0; the previous spec left reports out.** Resolved by adding FR-16 and FR-17 to M0.
-- **Append-only audit log vs "personal fields removed" on account deletion (`SECURITY.md` §8).** Resolved by keeping personal fields out of `audit_events` and in a deletable `audit_event_context` table (PRIV-3).
-- **Self-host bundle needs secrets vs "never handle secrets".** Resolved by generating secret values in the user's browser (FR-52); DevBox only sees names and descriptions.
-- **Maintainer verification needs a GitHub token vs least privilege.** Resolved by a no-scope step-up sign-in, a single API call, and immediate revocation (FR-42, SEC-15).
-- **Brand: Sea Green, Marigold and Coral are too bright as text.** The brand itself asks for darker variants; the tokens in §6.2 provide them.
-- **Brand: "money always with its currency" vs "DevBox charges nothing".** Money appears only as the demo cap (admin pages, EUR) and M3 cloud cost estimates (the cloud's currency, labelled as billed by that provider).
-- **Demo instances and portal sessions.** Serving demos from a separate registrable domain keeps a malicious demo away from portal cookies (§9.3).
-
-### 15.3 Gaps and blockers
+### 15.2 Gaps
 
 - **Launch gates** in §8.9 (hosting provider, terms, licence, retention, privacy notice) are product work with no owner yet.
-- **PrimeVue 4.x maintenance.** D-1 pins PrimeVue 4.5.5 (MIT) because 5.x is proprietary; 4.x may stop receiving fixes. Revisit D-1 if an unfixed high or critical advisory appears (`PLAN.md` R2).
-- **Rate limiting in Postgres** is enough for M0 and M1 traffic; it should be revisited if Redis arrives in M2.
-- **Demo model is ambiguous in `INTENT.md`.** "Offered by the provider for anyone to try" could mean one shared instance per app; "shared by no one" and S2 suggest one instance per visitor. §9 assumes per-visitor, which costs far more per try. To confirm before M2 is specified.
+- **PrimeVue 4.x maintenance.** D-1 pins PrimeVue 4.5.5 (MIT) because 5.x is proprietary; 4.x may stop receiving fixes. Revisit D-1 if an unfixed high or critical advisory appears (risk R2, change `001`).
+- **Rate limiting in Postgres** is enough for M0 and M1 traffic; revisit if Redis arrives in M2.
 - **GitHub only.** Verification and sign-in are GitHub-only; maintainers on GitLab or Codeberg can list but not verify in M1.
-- **Dependencies this spec implies** are recorded in `TECH_STACK.md` (#020, #021): `markdown-it`, `jsonschema`, Trivy, gitleaks, `@axe-core/playwright` and stylelint as Proposed; PrimeVue and self-hosted fonts as Decided. M2/M3 tools (cosign, admission policy controller, egress proxy, Caddy) are added when those milestones are specified.
-- **Documents to update once the §16 decisions are made** (`PROMPT_LOG.md` #020 aligned everything that does not depend on them): `SECURITY.md` (community release approval, demo isolation details, PRIV-3 table split, SEC-16, data-protection changes, retention once confirmed), `TECH_STACK.md` (worker in M1, fonts, the dependencies above, extra quality gates), `INTENT.md` (new open questions for C-1, C-8, C-9, C-10 and the demo model in §9.1).
 
 ---
 
-## 16. Decisions needed from the owner
+## 16. Open questions and decisions
 
-Open decisions have a default this spec uses until told otherwise; per `AGENTS.md`, defaults are not implemented until confirmed. Decided rows record the owner's answer.
+Everything that still needs the owner. Per `AGENTS.md`, a default below is not implemented until the owner confirms it. When an item is answered, its answer moves to `DECISIONS.md` (keeping its number) and the affected requirements here are updated in the same change.
 
-| # | Decision | Default or answer | Blocks |
+### 16.1 Decisions with a proposed default
+
+| # | Decision | Default | Blocks |
 |---|---|---|---|
-| D-1 | Component library (Q30), now also required to work under `style-src 'self'` | **Decided 2026-12-13 (#021), revised 2026-12-15 (#028):** PrimeVue **4.5.5** (MIT), unstyled mode, themed from `tokens.css`; the spike failed under plain `style-src 'self'`, so `style-src` allows three exact PrimeVue style hashes (§3). PrimeVue 5 (proprietary licence), Reka UI (no data table, reverses D-1) and `'unsafe-inline'` were declined | M0 step 5 |
-| D-2 | Self-host the brand fonts instead of loading from Google (C-2) | **Decided 2026-12-13 (#021):** self-host | M0 step 5 |
-| D-3 | Accept the darker Cerulean/Raspberry fills and the control-border token as brand deviations (C-3, C-4), and update the brand skill | **Decided 2026-12-13 (#021):** accepted; brand skill updated | M0 step 5 |
-| D-4 | Adopt §5 as the UX standard (C-1) | **Decided 2026-12-13 (#021):** adopted as is, kept in this file | M0 step 5 |
-| D-5 | Require sign-in to start a demo (C-10) | Required | M2 |
-| D-6 | First M3 target is a VM running the Compose bundle (§10.2) | VM + Compose | M3 |
-| D-7 | Takedown does not touch users' private instances (C-9) | Does not touch | M3 |
+| D-5 | Require sign-in to start a demo (C-10, change `003`) | Required | M2 |
+| D-6 | First M3 target is a VM running the Compose bundle (change `004`) | VM + Compose | M3 |
+| D-7 | Takedown does not touch users' private instances (C-9, change `004`) | Does not touch | M3 |
 | D-8 | Community releases need admin approval (C-7) | Required | M1 |
 | D-9 | "My instances" in M1 as a list of bundles the user downloaded, or hidden until M2 | Hidden until M2 | M1 |
 | D-10 | Scan policy: reject only fixable criticals (FR-33) | As stated | M1 |
 | D-11 | Retention periods (PRIV-5) | 90 d audit context, 30 d logs and backups | M1 launch |
 | D-12 | Account deletion leaves published listings as unowned community listings (FR-41) | As stated | M1 |
-| D-13 | Worker and job table in M1 (C-6) | **Decided 2026-12-13 (#021):** Postgres job table and worker in `backend/app/worker/`; Q31 still decides the M2 engine | M1 |
-| D-14 | No email collected in M0/M1; avatars shown as initials (FR-6) | **Decided 2026-12-13 (#021):** as stated | M0 step 7 |
-| D-15 | Confirm Q37 – Q41 and the €150 cap (C-13) | As in `INTENT.md` | M1 / M2 |
-| D-16 | How CI tests GitHub sign-in and verification (`PLAN.md` R4) | **Decided 2026-12-15 (#027):** a test-only fake GitHub server; production refuses to start if pointed elsewhere (SEC-17) | M0 step 7 |
+| D-15 | Confirm Q37 – Q41 and the €150 cap (C-13) | As recorded in `DECISIONS.md` | M1 / M2 |
+
+### 16.2 Open questions
+
+Numbering is shared with the resolved questions in `DECISIONS.md` and never reused.
+
+| # | Question | Needed by |
+|---|---|---|
+| Q5 | **API style.** REST with OpenAPI, versioned under `/api/v1`, is in use. Do instance status updates need server-sent events or WebSockets? UX-10 polls every 3 s until polling proves insufficient | M2 |
+| Q29 | **Where does DevBox.ai itself run, and what is the demo budget?** _Partly answered (agent decision on delegation, awaiting review):_ an EU region; demos stop starting at a hard monthly cap; a starting cap of €150/month is proposed. **Still open:** which hosting provider | First public deployment (M1) |
+| Q31 | **Job runner for provisioning workflows.** M1 uses a Postgres job table (D-13). For M2: a Redis-backed queue (ARQ or Celery) or a durable workflow engine (Temporal)? | M2 |
+| Q32 | **Infrastructure-as-code tool for cloud adapters.** OpenTofu or Pulumi? | M3 |
+| Q33 | **Which cloud adapter ships first?** Follows user demand (Q26) | M3 |
+| Q34 | **Moderation policy and terms of service.** What may be listed, how reports are handled, takedown timelines, and the terms users and providers accept | M1 launch |
+| Q35 | **In-product AI deployment assistant.** Worth building, and under what guardrails? It would add prompt injection through manifests and READMEs, and an LLM able to trigger infrastructure changes (`SECURITY.md` T12) | — |
+| Q36 | **DevBox.ai's own licence.** MIT, Apache-2.0 or AGPL-3.0? | M1 launch |
 
 ---
 
 ## 17. Build order
 
-Each step is one reviewable pull request with its tests. Steps marked † touch a `SECURITY.md` §7 area and need a security note and owner sign-off.
-
-**M0**
-
-1. ✅ Done 2026-12-15 (#028): PrimeVue CSP spike (D-1 revised); `uv` installed; development GitHub OAuth app registered. (D-1 – D-4, D-13, D-14 decided in #021.)
-2. † Repo skeleton: `compose.yaml` (Postgres), `.env.example`, CI with every gate (lint, types, tests, audit, gitleaks), `README.md` stub.
-3. Backend skeleton: config, async DB session, Alembic, `GET /health`, test harness against Postgres, JSON logging with redaction.
-4. † Catalog tables, audit tables with restricted grants, seed categories, public catalog endpoints with search and pagination.
-5. Frontend skeleton: Vue + TS + Vite, router, Pinia, themed component library, `tokens.css`, fonts, generated API client, sidebar layout, axe in Playwright.
-6. Marketplace and app detail pages with the Markdown VNode renderer; Playwright smoke test.
-7. † GitHub sign-in, sessions, CSRF, rate limiting, `GET /me`, session store; test-only fake GitHub server (SEC-17).
-8. † Provider flows: register, edit, publish, unpublish, delete; cross-tenant tests.
-9. † Reports, admin CLI, takedown and restore, audit endpoint and pages.
-10. † M0 security review against T1 – T4, T10, T11; `README.md` complete; acceptance list §7.4.
-
-**M1**
-
-11. † Manifest schema v1, validator, `POST /manifests/validate`, `examples/hello-echo`.
-12. † Job table and worker; Trivy scanning in an isolated container.
-13. † Releases: creation (repository and community), states, admin approval, weekly rescans.
-14. † Maintainer verification and claiming.
-15. Compose bundle generation, deploy page with browser-side secrets; CI job proving S1 for `hello-echo`.
-16. † Account export and deletion; privacy and terms pages.
-17. † Infrastructure as code for the public deployment (plan shown to the owner; applied only on approval).
-18. † M1 security review; launch gates §8.9; acceptance §8.8.
+Moved to the plan of each change: M0 steps 2–10 in [`changes/001-m0-catalog-and-accounts/PLAN.md`](./changes/001-m0-catalog-and-accounts/PLAN.md), M1 steps 11–18 in [`changes/002-m1-packaging-self-host/PLAN.md`](./changes/002-m1-packaging-self-host/PLAN.md).
 
 ---
 
@@ -825,25 +814,25 @@ Each step is one reviewable pull request with its tests. Steps marked † touch 
 | Providers register and manage listings | FR-8 – FR-11 |
 | Community listings, maintainer verification and claim (Q38) | FR-8, FR-18, FR-42 – FR-47 |
 | Only open-source apps | FR-8 (OSI licence, public repo), §8.2 (`license` matches listing) |
-| Admin / moderator role | FR-12, FR-16, FR-17, FR-19, FR-34, FR-66 |
+| Admin / moderator role | FR-12, FR-16, FR-17, FR-19, FR-34 |
 | Releases: digest + `devbox.yaml` | §8.2, FR-30 – FR-37 |
 | Self-host bundle first (Q25), S1 | FR-50 – FR-55 |
-| Public demos, isolation, expiry, cap (Q24, Q29, Q40), S2, S6 | §9 |
-| Private instances in the user's cloud (Q25, Q26) | §10 |
-| Users stay in control | FR-41, FR-84, FR-85, C-8, C-9 |
-| No long-lived cloud credentials | FR-81, SEC-15 |
+| Public demos, isolation, expiry, cap (Q24, Q29, Q40), S2, S6 | Proposed change `003` (FR-60 – FR-67) |
+| Private instances in the user's cloud (Q25, Q26) | Proposed change `004` (FR-80 – FR-86) |
+| Users stay in control | FR-41; FR-84, FR-85, C-8, C-9 in change `004` |
+| No long-lived cloud credentials | SEC-15; FR-81 in change `004` |
 | EU data protection | PRIV-1 – PRIV-7, §6.1 fonts |
-| DevBox charges nothing, S6 | UX-15, FR-65, FR-82 |
+| DevBox charges nothing, S6 | UX-15; FR-65 in change `003`, FR-82 in change `004` |
 | T1 account takeover | SEC-1, SEC-2, SEC-4, SEC-5, SEC-16, SEC-17 |
 | T2 cross-tenant access, S5 | SEC-8, SEC-9, NFR-9 |
 | T3 CSRF / XSS | SEC-3, SEC-6, SEC-7 |
 | T4 malicious listing | FR-8, FR-12, FR-16 – FR-18, FR-42 – FR-46 |
-| T5 malicious release image | SEC-13, SEC-14, FR-32 – FR-36, FR-61 |
-| T6 container escape | §9.3 |
-| T7 demo abuse | FR-63 – FR-67 |
-| T8 cloud access misuse | FR-80, FR-81, §10.4 |
-| T9 provisioning beyond approval | FR-82, FR-83 |
-| T10 secrets leaking | SEC-11, SEC-12, SEC-15, FR-52, FR-86 |
+| T5 malicious release image | SEC-13, SEC-14, FR-32 – FR-36; FR-61 in change `003` |
+| T6 container escape | Change `003`, runtime design |
+| T7 demo abuse | FR-63 – FR-67 in change `003` |
+| T8 cloud access misuse | FR-80, FR-81 and security additions in change `004` |
+| T9 provisioning beyond approval | FR-82, FR-83 in change `004` |
+| T10 secrets leaking | SEC-11, SEC-12, SEC-15, FR-52; FR-86 in change `004` |
 | T11 vulnerable dependencies | SEC-12 |
 | T12 prompt injection | Out of scope (Q35); no AI feature in this spec |
 | Rule 6 audit everything | SEC-10, FR-13 |

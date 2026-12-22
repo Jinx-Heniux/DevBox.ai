@@ -1570,10 +1570,10 @@ please commit
 ## #037 — Reorganise the documentation: per-change folders, SPEC as the current product, reading order, unspecced-code review rule
 
 - **Started:** 2026-12-22 12:08 CET
-- **Completed:** in progress — commit a of three (moves and the PLAN split) committed on `m0-step-harness`, not pushed; commits b and c to come
+- **Completed:** in progress — commits a (moves and the PLAN split) and b (SPEC rewrite, `DECISIONS.md`, proposed changes 003–005) committed on `m0-step-harness`, not pushed; commit c to come
 - **Agent:** Claude Code (Opus 5.5)
-- **Artifacts:** `docs/INTENT.md` → `docs/changes/000-founding/INTENT.md` (frozen, header note added); `docs/PLAN.md` → `docs/changes/001-m0-catalog-and-accounts/PLAN.md` (cut to M0); new `docs/changes/001-m0-catalog-and-accounts/INTENT.md`, `docs/changes/002-m1-packaging-self-host/INTENT.md` and `PLAN.md`
-- **Open threads:** Commit b (SPEC rewrite, `docs/DECISIONS.md`, proposed folders 003–005 for M2–M4) and commit c (`AGENTS.md`, `REVIEW.md`, `README.md`, cross-references) not started. Until c, links to `docs/INTENT.md` and `docs/PLAN.md` in `README.md`, `SPEC.md`, `SECURITY.md`, `TECH_STACK.md`, `STATUS.md` and the log header are broken. Code comments citing `PLAN.md Rn` / `§n` will be updated only in a later comment-only change, after the owner says yes; risk, test, step and §4 section numbers were kept so those citations still resolve
+- **Artifacts:** `docs/INTENT.md` → `docs/changes/000-founding/INTENT.md` (frozen, header note added); `docs/PLAN.md` → `docs/changes/001-m0-catalog-and-accounts/PLAN.md` (cut to M0); new `docs/changes/001-m0-catalog-and-accounts/INTENT.md`, `docs/changes/002-m1-packaging-self-host/INTENT.md` and `PLAN.md`; `docs/SPEC.md` rewritten as the current product (founding problem, concepts, constraints and S1–S6 in §1; M2–M4 out; open questions and decisions in §16); new `docs/DECISIONS.md`; new `docs/changes/003-m2-public-demos/INTENT.md`, `004-m3-private-cloud-instances/INTENT.md`, `005-m4-operate-at-scale/INTENT.md`
+- **Open threads:** Commit c (`AGENTS.md`, `REVIEW.md`, `README.md`, cross-references) not started. Until c, links to `docs/INTENT.md` and `docs/PLAN.md` in `README.md`, `SECURITY.md`, `TECH_STACK.md`, `STATUS.md` and the log header are broken, and `STATUS.md` still cites `SPEC.md` §15.3 and §17. In c: move the old SPEC §15.3 "documents to update once the §16 decisions are made" list into `STATUS.md`; move the founding intent's "Engineering practice" section into `AGENTS.md`. Code comments citing `PLAN.md Rn` / `§n` will be updated only in a later comment-only change, after the owner says yes; SPEC §2, §3, §6, §7, §8, §12, §13, §14 and plan risk, test, step and §4 numbers were kept so those citations still resolve
 
 ### Turn 1 — 12:08 CET — request
 
@@ -1615,4 +1615,10 @@ a. moves and the PLAN split
 b. the SPEC rewrite plus DECISIONS.md
 c. AGENTS, REVIEW, README and the cross-references
 please start the first commit: moving INTENT and splitting PLAN
+````
+
+### Turn 4 — 13:56 CET — start commit b
+
+````text
+please start commit b
 ````
