@@ -1740,3 +1740,24 @@ please push the branch and generate a Pull Request description for me instead of
 ````text
 please add the current changes to the last commit and try to push again
 ````
+
+## #040 — Resolve the `domutils` npm audit advisory
+
+- **Started:** 2026-12-23 13:55 CET
+- **Completed:** 2026-12-23 14:02 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `frontend/package.json` (`overrides`), `frontend/package-lock.json`, `docs/TECH_STACK.md` (decision row), `docs/STATUS.md`
+- **Open threads:** remove the override once `postcss-html` moves to `htmlparser2` ≥ 12; 5 moderate advisories in `@vue/test-utils`' `js-beautify` left, below the high gate
+- **Notes:** scoped override `postcss-html` → `htmlparser2` → `domutils` 4.1.2; `npm audit --audit-level=high` passes, stylelint still lints `.vue` styles, `make check-quick` passes. Committed on `m0-step-harness` and pushed
+
+### Turn 1 — 13:55 CET — request
+
+````text
+please help me with the `domutils` npm audit advisory, noted in docs/TECH_STACK.md.
+````
+
+### Turn 2 — 14:02 CET — commit and push
+
+````text
+please commit first and then push
+````
