@@ -1,4 +1,4 @@
-"""NFR-7, NFR-9 — tests run on a migrated *_test database; migrations round-trip."""
+"""NFR-7, NFR-9 — tests run on a migrated *_test database; models match the migrations."""
 
 import pytest
 from alembic import command
@@ -29,3 +29,8 @@ def test_migrations_downgrade_and_upgrade_again() -> None:
     cfg = alembic_config()
     command.downgrade(cfg, "-1")
     command.upgrade(cfg, "head")
+
+
+def test_models_match_migrations() -> None:
+    # `alembic check`: fails if the models would autogenerate a new migration (NFR-7).
+    command.check(alembic_config())

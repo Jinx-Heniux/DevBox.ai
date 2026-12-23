@@ -151,8 +151,8 @@ jobs:
       - name: Install locked dependencies (no install scripts, see .npmrc)
         run: npm ci
 
-      - name: ESLint (vue/no-v-html is an error, SEC-7)
-        run: npm run lint
+      - name: ESLint (TypeScript, Vue, accessibility, complexity ≤ 10; vue/no-v-html is an error, SEC-7)
+        run: npx eslint --max-warnings 0 .
 
       - name: Prettier
         run: npm run format:check
@@ -163,8 +163,8 @@ jobs:
       - name: vue-tsc
         run: npm run typecheck
 
-      - name: Vitest
-        run: npm test
+      - name: Vitest with coverage ≥ 80 % (lines, statements, functions, branches)
+        run: npm run test:coverage -- --allowOnly=false
 
       - name: Generated API client matches the backend OpenAPI schema (NFR-6)
         run: |

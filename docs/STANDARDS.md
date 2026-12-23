@@ -30,7 +30,7 @@ Good code in DevBox.ai is:
 
 ### Functions and modules
 
-- Prefer short functions with one purpose. If you need "and" to describe a function, split it.
+- Prefer short functions with one purpose. If you need "and" to describe a function, split it. Cyclomatic complexity is capped at 10 per function (ESLint `complexity`, ruff `C901`).
 - Return early instead of nesting conditions.
 - Keep side effects visible: a function that writes to the database, calls the network or logs should look like it does.
 - Pass dependencies in (session, viewer, clock, settings) rather than reaching for globals. This keeps code testable without patching.
@@ -122,5 +122,5 @@ Review flags every one of these, however small the change. Most also break a rul
 - [ ] Names read well; functions are short and focused; comments explain why.
 - [ ] No dead code, debug output or unexplained suppressions.
 - [ ] Tests cover the behaviour, including failure and cross-tenant cases where relevant.
-- [ ] `make test` and every quality gate in `TECH_STACK.md` §7 pass.
+- [ ] `make check` passes (every quality gate in `TECH_STACK.md` §7, including complexity ≤ 10 per function and the coverage floors).
 - [ ] `SPEC.md`, `SECURITY.md` and `TECH_STACK.md` are updated in the same change if it affects them.

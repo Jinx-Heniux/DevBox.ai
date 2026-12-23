@@ -1678,3 +1678,65 @@ yes, add those references
 ### Turn 3 — 12:15 CET — commit
 
 yes, commit them
+
+## #039 — `make check`, `make check-quick` and `make format`: one local entry point for every quality gate
+
+- **Started:** 2026-12-23 13:02 CET
+- **Completed:** 2026-12-23 13:38 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `Makefile`, `scripts/secret-scan.sh` (new), `.github/workflows/ci.yml`, `frontend/eslint.config.js`, `frontend/vite.config.ts`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/components/markdown/render.ts`, `frontend/src/pages/MarketplacePage.vue`, `frontend/tests/helpers.ts` (new), `frontend/tests/pages.test.ts` (new), `frontend/tests/shell.test.ts` (new), `backend/pyproject.toml`, `backend/tests/test_db_harness.py`, `AGENTS.md`, `README.md`, `docs/TECH_STACK.md`, `docs/STANDARDS.md`, `docs/STATUS.md`
+- **Open threads:** `npm audit --audit-level=high` fails on a pre-existing dev-only advisory (`postcss-html` → `htmlparser2` → `domutils`, no upstream fix), so the CI frontend job fails on `main` too; kept out of `make check`, in `make audit`. Committed on `m0-step-harness` and pushed. The first push failed on authentication ("No anonymous write access"); the record of that failure was amended into the last commit and the push retried. PR description drafted for the owner, who opens the PR
+- **Notes:** `make check` passes in full (Vitest 109, pytest 202, Playwright 47). The new tests found a real accessibility bug: Previous/Next pagination links were marked `aria-current="page"`. Each gate was shown to fail on a planted bad input
+
+### Turn 1 — 13:02 CET — request
+
+````text
+Please analyze my current project and add appropriate checks.
+Below, I will provide an example. Please analyze this example, and if there are any errors or parts that do not match my project, modify them accordingly. For instance, my project does not use React, yet the example mentions React Hooks; also, regarding testing, my project does not use npm test as mentioned in the example, but rather a series of make-related commands. Please make reasonable adjustments for these differences. Additionally, based on your knowledge and experience, please improve and refine the example below—for example, regarding the maximum cyclomatic complexity per function, test coverage, and so on.
+The example is as follows:
+`````
+Add `make check`, which runs all of these and fails if any of them fails:
+- Prettier and ESLint for the frontend, using the recommended TypeScript, React Hooks, and accessibility rules
+- `ruff format` and `ruff check` for the backend
+- A maximum cyclomatic complexity of 15 per function, using ESLint's `complexity` rule and ruff's `C901` rule
+- `tsc` for the frontend and `ty` for the backend
+- `gitleaks` across the repo, allowing the git-ignored `.env`
+- `npm test`, with unit test coverage of at least 80%
+Add `make check:quick`, which runs the same checks without the end-to-end tests. Add `make format` to fix the formatting. Fix what the checks find, without weakening any rule. If a rule doesn't suit this project, ask me first.
+`````
+````
+
+### Turn 2 — 13:10 CET — four decisions on the checks
+
+**Context — questions asked by the agent before building:**
+- Backend type checker: keep mypy strict ✅ chosen · switch to `ty` ❌ declined · run both ❌ declined
+- Complexity limit: 10 ✅ chosen · 15 as in the example ❌ declined
+- Frontend coverage: 80 % on all four metrics for the whole of `src/` ✅ chosen · 80 % on logic only (lib, components, api) ❌ declined · 80 % lines and 70 % branches ❌ declined
+- Accessibility lint `eslint-plugin-vuejs-accessibility`: add it ✅ chosen · skip it ❌ declined
+
+Answered: Keep mypy strict · 10 · 80% everywhere · Add it
+
+### Turn 3 — 13:15 CET — one accessibility rule
+
+**Context — `vuejs-accessibility/label-has-for` flagged the search labels in `HomePage.vue` and `MarketplacePage.vue`, which already use `for`/id:**
+- Accept either `for`/id or nesting ✅ chosen
+- Change the markup to wrap each input in its label ❌ declined
+- Turn the rule off ❌ declined
+
+Answered: Accept either form
+
+### Turn 4 — 13:31 CET — commit
+
+please commit
+
+### Turn 5 — 13:38 CET — push; draft the PR description, owner opens the PR
+
+````text
+please push the branch and generate a Pull Request description for me instead of creating a PR, I'll create it on the GitHub by myself.
+````
+
+### Turn 6 — 13:44 CET — amend and push again
+
+````text
+please add the current changes to the last commit and try to push again
+````

@@ -28,6 +28,11 @@ export default defineConfig({
     environment: 'jsdom',
     include: ['tests/**/*.test.ts'],
     restoreMocks: true,
-    coverage: { include: ['src/**'], exclude: ['src/api/schema.d.ts'] },
+    coverage: {
+      include: ['src/**'],
+      exclude: ['src/api/schema.d.ts'],
+      // Unit-test floor for the whole of src/ (TECH_STACK.md §7). Raise it, never lower it.
+      thresholds: { lines: 80, statements: 80, functions: 80, branches: 80 },
+    },
   },
 });

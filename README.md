@@ -85,6 +85,15 @@ make test                         # parts: make test-unit · make test-backend �
 
 A test marked `.only` fails `make test`, so it always runs every test; `npx vitest` and `npx playwright test` still allow `.only` while you work.
 
+Every quality gate (lint, format, complexity, types, secret scan, coverage, API client drift) plus the end-to-end tests, from the repo root. Needs Docker running, for gitleaks:
+
+```bash
+make check                        # everything; run before you call work done
+make check-quick                  # the same without end-to-end tests (also: make check:quick)
+make format                       # fix formatting (Prettier, ruff)
+make audit                        # dependency audits (pip-audit, npm audit), as CI runs them
+```
+
 The full "clone to running stack" guide is completed at the end of M0 (`SPEC.md` §7.4).
 
 ## Reporting a security issue
