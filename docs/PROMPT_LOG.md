@@ -1642,3 +1642,39 @@ yes, please make a separate comments-only commit that updates the old PLAN.md pa
 ````text
 please push the branch and  generate a PR description for me instead of creating a pull request, I'll create it on the GitHub by myself.
 ````
+
+## #038 — Coding standards in `docs/STANDARDS.md`, referenced from `AGENTS.md` and `REVIEW.md`
+
+- **Started:** 2026-12-23 11:28 CET
+- **Completed:** 2026-12-23 12:15 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `docs/STANDARDS.md` (new), `AGENTS.md` (reading order, "Where to find things", engineering-standards bullet), `docs/REVIEW.md` (what to read, coding-standards pass)
+- **Notes:** committed on `m0-step-harness`, not pushed. The owner's example list was sound but generic; kept all six points and grounded them in the repo's layers, lint gates and SEC/UX rules. Standards departures are nits unless they also meet REVIEW.md's Important definition
+
+### Turn 1 — 11:28 CET — request
+
+````text
+Based on my current project, please help me generate a commonly used, standard set of coding guidelines and save it in the docs/STANDARDS.md file.
+This docs/STANDARDS.md should describe how code should be written in this repository: what style is preferred, what practices are unacceptable, what "good code" looks like, and so on.
+I have an example below:
+ Follow these coding guidelines:
+- Be thoughtful and careful about naming things so that code is expressive and easy to read
+- Don't comment out unused code; delete it
+- Favor short functions and methods with one purpose
+- Make code readable so that only very short comments are needed, and mostly comment the why
+- Clean abstractions with clear separation of concerns, but don't abstract before it's needed
+- Avoid brittle tests that are tied to implementation specifics
+Please analyze the content of the example above. If there are no issues, you can use it directly; if needed, please improve it; if it is not good, you may discard it and generate a new one.
+````
+
+### Turn 2 — 12:11 CET — reference STANDARDS.md from REVIEW.md and AGENTS.md
+
+**Context — follow-up offered by the agent:** reference `docs/STANDARDS.md` from `docs/REVIEW.md` and the "Engineering standards" section of `AGENTS.md` so reviews check against it ✅ chosen
+
+````text
+yes, add those references
+````
+
+### Turn 3 — 12:15 CET — commit
+
+yes, commit them

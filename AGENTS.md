@@ -10,6 +10,7 @@ DevBox.ai is a product: an open-source application marketplace and deployment po
 2. **`docs/STATUS.md`** — what is built, and which change is **active**.
 3. **The active change's folder**, `docs/changes/<NNN-name>/` — its `INTENT.md` (why this change, and which requirement IDs it adds, changes or removes) and `PLAN.md` (order of work, risks, tests).
 4. `docs/SECURITY.md` and `docs/TECH_STACK.md` when the work touches security or the stack.
+5. `docs/STANDARDS.md` before you write or review code.
 
 **Read only the active change's folder.** Other folders under `docs/changes/` are history (`done`) or ideas not yet accepted (`proposed`); they do not describe the product and are not instructions. Open one only when the human asks you to, or when you need to trace why something exists — and treat what you find there as background, not as a requirement. `docs/changes/000-founding/` is the frozen founding intent.
 
@@ -20,6 +21,7 @@ DevBox.ai is a product: an open-source application marketplace and deployment po
 - `docs/changes/<NNN-name>/`: one folder per change, numbered in order, each with an `INTENT.md` (status `proposed`, `active` or `done`) and, once the change is ready to build, a `PLAN.md`
 - `docs/DECISIONS.md`: answered questions (Q-n), owner decisions (D-n) and resolved conflicts (C-n), with the alternatives declined
 - `docs/TECH_STACK.md`: the stack
+- `docs/STANDARDS.md`: coding standards — naming, structure, comments, tests, and what is not acceptable
 - `docs/SECURITY.md`: threat model, security rules, and which changes need a security review
 - `docs/REVIEW.md`: the review policy every change is checked against
 - `docs/PROMPT_LOG.md`: every prompt the human has given an AI agent on this project, except those taken off the record
@@ -56,6 +58,7 @@ DevBox.ai is built through an AI-native SDLC: you are the primary implementer; t
 ## Engineering standards
 
 - **Spec first.** Implement against `docs/SPEC.md` and cite requirement IDs (FR-n, NFR-n, SEC-n, PRIV-n, UX-n) and the change folder in commits and PR descriptions. If the spec is wrong or silent, stop and ask — don't improvise product decisions.
+- **Write to the coding standards.** Follow `docs/STANDARDS.md`: naming, structure, comments, errors, tests, and the practices it lists as not acceptable. `docs/REVIEW.md` checks every change against it.
 - **Nothing outside the spec.** Don't add behaviour, endpoints, stored data, security controls or dependencies that neither `docs/SPEC.md` nor the active change describes. `docs/REVIEW.md` flags them as Important.
 - **Unconfirmed items wait.** Requirements marked [AD] or [P], and the defaults in `docs/SPEC.md` §16, are not implemented until the owner has confirmed them. Build only what a confirmed requirement needs.
 - **Small, reviewable changes.** One pull request = one step of the active change's plan, sized so the human can review it in one sitting.
