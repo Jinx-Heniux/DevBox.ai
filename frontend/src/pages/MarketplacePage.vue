@@ -202,7 +202,13 @@ function pageLink(page: number) {
     <nav v-if="lastPage > 1" class="pagination" aria-label="Pages">
       <ul>
         <li>
-          <RouterLink v-if="state.page > 1" class="page-link" :to="pageLink(state.page - 1)"
+          <!-- RouterLink marks any link to the same path as the current page, ignoring the query,
+               so Previous and Next opt out explicitly. -->
+          <RouterLink
+            v-if="state.page > 1"
+            class="page-link"
+            :to="pageLink(state.page - 1)"
+            :aria-current="undefined"
             >Previous</RouterLink
           >
         </li>
@@ -217,7 +223,11 @@ function pageLink(page: number) {
           >
         </li>
         <li>
-          <RouterLink v-if="state.page < lastPage" class="page-link" :to="pageLink(state.page + 1)"
+          <RouterLink
+            v-if="state.page < lastPage"
+            class="page-link"
+            :to="pageLink(state.page + 1)"
+            :aria-current="undefined"
             >Next</RouterLink
           >
         </li>

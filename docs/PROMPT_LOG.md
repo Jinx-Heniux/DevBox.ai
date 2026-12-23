@@ -1642,3 +1642,122 @@ yes, please make a separate comments-only commit that updates the old PLAN.md pa
 ````text
 please push the branch and  generate a PR description for me instead of creating a pull request, I'll create it on the GitHub by myself.
 ````
+
+## #038 — Coding standards in `docs/STANDARDS.md`, referenced from `AGENTS.md` and `REVIEW.md`
+
+- **Started:** 2026-12-23 11:28 CET
+- **Completed:** 2026-12-23 12:15 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `docs/STANDARDS.md` (new), `AGENTS.md` (reading order, "Where to find things", engineering-standards bullet), `docs/REVIEW.md` (what to read, coding-standards pass)
+- **Notes:** committed on `m0-step-harness`, not pushed. The owner's example list was sound but generic; kept all six points and grounded them in the repo's layers, lint gates and SEC/UX rules. Standards departures are nits unless they also meet REVIEW.md's Important definition
+
+### Turn 1 — 11:28 CET — request
+
+````text
+Based on my current project, please help me generate a commonly used, standard set of coding guidelines and save it in the docs/STANDARDS.md file.
+This docs/STANDARDS.md should describe how code should be written in this repository: what style is preferred, what practices are unacceptable, what "good code" looks like, and so on.
+I have an example below:
+ Follow these coding guidelines:
+- Be thoughtful and careful about naming things so that code is expressive and easy to read
+- Don't comment out unused code; delete it
+- Favor short functions and methods with one purpose
+- Make code readable so that only very short comments are needed, and mostly comment the why
+- Clean abstractions with clear separation of concerns, but don't abstract before it's needed
+- Avoid brittle tests that are tied to implementation specifics
+Please analyze the content of the example above. If there are no issues, you can use it directly; if needed, please improve it; if it is not good, you may discard it and generate a new one.
+````
+
+### Turn 2 — 12:11 CET — reference STANDARDS.md from REVIEW.md and AGENTS.md
+
+**Context — follow-up offered by the agent:** reference `docs/STANDARDS.md` from `docs/REVIEW.md` and the "Engineering standards" section of `AGENTS.md` so reviews check against it ✅ chosen
+
+````text
+yes, add those references
+````
+
+### Turn 3 — 12:15 CET — commit
+
+yes, commit them
+
+## #039 — `make check`, `make check-quick` and `make format`: one local entry point for every quality gate
+
+- **Started:** 2026-12-23 13:02 CET
+- **Completed:** 2026-12-23 13:38 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `Makefile`, `scripts/secret-scan.sh` (new), `.github/workflows/ci.yml`, `frontend/eslint.config.js`, `frontend/vite.config.ts`, `frontend/package.json`, `frontend/package-lock.json`, `frontend/src/components/markdown/render.ts`, `frontend/src/pages/MarketplacePage.vue`, `frontend/tests/helpers.ts` (new), `frontend/tests/pages.test.ts` (new), `frontend/tests/shell.test.ts` (new), `backend/pyproject.toml`, `backend/tests/test_db_harness.py`, `AGENTS.md`, `README.md`, `docs/TECH_STACK.md`, `docs/STANDARDS.md`, `docs/STATUS.md`
+- **Open threads:** `npm audit --audit-level=high` fails on a pre-existing dev-only advisory (`postcss-html` → `htmlparser2` → `domutils`, no upstream fix), so the CI frontend job fails on `main` too; kept out of `make check`, in `make audit`. Committed on `m0-step-harness` and pushed. The first push failed on authentication ("No anonymous write access"); the record of that failure was amended into the last commit and the push retried. PR description drafted for the owner, who opens the PR
+- **Notes:** `make check` passes in full (Vitest 109, pytest 202, Playwright 47). The new tests found a real accessibility bug: Previous/Next pagination links were marked `aria-current="page"`. Each gate was shown to fail on a planted bad input
+
+### Turn 1 — 13:02 CET — request
+
+````text
+Please analyze my current project and add appropriate checks.
+Below, I will provide an example. Please analyze this example, and if there are any errors or parts that do not match my project, modify them accordingly. For instance, my project does not use React, yet the example mentions React Hooks; also, regarding testing, my project does not use npm test as mentioned in the example, but rather a series of make-related commands. Please make reasonable adjustments for these differences. Additionally, based on your knowledge and experience, please improve and refine the example below—for example, regarding the maximum cyclomatic complexity per function, test coverage, and so on.
+The example is as follows:
+`````
+Add `make check`, which runs all of these and fails if any of them fails:
+- Prettier and ESLint for the frontend, using the recommended TypeScript, React Hooks, and accessibility rules
+- `ruff format` and `ruff check` for the backend
+- A maximum cyclomatic complexity of 15 per function, using ESLint's `complexity` rule and ruff's `C901` rule
+- `tsc` for the frontend and `ty` for the backend
+- `gitleaks` across the repo, allowing the git-ignored `.env`
+- `npm test`, with unit test coverage of at least 80%
+Add `make check:quick`, which runs the same checks without the end-to-end tests. Add `make format` to fix the formatting. Fix what the checks find, without weakening any rule. If a rule doesn't suit this project, ask me first.
+`````
+````
+
+### Turn 2 — 13:10 CET — four decisions on the checks
+
+**Context — questions asked by the agent before building:**
+- Backend type checker: keep mypy strict ✅ chosen · switch to `ty` ❌ declined · run both ❌ declined
+- Complexity limit: 10 ✅ chosen · 15 as in the example ❌ declined
+- Frontend coverage: 80 % on all four metrics for the whole of `src/` ✅ chosen · 80 % on logic only (lib, components, api) ❌ declined · 80 % lines and 70 % branches ❌ declined
+- Accessibility lint `eslint-plugin-vuejs-accessibility`: add it ✅ chosen · skip it ❌ declined
+
+Answered: Keep mypy strict · 10 · 80% everywhere · Add it
+
+### Turn 3 — 13:15 CET — one accessibility rule
+
+**Context — `vuejs-accessibility/label-has-for` flagged the search labels in `HomePage.vue` and `MarketplacePage.vue`, which already use `for`/id:**
+- Accept either `for`/id or nesting ✅ chosen
+- Change the markup to wrap each input in its label ❌ declined
+- Turn the rule off ❌ declined
+
+Answered: Accept either form
+
+### Turn 4 — 13:31 CET — commit
+
+please commit
+
+### Turn 5 — 13:38 CET — push; draft the PR description, owner opens the PR
+
+````text
+please push the branch and generate a Pull Request description for me instead of creating a PR, I'll create it on the GitHub by myself.
+````
+
+### Turn 6 — 13:44 CET — amend and push again
+
+````text
+please add the current changes to the last commit and try to push again
+````
+
+## #040 — Resolve the `domutils` npm audit advisory
+
+- **Started:** 2026-12-23 13:55 CET
+- **Completed:** 2026-12-23 14:02 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `frontend/package.json` (`overrides`), `frontend/package-lock.json`, `docs/TECH_STACK.md` (decision row), `docs/STATUS.md`
+- **Open threads:** remove the override once `postcss-html` moves to `htmlparser2` ≥ 12; 5 moderate advisories in `@vue/test-utils`' `js-beautify` left, below the high gate
+- **Notes:** scoped override `postcss-html` → `htmlparser2` → `domutils` 4.1.2; `npm audit --audit-level=high` passes, stylelint still lints `.vue` styles, `make check-quick` passes. Committed on `m0-step-harness` and pushed
+
+### Turn 1 — 13:55 CET — request
+
+````text
+please help me with the `domutils` npm audit advisory, noted in docs/TECH_STACK.md.
+````
+
+### Turn 2 — 14:02 CET — commit and push
+
+````text
+please commit first and then push
+````

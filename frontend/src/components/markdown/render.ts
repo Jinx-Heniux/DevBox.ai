@@ -52,10 +52,70 @@ interface Frame {
   children: VNodeArrayChildren;
 }
 
-function linkNode(href: string | null, children: VNodeArrayChildren): VNode | VNodeArrayChildren {
+type Rendered = VNode | string | VNodeArrayChildren;
+
+function linkNode(href: string | null, children: VNodeArrayChildren): Rendered {
   if (href === null) return children;
   if (href.startsWith('mailto:')) return h('a', { href }, children);
   return h(ExternalLink, { href }, () => children);
+}
+
+function append(frame: Frame, node: Rendered): void {
+  if (Array.isArray(node)) frame.children.push(...node);
+  else frame.children.push(node);
+}
+
+/** Attributes come only from this function, never copied from the token. */
+function frameAttrs(base: string, token: Token): Record<string, string> {
+  if (base === 'ordered_list') {
+    const start = token.attrGet('start');
+    return start && /^\d{1,6}$/.test(start) ? { start } : {};
+  }
+  if (base === 'link') return { href: safeHref(token.attrGet('href')) ?? '' };
+  return {};
+}
+
+function openFrame(token: Token): Frame {
+  const base = token.type.slice(0, -'_open'.length);
+  const tag = base === 'heading' ? clampHeading(token.tag) : (ELEMENTS[base] ?? null);
+  return { type: base, tag, attrs: frameAttrs(base, token), children: [] };
+}
+
+function closeFrame(frame: Frame): Rendered {
+  if (frame.type === 'link') return linkNode(frame.attrs.href || null, frame.children);
+  if (frame.tag === null) return frame.children; // not allowlisted: keep only the text
+  return h(frame.tag, frame.attrs, frame.children);
+}
+
+function imageNode(token: Token): Rendered {
+  // C-5: no third-party images; an image becomes a link to it, labelled with its alt text.
+  const href = safeHref(token.attrGet('src'));
+  const label = token.content || token.attrGet('src') || 'image';
+  return linkNode(href, [label]);
+}
+
+/** A token with no open/close pair. `null` drops it: html_block / html_inline cannot occur
+ * with html:false, and hr and anything else unknown is dropped. */
+function leafNode(token: Token): Rendered | null {
+  switch (token.type) {
+    case 'inline':
+      return build(token.children ?? []);
+    case 'text':
+      return token.content;
+    case 'softbreak':
+      return '\n';
+    case 'hardbreak':
+      return h('br');
+    case 'code_inline':
+      return h('code', token.content);
+    case 'fence':
+    case 'code_block':
+      return h('pre', [h('code', token.content)]);
+    case 'image':
+      return imageNode(token);
+    default:
+      return null;
+  }
 }
 
 function build(tokens: Token[]): VNodeArrayChildren {
@@ -64,65 +124,15 @@ function build(tokens: Token[]): VNodeArrayChildren {
   const top = (): Frame => stack[stack.length - 1] as Frame;
 
   for (const token of tokens) {
-    const { type } = token;
-    if (type.endsWith('_open')) {
-      const base = type.slice(0, -'_open'.length);
-      let tag: string | null = ELEMENTS[base] ?? null;
-      const attrs: Record<string, string> = {};
-      if (base === 'heading') tag = clampHeading(token.tag);
-      if (base === 'ordered_list') {
-        const start = token.attrGet('start');
-        if (start && /^\d{1,6}$/.test(start)) attrs.start = start;
-      }
-      if (base === 'link') attrs.href = safeHref(token.attrGet('href')) ?? '';
-      stack.push({ type: base, tag, attrs, children: [] });
-      continue;
-    }
-    if (type.endsWith('_close')) {
+    if (token.type.endsWith('_open')) {
+      stack.push(openFrame(token));
+    } else if (token.type.endsWith('_close')) {
       const frame = stack.pop();
       if (!frame || stack.length === 0) throw new Error('unbalanced Markdown tokens');
-      let node: VNode | VNodeArrayChildren;
-      if (frame.type === 'link') node = linkNode(frame.attrs.href || null, frame.children);
-      else if (frame.tag === null)
-        node = frame.children; // not allowlisted: keep only the text
-      else node = h(frame.tag, frame.attrs, frame.children);
-      if (Array.isArray(node)) top().children.push(...node);
-      else top().children.push(node);
-      continue;
-    }
-    switch (type) {
-      case 'inline':
-        top().children.push(...build(token.children ?? []));
-        break;
-      case 'text':
-        top().children.push(token.content);
-        break;
-      case 'softbreak':
-        top().children.push('\n');
-        break;
-      case 'hardbreak':
-        top().children.push(h('br'));
-        break;
-      case 'code_inline':
-        top().children.push(h('code', token.content));
-        break;
-      case 'fence':
-      case 'code_block':
-        top().children.push(h('pre', [h('code', token.content)]));
-        break;
-      case 'image': {
-        // C-5: no third-party images; an image becomes a link to it, labelled with its alt text.
-        const href = safeHref(token.attrGet('src'));
-        const label = token.content || token.attrGet('src') || 'image';
-        const node = linkNode(href, [label]);
-        if (Array.isArray(node)) top().children.push(...node);
-        else top().children.push(node);
-        break;
-      }
-      // html_block / html_inline cannot occur with html:false; hr and anything else unknown
-      // is dropped.
-      default:
-        break;
+      append(top(), closeFrame(frame));
+    } else {
+      const node = leafNode(token);
+      if (node !== null) append(top(), node);
     }
   }
   return root.children;
