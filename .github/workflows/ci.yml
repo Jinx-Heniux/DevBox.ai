@@ -1,6 +1,11 @@
 # CI quality gates (TECH_STACK.md §7). Jobs are added in the same change that adds the code
 # they check (docs/changes/001-m0-catalog-and-accounts/PLAN.md §2, phase 1).
 #
+# Every gate is defined once, in the repo-root Makefile, and the steps below call those targets,
+# so `make check` locally and CI run the same commands. This file adds only what is CI's own:
+# runners, service containers, installs, the production build, the commit-subject check and the
+# compose validation. Jobs run in parallel so each failure shows under its own name.
+#
 # Supply chain: third-party actions and images are pinned to a full commit SHA or
 # image digest, never a moving tag (SECURITY.md T11). The workflow token is read-only.
 
@@ -10,6 +15,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # Run on any branch by hand (Actions → CI → Run workflow), e.g. before opening a PR.
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -30,12 +37,39 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Scan every commit for secrets
-        # gitleaks v8.30.1. --redact keeps any finding's value out of the CI log.
-        run: >
-          docker run --rm -v "$PWD:/repo" -w /repo
-          zricethezav/gitleaks@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
-          git /repo --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1
+      - name: Scan every commit and the checked-out tree for secrets
+        # scripts/secret-scan.sh: the pinned gitleaks image; --redact keeps any finding's value
+        # out of the CI log.
+        run: make secrets
+
+  hygiene:
+    name: Repo hygiene (hook tests, commit subjects)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out full history
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Coding-agent hook tests (.claude/hooks)
+        run: make test-hooks
+
+      - name: Every commit subject in the PR starts with its prompt-log entry ("#NNN — ")
+        # The same check as the lefthook commit-msg hook, for commits made where lefthook did not
+        # run. Merge commits are let through, as the hook does.
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          failed=0
+          for sha in $(git rev-list --no-merges "$BASE_SHA..$HEAD_SHA"); do
+            git log -1 --format=%B "$sha" > "$RUNNER_TEMP/commit-msg"
+            scripts/check-commit-msg.sh "$RUNNER_TEMP/commit-msg" || { echo "  in $sha" >&2; failed=1; }
+          done
+          exit "$failed"
 
   compose:
     name: Local stack config
@@ -62,12 +96,9 @@ jobs:
         run: docker compose down -v
 
   backend:
-    name: Backend (lint, types, migrations, tests, audit)
+    name: Backend (lint, types, tests with migrations, audit)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: backend
     services:
       postgres:
         # Same image and digest as compose.yaml (PostgreSQL 17.12).
@@ -96,40 +127,27 @@ jobs:
           version: "0.13.15"
 
       - name: Install Python and locked dependencies
+        working-directory: backend
         run: uv sync --locked
 
-      - name: Ruff lint
-        run: uv run ruff check .
-
-      - name: Ruff format
-        run: uv run ruff format --check .
+      - name: Ruff format and lint (complexity ≤ 10)
+        run: make lint-backend
 
       - name: mypy (strict)
-        run: uv run mypy
+        run: make typecheck-backend
 
-      - name: Migrations — models match, and upgrade → downgrade -1 → upgrade (NFR-7)
-        run: |
-          uv run alembic upgrade head
-          uv run alembic check
-          uv run alembic downgrade -1
-          uv run alembic upgrade head
-
-      - name: Tests with coverage
-        run: uv run pytest --cov --cov-report=term-missing
-
-      - name: Coverage gate — services/ at least 85 % (NFR-9; auth/ joins in step 7)
-        run: uv run coverage report --include='app/services/*' --fail-under=85
+      - name: Tests with coverage ≥ 85 % on services/ (NFR-9; auth/ joins in step 7)
+        # The tests include alembic check and the upgrade → downgrade -1 → upgrade round trip on
+        # a freshly migrated <db>_test database (NFR-7, tests/test_db_harness.py).
+        run: make coverage-backend
 
       - name: Dependency audit (pip-audit)
-        run: uv run pip-audit --strict --progress-spinner off
+        run: make audit-backend
 
   frontend:
     name: Frontend (lint, format, types, unit tests, client drift, build, audit)
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -149,33 +167,28 @@ jobs:
           version: "0.13.15"
 
       - name: Install locked dependencies (no install scripts, see .npmrc)
-        run: npm ci
+        run: |
+          (cd frontend && npm ci)
+          (cd backend && uv sync --locked)
 
-      - name: ESLint (TypeScript, Vue, accessibility, complexity ≤ 10; vue/no-v-html is an error, SEC-7)
-        run: npx eslint --max-warnings 0 .
-
-      - name: Prettier
-        run: npm run format:check
-
-      - name: stylelint (no raw colours outside tokens.css)
-        run: npm run lint:css
+      - name: ESLint (TypeScript, Vue, accessibility, complexity ≤ 10; vue/no-v-html is an error, SEC-7), Prettier, stylelint (no raw colours outside tokens.css)
+        run: make lint-frontend
 
       - name: vue-tsc
-        run: npm run typecheck
+        run: make typecheck-frontend
 
       - name: Vitest with coverage ≥ 80 % (lines, statements, functions, branches)
-        run: npm run test:coverage -- --allowOnly=false
+        run: make coverage-unit
 
       - name: Generated API client matches the backend OpenAPI schema (NFR-6)
-        run: |
-          (cd ../backend && uv sync --locked)
-          npm run api:check
+        run: make api-check
 
       - name: Production build
+        working-directory: frontend
         run: npx vite build
 
       - name: Dependency audit (npm audit, high and critical)
-        run: npm audit --audit-level=high
+        run: make audit-frontend
 
   e2e:
     name: End-to-end (Playwright + axe, light and dark)
@@ -198,9 +211,6 @@ jobs:
     env:
       # The e2e database is <db>_e2e, created and seeded by backend/scripts/e2e_db.py.
       DATABASE_URL: postgresql+asyncpg://devbox:ci-only-not-a-secret@127.0.0.1:5432/devbox
-    defaults:
-      run:
-        working-directory: frontend
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -221,14 +231,15 @@ jobs:
 
       - name: Install dependencies
         run: |
-          npm ci
-          (cd ../backend && uv sync --locked)
+          (cd frontend && npm ci)
+          (cd backend && uv sync --locked)
 
       - name: Install Chromium for Playwright
+        working-directory: frontend
         run: npx playwright install --with-deps chromium
 
-      - name: Build, then run the specs against the backend serving the build
-        run: npm run e2e
+      - name: Build, then run the specs against the backend serving the build (.only refused)
+        run: make test-e2e
 
       - name: Keep the report when a spec fails
         if: failure()
