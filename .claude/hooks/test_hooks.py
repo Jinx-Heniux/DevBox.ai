@@ -1,0 +1,209 @@
+"""Tests for the coding-agent hooks. Run: python3 -m unittest discover -s .claude/hooks
+
+Each hook runs as Claude Code runs it: a subprocess fed the hook's JSON input on stdin.
+"""
+
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from typing import Any
+
+HOOKS = Path(__file__).resolve().parent
+
+
+def run_hook(script: str, event: dict[str, Any], cwd: Path | None = None) -> dict[str, Any] | None:
+    env = {**os.environ, "CLAUDE_PROJECT_DIR": str(cwd or HOOKS.parent.parent)}
+    result = subprocess.run(
+        [sys.executable, str(HOOKS / script)],
+        input=json.dumps(event),
+        capture_output=True,
+        text=True,
+        cwd=cwd,
+        env=env,
+        check=True,
+    )
+    return json.loads(result.stdout) if result.stdout.strip() else None
+
+
+def decision(script: str, tool: str, tool_input: dict[str, Any]) -> str | None:
+    event = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input}
+    output = run_hook(script, event)
+    return output["hookSpecificOutput"]["permissionDecision"] if output else None
+
+
+class ProtectEnvTest(unittest.TestCase):
+    def test_denies_file_tools_on_env_files(self) -> None:
+        for tool in ("Read", "Edit", "Write", "MultiEdit"):
+            for path in ("/repo/.env", "/repo/backend/.env", "/repo/.env.local"):
+                with self.subTest(tool=tool, path=path):
+                    self.assertEqual(decision("protect_env.py", tool, {"file_path": path}), "deny")
+
+    def test_allows_env_example_and_lookalikes(self) -> None:
+        for path in (
+            "/repo/.env.example",
+            "/repo/env.py",
+            "/repo/.envrc",
+            "/repo/app/.environment",
+        ):
+            with self.subTest(path=path):
+                self.assertIsNone(decision("protect_env.py", "Edit", {"file_path": path}))
+
+    def test_denies_bash_commands_naming_env(self) -> None:
+        for command in (
+            "cat .env",
+            "echo X=1 >> .env",
+            "sed -i 's/a/b/' backend/.env",
+            "cp .env.example .env",
+            "grep KEY ./.env.local",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(decision("protect_env.py", "Bash", {"command": command}), "deny")
+
+    def test_allows_bash_commands_without_env(self) -> None:
+        for command in ("cat .env.example", "git status", "uv run python -m app.environment"):
+            with self.subTest(command=command):
+                self.assertIsNone(decision("protect_env.py", "Bash", {"command": command}))
+
+
+class BashGuardTest(unittest.TestCase):
+    def assert_decision(self, expected: str | None, commands: list[str]) -> None:
+        for command in commands:
+            with self.subTest(command=command):
+                self.assertEqual(decision("bash_guard.py", "Bash", {"command": command}), expected)
+
+    def test_denies_force_push_hook_skipping_and_merging(self) -> None:
+        self.assert_decision(
+            "deny",
+            [
+                "git push --force",
+                "git push -f origin feature",
+                "git push --force-with-lease",
+                "git push origin +feature",
+                "git push origin main",
+                "git push origin HEAD:main",
+                "git commit --no-verify -m 'x'",
+                "git commit -n -m 'x'",
+                "git commit -anm 'x'",
+                "LEFTHOOK=0 git commit -m 'x'",
+                "git -c core.hooksPath=/dev/null commit -m x",
+                "git config core.hooksPath /dev/null",
+                "gh pr merge 12 --squash",
+            ],
+        )
+
+    def test_asks_before_infrastructure_and_data_loss(self) -> None:
+        self.assert_decision(
+            "ask",
+            [
+                "tofu apply",
+                "terraform destroy -auto-approve",
+                "aws s3 ls",
+                "gcloud compute instances list",
+                "docker volume rm devbox_pgdata",
+                "docker compose down -v",
+                "docker compose down --volumes",
+                "docker system prune -a",
+                "uv run alembic downgrade -1",
+                "dropdb devbox",
+                "psql -c 'DROP TABLE apps'",
+            ],
+        )
+
+    def test_allows_everyday_commands(self) -> None:
+        self.assert_decision(
+            None,
+            [
+                "git push",
+                "git push -u origin m0-step-harness",
+                "git commit -m '#041 — Add hooks'",
+                "git commit -am 'x'",
+                "git status",
+                "tofu plan",
+                "docker compose down",
+                "docker compose up -d --wait",
+                "uv run alembic upgrade head",
+                "make check-quick",
+                "grep -rn main docs/",
+                "git config core.hooksPath",
+                "git config --unset core.hooksPath",
+            ],
+        )
+
+
+class TurnGateTest(unittest.TestCase):
+    """Runs the gate against a throwaway git repo. check-quick is only reached with code changes."""
+
+    def setUp(self) -> None:
+        self.tmp = tempfile.TemporaryDirectory()
+        self.repo = Path(self.tmp.name)
+        self.session = f"test-{os.getpid()}-{id(self)}"
+        (self.repo / "docs").mkdir()
+        (self.repo / "docs" / "PROMPT_LOG.md").write_text("# Prompt Log\n")
+        for args in (
+            ["init", "-q"],
+            ["add", "."],
+            ["-c", "user.name=t", "-c", "user.email=t@example.invalid", "commit", "-qm", "init"],
+        ):
+            subprocess.run(["git", *args], cwd=self.repo, check=True)
+
+    def tearDown(self) -> None:
+        (Path(tempfile.gettempdir()) / "devbox-claude-hooks" / f"{self.session}.json").unlink(
+            missing_ok=True
+        )
+        self.tmp.cleanup()
+
+    def gate(self, event: str, **fields: Any) -> dict[str, Any] | None:
+        payload = {"hook_event_name": event, "session_id": self.session, **fields}
+        return run_hook("turn_gate.py", payload, cwd=self.repo)
+
+    def log_prompt(self) -> None:
+        with (self.repo / "docs" / "PROMPT_LOG.md").open("a") as log:
+            log.write("\n## #001 — entry\n")
+
+    def test_blocks_once_when_the_prompt_is_not_logged(self) -> None:
+        self.gate("UserPromptSubmit", prompt="please do X")
+        blocked = self.gate("Stop", stop_hook_active=False)
+        assert blocked is not None
+        self.assertEqual(blocked["decision"], "block")
+        self.assertIn("PROMPT_LOG.md", blocked["reason"])
+        self.assertIsNone(self.gate("Stop", stop_hook_active=True))
+
+    def test_lets_a_logged_prompt_stop(self) -> None:
+        self.gate("UserPromptSubmit", prompt="please do X")
+        self.log_prompt()
+        self.assertIsNone(self.gate("Stop", stop_hook_active=False))
+
+    def test_off_record_prompts_need_no_log(self) -> None:
+        for prompt in ("[off] how are you?", "log off", "log on"):
+            with self.subTest(prompt=prompt):
+                self.gate("UserPromptSubmit", prompt=prompt)
+                self.assertIsNone(self.gate("Stop", stop_hook_active=False))
+
+    def test_log_off_lasts_until_log_on_or_a_new_session(self) -> None:
+        self.gate("UserPromptSubmit", prompt="log off")
+        self.gate("UserPromptSubmit", prompt="chit-chat")
+        self.assertIsNone(self.gate("Stop", stop_hook_active=False))
+        self.gate("SessionStart", source="compact")
+        self.gate("UserPromptSubmit", prompt="work")
+        self.assertIsNotNone(self.gate("Stop", stop_hook_active=False))
+
+    def test_off_record_work_must_still_be_logged(self) -> None:
+        self.gate("UserPromptSubmit", prompt="[off] quick fix")
+        (self.repo / "fix.py").write_text("x = 1\n")
+        blocked = self.gate("Stop", stop_hook_active=False)
+        assert blocked is not None
+        self.assertIn("PROMPT_LOG.md", blocked["reason"])
+
+    def test_docs_only_changes_skip_check_quick(self) -> None:
+        self.gate("UserPromptSubmit", prompt="edit the docs")
+        self.log_prompt()
+        (self.repo / "docs" / "NOTES.md").write_text("notes\n")
+        self.assertIsNone(self.gate("Stop", stop_hook_active=False))
+
+
+if __name__ == "__main__":
+    unittest.main()

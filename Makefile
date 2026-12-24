@@ -8,14 +8,14 @@
 # npx playwright test still allow .only while you work.
 
 .PHONY: check check-quick check\:quick format lint lint-frontend lint-backend typecheck secrets \
-	coverage-unit coverage-backend audit test test-unit test-backend test-e2e
+	coverage-unit coverage-backend test-hooks audit test test-unit test-backend test-e2e
 .NOTPARALLEL:
 
 ## Every gate, then the end-to-end tests. Run before you call work done.
 check: check-quick test-e2e
 
 ## Every gate except the end-to-end tests (fast feedback while you work)
-check-quick: lint typecheck secrets coverage-unit coverage-backend
+check-quick: lint typecheck secrets coverage-unit coverage-backend test-hooks
 	cd frontend && npm run api:check
 
 ## Same as check-quick, under the name with a colon
@@ -53,6 +53,10 @@ coverage-unit:
 coverage-backend:
 	cd backend && uv run --locked pytest --cov --cov-report=term-missing:skip-covered \
 		&& uv run --locked coverage report --include='app/services/*' --fail-under=85
+
+## Tests for the coding-agent hooks in .claude/hooks (env guard, Bash guard, turn gate)
+test-hooks:
+	python3 -m unittest discover -s .claude/hooks
 
 ## Dependency audits (pip-audit, npm audit at high and above). They query live advisory
 ## databases, so their result can change without any change here; CI runs them on every PR.

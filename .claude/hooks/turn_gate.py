@@ -1,0 +1,178 @@
+#!/usr/bin/env python3
+"""Turn gate for the coding agent: the prompt log and the quick quality gates.
+
+One script, three hook events (the event name is in the hook input):
+
+SessionStart       Logging starts ON in every new, cleared or compacted session (AGENTS.md).
+UserPromptSubmit   Notes the start of a turn: whether this prompt must be logged (`[off]`,
+                   `log off` and `log on` are honoured), and a fingerprint of the prompt log,
+                   HEAD and the uncommitted code changes.
+Stop               Blocks the agent from stopping, once, when
+                   - the prompt had to be logged and docs/PROMPT_LOG.md did not change; an
+                     off-record turn that changed code or made a commit counts as work and must
+                     be logged too ("Work always gets logged");
+                   - code changed during the turn and `make check-quick` fails; the tail of its
+                     output goes back to the agent. Docs-only changes skip the check. When Docker
+                     or the local Postgres is not running, it warns and lets the agent stop.
+                   Claude Code sets stop_hook_active once a stop hook has blocked; the gate then
+                   lets the agent stop, so it can never loop.
+"""
+
+import hashlib
+import json
+import os
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+PROMPT_LOG = "docs/PROMPT_LOG.md"
+STATE_DIR = Path(tempfile.gettempdir()) / "devbox-claude-hooks"
+CHECK_TIMEOUT_SECONDS = 1100
+OUTPUT_TAIL_LINES = 60
+
+
+def run(args: list[str], root: Path, timeout: int = 30) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(
+        args, cwd=root, capture_output=True, text=True, timeout=timeout, check=False
+    )
+
+
+def sha256_of(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else "absent"
+
+
+def is_docs_only(path: str) -> bool:
+    return path.startswith("docs/") or path.endswith(".md")
+
+
+def code_changes(root: Path) -> dict[str, str]:
+    """Uncommitted changes outside the docs, as {path: content hash}."""
+    status = run(["git", "status", "--porcelain", "-z", "--untracked-files=all"], root).stdout
+    entries = [entry for entry in status.split("\0") if entry]
+    changes: dict[str, str] = {}
+    skip_next = False
+    for entry in entries:
+        if skip_next:  # the original path of a rename
+            skip_next = False
+            continue
+        code, path = entry[:2], entry[3:]
+        skip_next = "R" in code or "C" in code
+        if not is_docs_only(path):
+            changes[path] = sha256_of(root / path)
+    return changes
+
+
+def snapshot(root: Path) -> dict[str, Any]:
+    return {
+        "log": sha256_of(root / PROMPT_LOG),
+        "head": run(["git", "rev-parse", "HEAD"], root).stdout.strip(),
+        "code": code_changes(root),
+    }
+
+
+def state_path(session_id: str) -> Path:
+    safe = "".join(c for c in session_id if c.isalnum() or c in "-_") or "unknown"
+    return STATE_DIR / f"{safe}.json"
+
+
+def load_state(session_id: str) -> dict[str, Any]:
+    try:
+        loaded: dict[str, Any] = json.loads(state_path(session_id).read_text())
+        return loaded
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(session_id: str, state: dict[str, Any]) -> None:
+    STATE_DIR.mkdir(mode=0o700, exist_ok=True)
+    state_path(session_id).write_text(json.dumps(state))
+
+
+def on_session_start(event: dict[str, Any]) -> None:
+    state = load_state(event["session_id"])
+    state["logging_on"] = True
+    save_state(event["session_id"], state)
+
+
+def on_prompt(event: dict[str, Any], root: Path) -> None:
+    state = load_state(event["session_id"])
+    prompt = str(event.get("prompt", "")).strip()
+    command = prompt.lower()
+    logging_on = state.get("logging_on", True)
+    if command == "log off":
+        logging_on, must_log = False, False
+    elif command == "log on":
+        logging_on, must_log = True, False
+    else:
+        must_log = logging_on and not prompt.startswith("[off]")
+    state.update(logging_on=logging_on, must_log=must_log, start=snapshot(root))
+    save_state(event["session_id"], state)
+
+
+def services_down(root: Path) -> str | None:
+    if run(["docker", "info"], root).returncode != 0:
+        return "Docker is not running"
+    running = run(["docker", "compose", "ps", "--status", "running", "--services"], root)
+    if "postgres" not in running.stdout.split():
+        return "the local Postgres is not running (docker compose up -d --wait)"
+    return None
+
+
+def check_quick(root: Path) -> tuple[str | None, str | None]:
+    """Run make check-quick. Returns (failure for the agent, warning for the human)."""
+    reason = services_down(root)
+    if reason:
+        return None, f"Turn gate: make check-quick skipped because {reason}."
+    try:
+        result = run(["make", "check-quick"], root, timeout=CHECK_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        return f"make check-quick did not finish within {CHECK_TIMEOUT_SECONDS} s.", None
+    if result.returncode == 0:
+        return None, None
+    tail = "\n".join((result.stdout + result.stderr).splitlines()[-OUTPUT_TAIL_LINES:])
+    return f"make check-quick failed. Fix it, then finish the turn. Last lines:\n{tail}", None
+
+
+def on_stop(event: dict[str, Any], root: Path) -> None:
+    if event.get("stop_hook_active"):
+        return
+    state = load_state(event["session_id"])
+    start = state.get("start")
+    if not start:  # the gate was installed mid-session; nothing to compare against
+        return
+    now = snapshot(root)
+    did_work = now["code"] != start["code"] or now["head"] != start["head"]
+    problems: list[str] = []
+    if (state.get("must_log") or did_work) and now["log"] == start["log"]:
+        problems.append(
+            f"This prompt is not in {PROMPT_LOG} yet. Log it before you finish the turn "
+            '(AGENTS.md, "Always: log the prompt").'
+        )
+    warning = None
+    if now["code"] and now["code"] != start["code"]:
+        failure, warning = check_quick(root)
+        if failure:
+            problems.append(failure)
+    if problems:
+        notes = [*problems, warning] if warning else problems
+        print(json.dumps({"decision": "block", "reason": "\n\n".join(notes)}))
+    elif warning:
+        print(json.dumps({"systemMessage": warning}))
+
+
+def main() -> None:
+    event = json.load(sys.stdin)
+    root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or event.get("cwd") or ".")
+    name = event.get("hook_event_name")
+    if name == "SessionStart":
+        on_session_start(event)
+    elif name == "UserPromptSubmit":
+        on_prompt(event, root)
+    elif name == "Stop":
+        on_stop(event, root)
+
+
+if __name__ == "__main__":
+    main()
