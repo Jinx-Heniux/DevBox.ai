@@ -1,0 +1,56 @@
+# Git hooks, run by lefthook (docs/TECH_STACK.md §8). Install once per clone: `lefthook install`.
+# pre-commit stays quick: it formats the staged files, then lints, type-checks and scans them for
+# secrets. Tests are left to `make check-quick` and CI. Skipping a hook (--no-verify, LEFTHOOK=0)
+# is not how a failure is fixed.
+
+pre-commit:
+  piped: true # format first, so the checks see the formatted files
+  jobs:
+    - name: format
+      group:
+        parallel: true
+        jobs:
+          - name: prettier
+            root: frontend/
+            glob: "frontend/**"
+            run: npx prettier --write --ignore-unknown {staged_files}
+            stage_fixed: true
+          - name: ruff format
+            root: backend/
+            glob: "backend/**/*.py"
+            run: >-
+              uv run --locked ruff check --force-exclude --select I --fix {staged_files} &&
+              uv run --locked ruff format --force-exclude {staged_files}
+            stage_fixed: true
+
+    - name: checks
+      group:
+        parallel: true
+        jobs:
+          - name: eslint
+            root: frontend/
+            glob: "frontend/**/*.{js,mjs,cjs,ts,vue}"
+            run: npx eslint --max-warnings 0 --no-warn-ignored {staged_files}
+          - name: stylelint
+            root: frontend/
+            glob: "frontend/src/**/*.{css,vue}"
+            run: npx stylelint {staged_files}
+          - name: vue-tsc
+            root: frontend/
+            glob: "frontend/**/*.{ts,vue}"
+            run: npm run --silent typecheck
+          - name: ruff check
+            root: backend/
+            glob: "backend/**/*.py"
+            run: uv run --locked ruff check --force-exclude {staged_files}
+          - name: mypy
+            root: backend/
+            glob: "backend/**/*.py"
+            run: uv run --locked mypy
+          - name: gitleaks
+            run: scripts/secret-scan.sh --staged
+
+commit-msg:
+  jobs:
+    - name: subject format
+      run: scripts/check-commit-msg.sh {1}

@@ -94,6 +94,12 @@ make format                       # fix formatting (Prettier, ruff)
 make audit                        # dependency audits (pip-audit, npm audit), as CI runs them
 ```
 
+Git hooks: install [lefthook](https://lefthook.dev) 2.3.2 (see `docs/TECH_STACK.md` §8), then once per clone:
+
+```bash
+lefthook install                  # pre-commit: format staged files, lint, types, gitleaks · commit-msg: "#NNN — " subject
+```
+
 The full "clone to running stack" guide is completed at the end of M0 (`SPEC.md` §7.4).
 
 ## Reporting a security issue

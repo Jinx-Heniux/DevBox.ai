@@ -5,6 +5,7 @@
 #   2. the working tree as git sees it — tracked and untracked files, minus everything
 #      .gitignore excludes — so a secret is caught before it is committed. Git-ignored files
 #      such as .env are local by design and never scanned.
+# With --staged (the lefthook pre-commit hook), it scans only the changes staged for commit.
 # --redact keeps any finding's value out of the output.
 set -euo pipefail
 
@@ -16,6 +17,12 @@ gitleaks() {
   docker run --rm --user "$(id -u):$(id -g)" -v "$ROOT:/repo:ro" -v "$1:/scan:ro" -w /repo \
     "$IMAGE" "${@:2}" --config /repo/.gitleaks.toml --redact --no-banner --exit-code 1
 }
+
+if [[ "${1:-}" == "--staged" ]]; then
+  echo "gitleaks: staged changes"
+  gitleaks "$ROOT" git --pre-commit --staged /repo
+  exit 0
+fi
 
 echo "gitleaks: commit history"
 gitleaks "$ROOT" git /repo

@@ -583,7 +583,7 @@ Task 2: After I approve your plan, update the following files accordingly:
 Please present the draft updates in the terminal and ask for my confirmation before writing them to the files.
 ````
 
-### Turn 2 — 12:41 CET — plan approved, five decisions answered
+### Turn 2 — 12:49 CET — plan approved, five decisions answered
 
 **Context — plan the agent proposed:** rewrite `INTENT.md` around applications + marketplace analogy; `TECH_STACK.md` as host platform with "registered apps: any stack", contract `/api/categories` + `/api/apps`; `STATUS.md` new starting line with Phase 0 (shell + read-only catalog), Phase 1 (SQLite + registration), Phase 2 (accounts + roles), Phase 3 (first external app); superseded banner on `SPEC.md`. **Decisions offered:**
 - **1 Roles** — (a) author plays both roles, simulated ✅ chosen · (b) real multi-user accounts ⏸ deferred to Phase 2
@@ -1760,4 +1760,53 @@ please help me with the `domutils` npm audit advisory, noted in docs/TECH_STACK.
 
 ````text
 please commit first and then push
+````
+
+## #041 — Add standard git and coding-agent hooks
+
+- **Started:** 2026-12-24 12:34 CET
+- **Completed:** 2026-12-24 13:00 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `lefthook.yml`, `scripts/check-commit-msg.sh`, `scripts/secret-scan.sh` (`--staged`), `.claude/settings.json`, `.claude/hooks/` (`protect_env.py`, `bash_guard.py`, `format_file.py`, `turn_gate.py`, `test_hooks.py`), `Makefile` (`test-hooks` in `check-quick`), `AGENTS.md`, `README.md`, `docs/TECH_STACK.md` (§7, §8, decision row), `docs/SECURITY.md` (T10, rule 7), `docs/STATUS.md`
+- **Open threads:** each developer installs lefthook 2.3.2 and runs `lefthook install`; CI does not run the hook tests yet (`make check-quick` does)
+- **Notes:** G (commit-msg) added at the agent's discretion. Tested: 13 hook unit tests; lefthook pre-commit on staged badly formatted / lint-failing files (reformatted and re-staged, ruff + mypy blocked) and a real `git commit` with a generated fake token (gitleaks blocked, HEAD unchanged); commit-msg against 10 sample subjects; live in this session the Bash guard denied the agent's own commands containing `core.hooksPath`, the `.env` guard denied a Write, format-on-edit reformatted probe files; turn gate run by hand for check-quick failure, block-once, and Postgres-down warning. `make check-quick` passes. Committed on `m0-step-harness` (the commit itself passed the new pre-commit and commit-msg hooks) and pushed; PR description drafted for the owner, who opens the PR
+
+### Turn 1 — 12:34 CET — request: propose hooks, wait for approval
+
+````text
+Based on my current project, please help me add some commonly used, standard hooks.
+Below, I have an example of a prompt for adding hooks from another project. Please analyze this example, and if it is appropriate, apply it to my current project.
+Finally, based on your knowledge and experience, if necessary, please add any other commonly used, standard hooks that are relevant to my current project.
+First, list the hooks you plan to add, and ask for my confirmation before adding them. I want to review them first and will authorize you before you proceed with the implementation.
+Example for adding hooks:
+<adding-hooks-example>
+Add three hooks:
+- A lefthook pre-commit hook that formats the staged files, then runs lint, types and gitleaks. Skip the tests, so that it stays quick.
+- A hook for this coding agent that runs make check-quick when you finish a turn and sends any failure back to you to fix. It should block once and then let you stop, so it can't loop forever.
+- A hook for this coding agent that blocks any edit to .env.
+Test each one and tell me how you tested it. If this coding agent doesn't support one of these hooks, tell me.
+</adding-hooks-example>
+````
+
+### Turn 2 — 12:49 CET — approve hooks A–F, G at the agent's discretion
+
+**Context — hooks proposed by the agent:**
+- A lefthook `pre-commit`: format staged files, then lint, types, gitleaks on staged changes; no tests ✅ chosen
+- B Claude Code `Stop` → `make check-quick`, blocks once, skips docs-only turns ✅ chosen
+- C Claude Code `PreToolUse` → block edit/read of `.env` / `.env.*` (not `.env.example`), best-effort Bash writes ✅ chosen
+- D Claude Code `PostToolUse` → format each edited file ✅ chosen
+- E Claude Code `PreToolUse` Bash guard: block force-push, `--no-verify`, merges; ask before apply/destroy, volume deletion, downgrades, cloud writes ✅ chosen
+- F Claude Code `UserPromptSubmit` + `Stop` → enforce the prompt log, honouring `[off]` / `log off` / `log on` ✅ chosen
+- G lefthook `commit-msg` → subject starts `#NNN — ` (optional; agent decides)
+- lefthook install: (a) pinned binary documented in TECH_STACK §8 ✅ chosen · (b) npm devDependency in `frontend/` ❌ declined
+- Hook B when Postgres/Docker is down: warn and let the agent stop ✅ chosen · block once anyway ❌ declined
+
+````text
+please go ahead with following decisions: 1. add all hooks from A to F, and you can decide for G, which is optional 2. choose (a), which is rcommended 3. go with your recommendation: warn and let me stop
+````
+
+### Turn 3 — 13:13 CET — commit and push; draft the PR description, owner opens the PR
+
+````text
+please commit first and then push and then generate a Pull Request description for me instead of creating a PR, I'll create it on the GitHub by myself.
 ````

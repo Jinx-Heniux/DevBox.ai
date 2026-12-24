@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-23_
+_Last updated: 2026-12-24_
 
 ## Active change
 
@@ -43,6 +43,7 @@ _Last updated: 2026-12-23_
 - [x] Home page checked against mockup D with Playwright (#033, merged, PR #6): light, dark and phone match; the "All categories" and "See all apps" arrows now use the mockup's icon beside the label. Expected differences kept: seeded data, locale dates (UX-13), linked tags (FR-3), no sidebar sign-in button until M0 step 7
 - [x] Documentation reorganised for future changes (#037): `SPEC.md` is now the current product and the first file to read (founding problem, concepts, constraints and S1–S6 in §1; open questions and decisions in §16); one folder per change under `docs/changes/` with `INTENT.md` and `PLAN.md` — founding intent frozen in `000`, M0 plan in `001`, M1 plan in `002`, M2–M4 as proposed `003`–`005`; answered questions and decisions in new `DECISIONS.md`; `AGENTS.md` reading order and change workflow; `REVIEW.md` flags code that `SPEC.md` does not describe. No requirement changed
 - [x] One command for every quality gate (#039, pushed on `m0-step-harness`, PR not yet opened): `make check` (lint, format, complexity ≤ 10, vue-tsc and mypy, gitleaks over history and working tree, Vitest coverage ≥ 80 %, backend coverage ≥ 85 % on `services/`, API client drift, then Playwright), `make check-quick` (alias `check:quick`) without e2e, `make format`, `make audit`. Accessibility lint added (`eslint-plugin-vuejs-accessibility`). The Markdown renderer was split to meet the complexity limit, and Previous/Next pagination links no longer claim `aria-current="page"`. New page, router and layout unit tests. CI mirrors the ESLint and coverage gates. Run: Vitest 109 (coverage 97 % lines, 93 % branches), pytest 202, Playwright 47, all passing. The pre-existing `domutils` advisory is fixed by a scoped npm override (#040)
+- [x] Git and coding-agent hooks (#041, not committed): lefthook 2.3.2 `pre-commit` (format staged files, then ESLint, stylelint, ruff, vue-tsc, mypy, gitleaks on the staged changes) and `commit-msg` (`#NNN — ` subject); Claude Code hooks in `.claude/settings.json` — `.env` guard, Bash guard (force-push, push to `main`, merges, hook skipping denied; infrastructure, cloud and data deletion ask), format on edit, and a turn gate (prompt log, `make check-quick` when code changed, blocks once). Hook tests in `.claude/hooks/test_hooks.py`, run by `make check-quick`
 - [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Review findings (#035, 2026-12-21)
