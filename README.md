@@ -45,7 +45,7 @@ uv run python scripts/bench_apps.py   # NFR-11: GET /apps p95 with 10 000 apps (
 uv run python scripts/update_spdx.py  # refresh the bundled OSI licence list; review the diff
 ```
 
-Backend checks, as CI runs them:
+Backend checks (CI runs the same commands through the `make` targets below):
 
 ```bash
 uv run ruff check . && uv run ruff format --check . && uv run mypy
@@ -61,7 +61,7 @@ npm ci                      # locked versions; see .npmrc (no install scripts, 1
 npm run dev                 # http://localhost:5173, proxies /api to the backend
 ```
 
-Frontend checks, as CI runs them:
+Frontend checks (CI runs them through the `make` targets below):
 
 ```bash
 npm run lint && npm run format:check && npm run lint:css && npm run typecheck
@@ -93,6 +93,8 @@ make check-quick                  # the same without end-to-end tests (also: mak
 make format                       # fix formatting (Prettier, ruff)
 make audit                        # dependency audits (pip-audit, npm audit), as CI runs them
 ```
+
+CI (`.github/workflows/ci.yml`) calls these same targets, split into parallel jobs: for example `make lint-backend`, `make typecheck-frontend`, `make coverage-backend`, `make api-check`, `make audit-frontend`, `make test-hooks`. Add or change a gate in the `Makefile`, not in the workflow.
 
 Git hooks: install [lefthook](https://lefthook.dev) 2.3.2 (see `docs/TECH_STACK.md` §8), then once per clone:
 

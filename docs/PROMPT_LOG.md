@@ -1810,3 +1810,40 @@ please go ahead with following decisions: 1. add all hooks from A to F, and you 
 ````text
 please commit first and then push and then generate a Pull Request description for me instead of creating a PR, I'll create it on the GitHub by myself.
 ````
+
+## #042 — CI calls the Makefile targets; hook tests and commit subjects in CI
+
+- **Started:** 2026-12-24 14:29 CET
+- **Completed:** 2026-12-24 15:21 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `.github/workflows/ci.yml`, `Makefile` (`typecheck-frontend`/`-backend`, `audit-frontend`/`-backend`, `api-check`), `README.md`, `docs/TECH_STACK.md` (§1 secret scanning row, §7, decision row), `docs/STATUS.md`
+- **Open threads:** the new CI (Repo hygiene job, `make` steps, `make secrets` in CI) is verified only locally until it runs on a PR; this is CI configuration, so the PR needs a security note (SECURITY.md §7)
+- **Notes:** the agent's first analysis wrongly said `make check` lacked the migration round trip — `tests/test_db_harness.py` already runs it, so CI's separate migration step was the duplicate and was dropped instead of adding a `make migrations` target. Verified: `make check` passes (Vitest 109, pytest 202, hook tests 13, Playwright 47, gitleaks clean), `make audit` passes, workflow YAML parses, the commit-subject loop passes on #038–#041 and fails on older pre-rule subjects. Committed on `m0-step-harness` and pushed; PR description drafted for the owner, who opens the PR
+
+### Turn 1 — 14:29 CET — request: evaluate two ideas for CI
+
+````text
+I would like to update or improve the CI configuration for my current project, defined in the .github/workflows/ci.yml file.
+Since I previously added coding standards, the make check command, and hooks, please analyze the current CI defined in .github/workflows/ci.yml, along with these recent changes, to determine whether .github/workflows/ci.yml needs to be updated.
+I have two ideas:
+- Idea 1: Add a job to .github/workflows/ci.yml corresponding to the make check command, triggered on every push to any branch. If any steps in this job duplicate what already exists in .github/workflows/ci.yml, handle them accordingly to avoid duplication.
+- Idea 2: Compare the contents of the make check command with .github/workflows/ci.yml, and add any tasks or steps covered by make check that are missing from .github/workflows/ci.yml to appropriate positions in the file.
+Based on your knowledge and experience, please evaluate which of the two approaches above is better, or propose a better solution than both of them.
+````
+
+### Turn 2 — 15:13 CET — approve Idea 3 with every recommendation
+
+**Context — options evaluated by the agent:**
+- Idea 1: one `make check` job on every push to any branch ❌ declined (serial, one red check, double runs with PR events)
+- Idea 2: copy missing `make check` steps into `ci.yml` ❌ declined (keeps two definitions that drift)
+- Idea 3: CI jobs stay parallel but call the Makefile targets ✅ chosen, with: add `make test-hooks` and a PR commit-subject check to CI ✅ · migration round trip in `make check` ✅ (already there, see Notes) · keep triggers, add `workflow_dispatch` ✅ · update TECH_STACK §7 and the `ci.yml` header ✅
+
+````text
+yes, please go ahead with Idea 3 with all your recommendations and decisions
+````
+
+### Turn 3 — 15:21 CET — commit and push; draft the PR description, owner opens the PR
+
+````text
+please commit first and then push and then generate a Pull Request description for me instead of creating a PR, I'll create it on the GitHub by myself.
+````
