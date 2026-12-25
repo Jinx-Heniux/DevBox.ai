@@ -1907,3 +1907,71 @@ yes, please write docs/IMPROVE.md with items A–I, add the AGENTS.md and REVIEW
 ````text
 please commit first and then push and then generate a Pull Request description for me instead of creating a PR, I'll create it on the GitHub by myself.
 ````
+
+## #044 — Project subagents: reviewer and ui-check
+
+- **Started:** 2026-12-25 13:55 CET
+- **Completed:** 2026-12-25 17:50 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `.claude/agents/reviewer.md` (new), `.claude/agents/ui-check.md` (new), `.claude/hooks/readonly_bash.py` (new), `.claude/hooks/test_hooks.py` (`ReadonlyBashTest`, two agent-message cases in `TurnGateTest`), `.claude/hooks/turn_gate.py` (skips agent messages), `.mcp.json` (`@playwright/mcp@0.0.87`, `--output-dir .playwright-mcp`), `AGENTS.md` ("Where to find things", "Engineering standards", hook blocks in `Notes`, STATUS PR rule), `docs/IMPROVE.md` §1, `docs/REVIEW.md`, `docs/TECH_STACK.md` (AI agent row, decision log), `docs/STATUS.md`, `docs/changes/001-m0-catalog-and-accounts/PLAN.md` step 8, `frontend/src/pages/HomePage.vue` (phone search)
+- **Open threads:** turn gate still blocked once on a stop after a background-task notification although the owner's prompt was logged — the hand-back fix holds in tests, but the real trigger is not identified (candidate: the prompt sent to a resumed subagent fires `UserPromptSubmit` with this session's id); U-1 waits for step 8; not pushed, no PR yet; `--isolated` for Playwright MCP not added
+- **Notes:** Not committed; the owner commits on `m0-step-subagents`. `make check-quick` passes (Vitest 109, pytest 202, hook tests 17) after starting local Postgres. The project Bash guard blocked a heredoc whose test strings contained a push command; the tests were written with the Edit tool instead. Turn 3: both subagents ran (each fell back to Sonnet 5.5); reviewer found 0 Important + 4 nits on 8e7606a; ui-check found 1 Important (U-1) + 2 nits on `/`, screenshots in `.playwright-mcp/`; app started and stopped by the agent, Postgres left running. `turn_gate.py` treats a subagent hand-back message as a new prompt and blocked the stop although the owner's prompt was already logged. Turn 5: four commits on `m0-step-subagents` (subagents; turn gate; review follow-ups; phone search), no new branch, not pushed. Phone search: button full width below 768 px, input 16px with 40/10 px padding — ui-check measured the placeholder fitting at 360 px (4.6 px spare) and 390 px, button matching the input, no overflow; desktop unchanged. Hook block in Turn 5: `turn_gate.py` Stop gate, "prompt not in PROMPT_LOG.md", after a task notification — false positive. `make check-quick` passes (Vitest 109, pytest 202, hook tests 19)
+
+### Turn 1 — 13:55 CET — request: analyse an example prompt for two subagents, adapt it, present a plan first
+
+````text
+I would like to add two project subagents to my current project.
+Below, I have an example of a prompt for the subagents I want to add, taken from another project.
+Please analyze this example. If it is appropriate, apply it to my current project. If it is not appropriate, please refine it based on your knowledge and experience so that it fits my project.
+Please present your plan first without making any modifications. I want to review it first, and once I approve, you can proceed with the actual implementation.
+<prompt-example>
+Create two project subagents for this coding agent:
+- reviewer: reviews the changes on a branch with docs/REVIEW.md and reports its findings by severity. It reads files and runs commands that only read, such as git diff, git log, git show and grep, and it never changes anything. It runs on Sonnet.
+- ui-check: checks the running app in the browser with the Playwright MCP server. It opens each page, takes a screenshot, checks it against the brand skill and docs/spec.md, and reports anything off-brand or broken. It saves its screenshots in .playwright-mcp/, which git ignores, and it doesn't change any code. It runs on Sonnet.
+Leave the commits to me.
+</prompt-example>
+````
+
+### Turn 2 — 14:04 CET — approve the plan with options A, B and C
+
+**Context — proposed by the agent:**
+- `.claude/agents/reviewer.md` (Sonnet; Read, Grep, Glob, Bash; no Edit/Write; `REVIEW.md` passes; Important + ≤ 5 nits, numbered R-n) ✅ chosen
+- `.claude/agents/ui-check.md` (Sonnet; `brand` skill preloaded; Playwright MCP tools only; light, dark, phone; screenshots in `.playwright-mcp/`; never starts servers) ✅ chosen
+- Docs: `AGENTS.md` row and line, `REVIEW.md` sentence, `TECH_STACK.md` row and decision log, `STATUS.md` Done item ✅ chosen
+- A: read-only Bash hook for the reviewer, with tests ✅ chosen
+- B: pin Playwright MCP to an exact version ≥ 14 days old, `--output-dir .playwright-mcp` ✅ chosen
+- C: ui-check may use `browser_evaluate`, read-only use ✅ chosen · screenshots only ❌ declined
+
+````text
+yes, please go ahead and create the two subagents and update the docs listed above, with options A, B and C, which are your recommendations.
+````
+
+### Turn 3 — 17:11 CET — first real run: ui-check on the Home Page, reviewer on commit 8e7606a
+
+````text
+Start the app, ask ui-check to look at the dashboard (DevBox.ai Home Page), and ask reviewer to review the commit 8e7606a "#043 — Harness improvement loop in docs/IMPROVE.md". Then stop the app.
+````
+
+### Turn 4 — 17:33 CET — ask for recommendations on the open findings
+
+**Context — reported by the agent (Turn 3):**
+- ui-check U-1: home "Register an app" → `/provider/apps/new` renders Not found (route not built yet)
+- ui-check N-1: phone Search button wraps below the input, left-aligned, taller than the input · N-2: phone placeholder clipped
+- reviewer nit 1: `STATUS.md` `Last updated` stale · nit 2: PR numbers inconsistent, #043 "PR not yet opened" goes stale · nit 3: `IMPROVE.md` §1 "at once" vs propose-and-wait · nit 4: hook blocks not recorded anywhere
+- `turn_gate.py` treated a subagent hand-back as a new prompt (false positive block)
+
+````text
+please give me some suggestions and recommendations about the decisions above
+````
+
+### Turn 5 — 17:40 CET — do all of it as commits on `m0-step-subagents`, no new branches
+
+**Context — proposed by the agent (Turn 4):**
+- On `m0-step-subagents`: `STATUS.md` PR numbers (#039 → PR #9, #043 → PR #12) + rule "PR number only once merged" · `IMPROVE.md` §1 "act" = propose and wait · hook blocks recorded in the entry's `Notes` (`IMPROVE.md` + `AGENTS.md`) · `turn_gate.py` ignores subagent hand-backs and task notifications, with a test ✅ chosen
+- Phone search fix (N-1, N-2) on a separate branch `fix-home-phone-search` ❌ declined → same branch, own commit ✅ chosen
+- U-1 waits for step 7, noted in step 7's plan · nit 1 already fixed, no action
+- Optional "Coming soon" stub for `/provider/apps/new` ❌ not proposed for now
+
+````text
+I want you to use commits in the same branch "m0-step-subagents" instead of using branches.
+````
