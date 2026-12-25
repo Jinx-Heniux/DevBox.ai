@@ -134,6 +134,80 @@ class BashGuardTest(unittest.TestCase):
         )
 
 
+class ReadonlyBashTest(unittest.TestCase):
+    """The reviewer subagent's hook: only read-only commands get through."""
+
+    def check(self, command: str) -> str | None:
+        return decision("readonly_bash.py", "Bash", {"command": command})
+
+    def test_allows_read_only_commands(self) -> None:
+        for command in (
+            "git diff main...HEAD",
+            "git diff --stat main...HEAD -- backend/",
+            "git log --oneline main..HEAD",
+            "git show HEAD~1:docs/SPEC.md",
+            "git status --short",
+            "git blame -L 10,20 backend/app/main.py",
+            "git branch --show-current",
+            "git merge-base main HEAD",
+            "git log -p main..HEAD | head -200",
+            "grep -rn 'FR-21' docs/SPEC.md",
+            "grep -E 'a|b' docs/SPEC.md",
+            "rg -n search_vector backend",
+            "find backend -name '*.py' -newer Makefile",
+            "cd backend && ls app",
+            "cat docs/REVIEW.md | wc -l",
+            "sort docs/STATUS.md | head",
+        ):
+            with self.subTest(command=command):
+                self.assertIsNone(self.check(command))
+
+    def test_denies_commands_that_write_or_run_programs(self) -> None:
+        for command in (
+            "rm -rf backend",
+            "git commit -m x",
+            "git checkout main",
+            "git stash",
+            "git branch new-branch",
+            "git branch -D old",
+            "git fetch origin",
+            "git -c core.pager=touch log",
+            "git diff --output=out.txt",
+            "git grep -Ovim TODO",
+            "rg --pre=sh x",
+            "sort -o out.txt docs/STATUS.md",
+            "find . -name x -delete",
+            "find . -exec rm {} +",
+            "make check",
+            "python3 -c 'print(1)'",
+            "sed -i s/a/b/ docs/SPEC.md",
+            "FOO=1 git log",
+            "",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self.check(command), "deny")
+
+    def test_denies_chaining_redirection_and_substitution(self) -> None:
+        for command in (
+            "git log; rm x",
+            "git diff > out.patch",
+            "cat docs/SPEC.md >> notes.md",
+            "git log & rm x",
+            "ls && touch x",
+            "git log | sh",
+            "cat $(echo x)",
+            "cat `echo x`",
+            "git log\nrm x",
+            "(cd backend; ls)",
+            "cat 'unterminated",
+        ):
+            with self.subTest(command=command):
+                self.assertEqual(self.check(command), "deny")
+
+    def test_ignores_other_tools(self) -> None:
+        self.assertIsNone(decision("readonly_bash.py", "Read", {"file_path": "/repo/x"}))
+
+
 class TurnGateTest(unittest.TestCase):
     """Runs the gate against a throwaway git repo. check-quick is only reached with code changes."""
 

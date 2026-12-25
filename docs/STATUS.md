@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-24_
+_Last updated: 2026-12-25_
 
 ## Active change
 
@@ -46,6 +46,7 @@ _Last updated: 2026-12-24_
 - [x] Git and coding-agent hooks (#041, merged, PR #10): lefthook 2.3.2 `pre-commit` (format staged files, then ESLint, stylelint, ruff, vue-tsc, mypy, gitleaks on the staged changes) and `commit-msg` (`#NNN — ` subject); Claude Code hooks in `.claude/settings.json` — `.env` guard, Bash guard (force-push, push to `main`, merges, hook skipping denied; infrastructure, cloud and data deletion ask), format on edit, and a turn gate (prompt log, `make check-quick` when code changed, blocks once). Hook tests in `.claude/hooks/test_hooks.py`, run by `make check-quick`
 - [x] CI calls the Makefile targets (#042, merged, PR #11): each CI step runs the same `make` target as `make check` (new split targets `typecheck-frontend`/`-backend`, `audit-frontend`/`-backend`, `api-check`); new Repo hygiene job runs the hook tests and checks PR commit subjects (`#NNN — `); CI's duplicate migration step dropped (the backend tests already run it); `workflow_dispatch` trigger
 - [x] Harness improvement loop (#043, pushed on `m0-step-harness`, PR not yet opened): `docs/IMPROVE.md` — run after every pull request's review fixes; act on a mistake the second time, or the first time for security, secrets or data scoping; strongest fix first (tool, test, hook, review check, text); mistakes ledger; milestone retrospective. Pointers in `AGENTS.md` and `REVIEW.md`
+- [x] Project subagents (#044, on `m0-step-subagents`, not committed): `.claude/agents/reviewer.md` (Sonnet, reviews a branch against `REVIEW.md`, read-only by a hook in `.claude/hooks/readonly_bash.py` with tests) and `.claude/agents/ui-check.md` (Sonnet, Playwright MCP, light / dark / phone screenshots in `.playwright-mcp/`, checked against `SPEC.md` §5–§6 and the brand skill). `.mcp.json` pins `@playwright/mcp@0.0.87` with `--output-dir .playwright-mcp`. Pointers in `AGENTS.md`, `REVIEW.md` and `TECH_STACK.md`
 - [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Review findings (#035, 2026-12-21)
