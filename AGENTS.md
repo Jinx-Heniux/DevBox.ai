@@ -24,6 +24,7 @@ DevBox.ai is a product: an open-source application marketplace and deployment po
 - `docs/STANDARDS.md`: coding standards — naming, structure, comments, tests, and what is not acceptable
 - `docs/SECURITY.md`: threat model, security rules, and which changes need a security review
 - `docs/REVIEW.md`: the review policy every change is checked against
+- `docs/IMPROVE.md`: how the harness learns from each change's mistakes, and the mistakes ledger
 - `docs/PROMPT_LOG.md`: every prompt the human has given an AI agent on this project, except those taken off the record
 
 ## Changes
@@ -70,6 +71,7 @@ DevBox.ai is built through an AI-native SDLC: you are the primary implementer; t
 - **Schema changes are Alembic migrations**, never manual edits to a database.
 - **Dependencies are decisions.** Add one only when needed, prefer maintained and widely used packages, and record it in `docs/TECH_STACK.md` in the same change.
 - **PR descriptions state:** what changed, why, requirement IDs, risks, rollback, test evidence, and a security note when required.
+- **Improve the harness after every review.** Once the review fixes are in and before you hand the pull request to the human, follow `docs/IMPROVE.md`; propose any harness edit it calls for and wait for approval.
 - **Never merge.** Merging is the human's decision.
 
 ## Security rules

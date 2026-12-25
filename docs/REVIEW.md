@@ -23,3 +23,7 @@ An Important finding must be fixed before the change merges. A finding is Import
 ## Nits
 
 A nit is a small point, such as style or naming, that doesn't block the merge. Report at most five per review.
+
+## After the review
+
+Once the findings are fixed, follow [`IMPROVE.md`](./IMPROVE.md) before the change is handed to the owner, so that what this review found is less likely to happen again.

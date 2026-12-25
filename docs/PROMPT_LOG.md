@@ -1847,3 +1847,63 @@ yes, please go ahead with Idea 3 with all your recommendations and decisions
 ````text
 please commit first and then push and then generate a Pull Request description for me instead of creating a PR, I'll create it on the GitHub by myself.
 ````
+
+## #043 — Harness improvement practices in docs/IMPROVE.md
+
+- **Started:** 2026-12-25 11:37 CET
+- **Completed:** 2026-12-25 12:16 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `docs/IMPROVE.md` (new), `AGENTS.md` ("Where to find things", "Engineering standards"), `docs/REVIEW.md` ("After the review"), `docs/STATUS.md` (also: #039, #041, #042 marked merged)
+- **Open threads:** the ledger in `IMPROVE.md` §9 starts empty
+- **Notes:** Turn 2 (status line) changed only `~/.claude/statusline-command.sh` and `~/.claude/settings.json`, nothing in the repo. Committed on `m0-step-harness` and pushed; PR description drafted for the owner, who opens the PR. Status line test run prints the PS1 layout; `jq` is not installed, so the script prints an error line before the status line
+
+### Turn 1 — 11:37 CET — request: propose harness improvement practices for docs/IMPROVE.md, approval before writing
+
+````text
+Based on my current project, please help me add some commonly used, standard methods and practices for improving the harness (harness discipline, harness improvement), and save them in docs/IMPROVE.md.
+Below, I have an example of a prompt for improving the harness from another project. Please analyze this example, and if it is appropriate, apply it to my current project.
+Finally, based on your knowledge and experience, if necessary, please add any other commonly used, standard harness improvement practices that are relevant to my current project.
+First, list the harness improvement practices you plan to add, and ask for my confirmation before adding them. I want to review them first and will authorize you before you proceed with the implementation.
+Example prompt for harness improvement:
+<prompt-example>
+Create docs/IMPROVE.md with exactly this text, and add a line to AGENTS.md to follow it at Deploy, after the review fixes and before the merge.
+# Improve the harness
+Run this at Deploy, after the review fixes and before the merge.
+1. Look at what went wrong on this change: the review's findings, what the person corrected and what the checks caught.
+2. For a mistake that has happened twice, add the correction to AGENTS.md or docs/REVIEW.md, or suggest a change to docs/STANDARDS.md for the person to make. If a tool can catch it, add it to the checks instead.
+3. Remove anything out of date.
+4. Improve this file, so that the next round makes a better change. Keep this as the last step.
+</prompt-example>
+````
+
+### Turn 2 — 11:37 CET — interruption: status line from the shell PS1 (user-level Claude Code setting, outside the repo)
+
+````text
+/statusline
+````
+
+### Turn 3 — 11:38 CET — resume the harness improvement list
+
+````text
+yes, go back to the harness improvement list
+````
+
+### Turn 4 — 12:04 CET — approve items A–I with the recommended answers
+
+**Context — proposed by the agent:**
+- A loop (example adapted) · B strongest fix first · C where each fix goes · D harness changes follow project rules · E keep rules healthy · F pruning checklist · G check the checks · H milestone retrospective · I mistakes ledger ✅ chosen (all)
+- Example kept only as given, adapted (A + ledger) ❌ declined
+- Runs after each PR's review fixes, before hand-over ✅ chosen · only when a change folder is `done` ❌ declined
+- Ledger at the end of `IMPROVE.md` ✅ chosen · in `STATUS.md` ❌ declined
+- Security, secrets or data-scoping mistakes are acted on the first time ✅ (part of A)
+- One line in `AGENTS.md` "Engineering standards" + "Where to find things" row; one sentence in `REVIEW.md` ✅ chosen
+
+````text
+yes, please write docs/IMPROVE.md with items A–I, add the AGENTS.md and REVIEW.md lines, and use the recommended answers
+````
+
+### Turn 5 — 12:16 CET — commit and push; draft the PR description, owner opens the PR
+
+````text
+please commit first and then push and then generate a Pull Request description for me instead of creating a PR, I'll create it on the GitHub by myself.
+````
