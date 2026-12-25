@@ -33,9 +33,15 @@ PROMPT_LOG = "docs/PROMPT_LOG.md"
 STATE_DIR = Path(tempfile.gettempdir()) / "devbox-claude-hooks"
 CHECK_TIMEOUT_SECONDS = 1100
 OUTPUT_TAIL_LINES = 60
-# Prompts that start with or contain these were written by an agent, not typed by the owner.
-AGENT_MESSAGE_PREFIXES = ("Another Claude session sent a message",)
-AGENT_MESSAGE_MARKERS = ("<task-notification>",)
+# Openings of the prompts that an agent, not the owner, sends into the session, as observed in
+# the UserPromptSubmit payload (#044): a subagent's report while the main agent is idle, the same
+# report while it is working, and a background task's notification. The payload has no field
+# that marks them, so only the opening is matched; an owner prompt that quotes one is still logged.
+AGENT_MESSAGE_PREFIXES = (
+    "Another Claude session sent a message",
+    "<agent-message from=",
+    "<task-notification>",
+)
 
 
 def run(args: list[str], root: Path, timeout: int = 30) -> subprocess.CompletedProcess[str]:
@@ -102,9 +108,7 @@ def on_session_start(event: dict[str, Any]) -> None:
 
 
 def is_agent_message(prompt: str) -> bool:
-    return prompt.startswith(AGENT_MESSAGE_PREFIXES) or any(
-        marker in prompt for marker in AGENT_MESSAGE_MARKERS
-    )
+    return prompt.startswith(AGENT_MESSAGE_PREFIXES)
 
 
 def on_prompt(event: dict[str, Any], root: Path) -> None:

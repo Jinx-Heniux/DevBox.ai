@@ -252,9 +252,10 @@ class TurnGateTest(unittest.TestCase):
         self.assertIsNone(self.gate("Stop", stop_hook_active=False))
 
     def test_agent_messages_keep_the_owners_turn(self) -> None:
-        for message in (
-            "Another Claude session sent a message:\n<agent-message>report</agent-message>",
-            "<task-notification><status>completed</status></task-notification>",
+        for message in (  # the three openings observed in real payloads
+            'Another Claude session sent a message:\n<agent-message from="a1">\nreport',
+            '<agent-message from="a1">\n[Subagent hand-back] report\n</agent-message>',
+            "<task-notification>\n<task-id>b1</task-id>\n<status>completed</status>",
         ):
             with self.subTest(message=message[:20]):
                 self.gate("UserPromptSubmit", prompt="please do X")
@@ -268,6 +269,10 @@ class TurnGateTest(unittest.TestCase):
         blocked = self.gate("Stop", stop_hook_active=False)
         assert blocked is not None
         self.assertIn("PROMPT_LOG.md", blocked["reason"])
+
+    def test_an_owner_prompt_quoting_an_agent_message_is_still_logged(self) -> None:
+        self.gate("UserPromptSubmit", prompt="why did this fail? <task-notification>...")
+        self.assertIsNotNone(self.gate("Stop", stop_hook_active=False))
 
     def test_off_record_prompts_need_no_log(self) -> None:
         for prompt in ("[off] how are you?", "log off", "log on"):
