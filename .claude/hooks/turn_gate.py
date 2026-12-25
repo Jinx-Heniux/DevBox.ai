@@ -33,14 +33,16 @@ PROMPT_LOG = "docs/PROMPT_LOG.md"
 STATE_DIR = Path(tempfile.gettempdir()) / "devbox-claude-hooks"
 CHECK_TIMEOUT_SECONDS = 1100
 OUTPUT_TAIL_LINES = 60
-# Openings of the prompts that an agent, not the owner, sends into the session, as observed in
-# the UserPromptSubmit payload (#044): a subagent's report while the main agent is idle, the same
-# report while it is working, and a background task's notification. The payload has no field
-# that marks them, so only the opening is matched; an owner prompt that quotes one is still logged.
+# Openings of the prompts that an agent, not the owner, sends into the session, exactly as the
+# UserPromptSubmit payload carried them (#044): a subagent's report while the main agent is idle,
+# the same report while it is working, and a background task's notification.
+# Accepted risk: the payload has no field that marks these, so an owner prompt that begins with
+# one of these exact openings also skips the gate (owner sign-off asked for in the #044 PR).
+# The agent's own logging rule in AGENTS.md still applies. A prompt that only quotes one is gated.
 AGENT_MESSAGE_PREFIXES = (
-    "Another Claude session sent a message",
-    "<agent-message from=",
-    "<task-notification>",
+    'Another Claude session sent a message:\n<agent-message from="',
+    '<agent-message from="',
+    "<task-notification>\n<task-id>",
 )
 
 

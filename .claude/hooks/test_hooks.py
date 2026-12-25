@@ -158,6 +158,15 @@ class ReadonlyBashTest(unittest.TestCase):
             "cd backend && ls app",
             "cat docs/REVIEW.md | wc -l",
             "sort docs/STATUS.md | head",
+            "sort -rn docs/STATUS.md",
+            "git log --oneline --pretty=short",
+            "git diff --output-indicator-new=+ main",
+            "rg --pretty --pre-glob '*.gz' x",
+            "tail -n 20 docs/STATUS.md",
+            "grep -n '#' docs/SPEC.md",
+            "grep -n 'end$' docs/SPEC.md",
+            "rg -n 'a{2}|b*' docs",
+            'grep -n "FR-21" docs/SPEC.md',
         ):
             with self.subTest(command=command):
                 self.assertIsNone(self.check(command))
@@ -183,6 +192,19 @@ class ReadonlyBashTest(unittest.TestCase):
             "sed -i s/a/b/ docs/SPEC.md",
             "FOO=1 git log",
             "",
+            # found by the reviewer on its own hook (#044): clusters, abbreviations, other options
+            "sort -ro out docs/STATUS.md",
+            "sort -nro out docs/STATUS.md",
+            "sort --out=f docs/STATUS.md",
+            "sort --compress-p=sh docs/STATUS.md",
+            "rg --hostname-bin=sh x",
+            "git grep --open-files-in=sh x",
+            "git grep -nO x",
+            "git diff --outp=f",
+            "find . -fprintf out '%p'",
+            "tail -f docs/STATUS.md",
+            "tail -fn5 docs/STATUS.md",
+            "tail --foll docs/STATUS.md",
         ):
             with self.subTest(command=command):
                 self.assertEqual(self.check(command), "deny")
@@ -200,9 +222,45 @@ class ReadonlyBashTest(unittest.TestCase):
             "git log\nrm x",
             "(cd backend; ls)",
             "cat 'unterminated",
+            # a `#` mid-word is literal to bash, so what follows it must still be checked
+            "cat docs/SPEC.md#; touch /tmp/x",
+            "git log x#>out.txt",
+            "git log a#&& touch y",
+            # expansion after the check (#044 re-review): ANSI-C quotes, variables, braces, globs
+            "cat $'\\'' x; touch /tmp/p #'",
+            "find . -${x}exec touch /tmp/p {} +",
+            "find . -$'exec' touch /tmp/p {} +",
+            "git log --o{utput,utput}=/tmp/p",
+            "sort --out$@put=/tmp/p f",
+            "rg --p{re,re}=sh x",
+            "git grep -$'\\x4f'\"touch /tmp/p;\" x",
+            "tail --fol$@low x",
+            'cat "$HOME"',
+            "cat docs\\ x",
+            "find . -exe? x",
+            "ls docs/*.md",
+            # a quoted separator is an argument to bash, not a pipe (#044 third review)
+            "find docs '|' cat -delete",
+            "rg x docs '|' cat --pre=rm",
+            'ls "&&" cat -exec x',
+            "sort a '||' cat -o out",
+            "cat \"a\"'b'",
+            "diff -l a b",
+            "diff --pag a b",
         ):
             with self.subTest(command=command):
                 self.assertEqual(self.check(command), "deny")
+
+    def test_fails_closed_on_bad_input(self) -> None:
+        result = subprocess.run(
+            [sys.executable, str(HOOKS / "readonly_bash.py")],
+            input="not json",
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        output = json.loads(result.stdout)["hookSpecificOutput"]
+        self.assertEqual(output["permissionDecision"], "deny")
 
     def test_ignores_other_tools(self) -> None:
         self.assertIsNone(decision("readonly_bash.py", "Read", {"file_path": "/repo/x"}))
@@ -273,6 +331,16 @@ class TurnGateTest(unittest.TestCase):
     def test_an_owner_prompt_quoting_an_agent_message_is_still_logged(self) -> None:
         self.gate("UserPromptSubmit", prompt="why did this fail? <task-notification>...")
         self.assertIsNotNone(self.gate("Stop", stop_hook_active=False))
+
+    def test_only_the_exact_openings_skip_the_gate(self) -> None:
+        for prompt in (
+            "<task-notification> pasted, now please fix it",
+            "Another Claude session sent a message about X, what do you think?",
+            "<agent-message> fix this",
+        ):
+            with self.subTest(prompt=prompt):
+                self.gate("UserPromptSubmit", prompt=prompt)
+                self.assertIsNotNone(self.gate("Stop", stop_hook_active=False))
 
     def test_off_record_prompts_need_no_log(self) -> None:
         for prompt in ("[off] how are you?", "log off", "log on"):
