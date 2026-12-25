@@ -251,6 +251,24 @@ class TurnGateTest(unittest.TestCase):
         self.log_prompt()
         self.assertIsNone(self.gate("Stop", stop_hook_active=False))
 
+    def test_agent_messages_keep_the_owners_turn(self) -> None:
+        for message in (
+            "Another Claude session sent a message:\n<agent-message>report</agent-message>",
+            "<task-notification><status>completed</status></task-notification>",
+        ):
+            with self.subTest(message=message[:20]):
+                self.gate("UserPromptSubmit", prompt="please do X")
+                self.log_prompt()
+                self.gate("UserPromptSubmit", prompt=message)
+                self.assertIsNone(self.gate("Stop", stop_hook_active=False))
+
+    def test_agent_messages_do_not_excuse_an_unlogged_prompt(self) -> None:
+        self.gate("UserPromptSubmit", prompt="please do X")
+        self.gate("UserPromptSubmit", prompt="Another Claude session sent a message: done")
+        blocked = self.gate("Stop", stop_hook_active=False)
+        assert blocked is not None
+        self.assertIn("PROMPT_LOG.md", blocked["reason"])
+
     def test_off_record_prompts_need_no_log(self) -> None:
         for prompt in ("[off] how are you?", "log off", "log on"):
             with self.subTest(prompt=prompt):

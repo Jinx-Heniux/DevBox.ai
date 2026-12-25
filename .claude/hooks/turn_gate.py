@@ -6,7 +6,9 @@ One script, three hook events (the event name is in the hook input):
 SessionStart       Logging starts ON in every new, cleared or compacted session (AGENTS.md).
 UserPromptSubmit   Notes the start of a turn: whether this prompt must be logged (`[off]`,
                    `log off` and `log on` are honoured), and a fingerprint of the prompt log,
-                   HEAD and the uncommitted code changes.
+                   HEAD and the uncommitted code changes. A message that a subagent or a
+                   background task sends into the session also arrives as a prompt; it is not
+                   the owner's, so it leaves the state of the owner's turn untouched.
 Stop               Blocks the agent from stopping, once, when
                    - the prompt had to be logged and docs/PROMPT_LOG.md did not change; an
                      off-record turn that changed code or made a commit counts as work and must
@@ -31,6 +33,9 @@ PROMPT_LOG = "docs/PROMPT_LOG.md"
 STATE_DIR = Path(tempfile.gettempdir()) / "devbox-claude-hooks"
 CHECK_TIMEOUT_SECONDS = 1100
 OUTPUT_TAIL_LINES = 60
+# Prompts that start with or contain these were written by an agent, not typed by the owner.
+AGENT_MESSAGE_PREFIXES = ("Another Claude session sent a message",)
+AGENT_MESSAGE_MARKERS = ("<task-notification>",)
 
 
 def run(args: list[str], root: Path, timeout: int = 30) -> subprocess.CompletedProcess[str]:
@@ -96,9 +101,17 @@ def on_session_start(event: dict[str, Any]) -> None:
     save_state(event["session_id"], state)
 
 
+def is_agent_message(prompt: str) -> bool:
+    return prompt.startswith(AGENT_MESSAGE_PREFIXES) or any(
+        marker in prompt for marker in AGENT_MESSAGE_MARKERS
+    )
+
+
 def on_prompt(event: dict[str, Any], root: Path) -> None:
-    state = load_state(event["session_id"])
     prompt = str(event.get("prompt", "")).strip()
+    if is_agent_message(prompt):
+        return
+    state = load_state(event["session_id"])
     command = prompt.lower()
     logging_on = state.get("logging_on", True)
     if command == "log off":
