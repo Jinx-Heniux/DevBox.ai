@@ -9,9 +9,9 @@
 1. **Gather what went wrong on this change:**
    - the review's findings (`REVIEW.md`);
    - what the owner corrected or rejected, in this task's turns in `PROMPT_LOG.md`;
-   - what a hook blocked;
+   - what a hook blocked, as recorded in the task's prompt-log `Notes`;
    - what `make check`, lefthook or CI caught.
-2. **Act on a mistake** when it is in the ledger (§9) for the second time, or at once if it is about security, secrets or data scoping. DevBox.ai runs third-party code and acts in users' cloud accounts, so those mistakes don't get a second chance. Record every other mistake in the ledger and move on.
+2. **Act on a mistake** when it is in the ledger (§9) for the second time, or the first time if it is about security, secrets or data scoping. DevBox.ai runs third-party code and acts in users' cloud accounts, so those mistakes don't get a second chance. To act is to propose the fix and wait for the owner's approval (§4); it never means editing the harness without it. Record every other mistake in the ledger and move on.
 3. **Remove anything out of date** (§6).
 4. **Improve this file** so that the next round makes a better change. Keep this as the last step.
 

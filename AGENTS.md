@@ -41,7 +41,7 @@ No folder is needed for work that does not change the product: a bug fix that re
 
 ## When to update
 - Update `docs/PROMPT_LOG.md` on **every** prompt unless the human has taken it off the record — see "Always: log the prompt" below
-- Update `docs/STATUS.md` when you finish a piece of work, and when the active change changes
+- Update `docs/STATUS.md` when you finish a piece of work, and when the active change changes. Give a PR number only once the PR is merged ("merged, PR #N"); until then, name the branch
 - Update `docs/SPEC.md` when requirements or design change — in the same change as the code
 - Update `docs/DECISIONS.md` when a question, decision or conflict is answered: add the entry there and remove it from `docs/SPEC.md` §15–§16 in the same change. Never rewrite an earlier entry; add a dated revision
 - Update the active change's `INTENT.md` and `PLAN.md` as its scope or plan changes, and its status as it moves from `proposed` to `active` to `done`
@@ -128,6 +128,7 @@ The log is organised **by task, not by message**: one entry = one goal, however 
 
 - Only the **last** entry may be added to. Every entry above it is closed — never alter a closed entry's prompt text.
 - Within the open entry, keep the title, `Completed`, `Artifacts`, `Open threads` and `Notes` current as the task progresses. These describe the task, so they are expected to change until it is done.
+- When a hook blocks you, say in the entry's `Notes` which hook, what it blocked and why. `docs/IMPROVE.md` reads it from there.
 - IDs are sequential and never reused.
 - Follow the entry template at the top of `docs/PROMPT_LOG.md`.
 

@@ -111,7 +111,7 @@ Phases run in sequence. The preconditions (step 1: `uv` installed, a development
 | Step | PR | Contents |
 |---|---|---|
 | 7 † | Sign-in | `sessions`, `oauth_states`; GitHub OAuth with no scopes, state + PKCE, `next` limited to relative SPA paths; session cookie, rotation and expiry; CSRF token + `Origin` check; Postgres rate limiting; `GET /me`, `POST /auth/logout`; `user.sign_in` / `user.sign_out` audit events; Pinia session store; sidebar Provider group; initials avatars. Includes the test-only fake GitHub (SEC-17, risk R4) |
-| 8 † | Provider flows | `POST/PATCH/DELETE /apps`, publish and unpublish, `GET /me/apps`; slug rules and reserved list; field limits; status machine; audit events with description hashes; My apps, Register and Edit pages with UX-4 forms and UX-5 confirm dialogs; cross-tenant tests for every endpoint |
+| 8 † | Provider flows | `POST/PATCH/DELETE /apps`, publish and unpublish, `GET /me/apps`; slug rules and reserved list; field limits; status machine; audit events with description hashes; My apps, Register and Edit pages with UX-4 forms and UX-5 confirm dialogs (the Home page's "Register an app" link, FR-21, then resolves to the form instead of Not found); cross-tenant tests for every endpoint |
 
 **Exit:** acceptance items §7.4 (3)–(5).
 
