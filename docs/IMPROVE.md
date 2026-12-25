@@ -81,3 +81,4 @@ One row per kind of mistake. When it happens again, add the entry number and rai
 
 | First seen | Entries | What went wrong | Count | Fix | Where | State |
 |---|---|---|---|---|---|---|
+| 2026-12-25 | #044 | A prompt-log timestamp typed by hand instead of taken from `date` (17:58 written, 17:50 true); caught before push and amended | 1 | Fill times from `date` in the same command that edits the log; if it recurs, a warn-only Stop check that the newest entry's time is not in the future | `AGENTS.md` / `.claude/hooks/turn_gate.py` | open |
