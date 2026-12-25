@@ -1,0 +1,83 @@
+# Improve the harness
+
+> The harness is everything that steers the coding agent: [`AGENTS.md`](../AGENTS.md), [`REVIEW.md`](./REVIEW.md), [`STANDARDS.md`](./STANDARDS.md), [`SECURITY.md`](./SECURITY.md), the quality gates in [`TECH_STACK.md`](./TECH_STACK.md) §7 (`make check`, lint configs, CI) and the hooks (`.claude/hooks/`, `lefthook.yml`). This file is how it gets better, one change at a time.
+
+**When:** after the review fixes of every pull request, before the pull request is handed to the owner. The agent never merges. When a change folder moves to `done`, also run §8.
+
+## 1. The loop
+
+1. **Gather what went wrong on this change:**
+   - the review's findings (`REVIEW.md`);
+   - what the owner corrected or rejected, in this task's turns in `PROMPT_LOG.md`;
+   - what a hook blocked;
+   - what `make check`, lefthook or CI caught.
+2. **Act on a mistake** when it is in the ledger (§9) for the second time, or at once if it is about security, secrets or data scoping. DevBox.ai runs third-party code and acts in users' cloud accounts, so those mistakes don't get a second chance. Record every other mistake in the ledger and move on.
+3. **Remove anything out of date** (§6).
+4. **Improve this file** so that the next round makes a better change. Keep this as the last step.
+
+## 2. Prefer the strongest fix
+
+Choose the first one that can catch the mistake:
+
+1. a lint rule, type check or `make check` gate;
+2. a test, such as a cross-tenant test or an import rule;
+3. a hook in `.claude/hooks/` or `lefthook.yml`;
+4. a check in `REVIEW.md`;
+5. a sentence in `AGENTS.md` or `STANDARDS.md`.
+
+A sentence is the last resort, because it is the easiest rule to miss.
+
+## 3. Where each fix goes
+
+| The mistake is about | The fix goes in |
+|---|---|
+| How the agent works: workflow, logging, git, asking first | `AGENTS.md` |
+| What the reviewer should look for | `REVIEW.md` |
+| How code is written | `STANDARDS.md` |
+| Threats, assets, trust boundaries, controls | `SECURITY.md` |
+| Tools, gates, versions | `Makefile`, the lint configs, `TECH_STACK.md` §7 |
+| Something a hook should stop | `.claude/hooks/` or `lefthook.yml`, with a case in `.claude/hooks/test_hooks.py` |
+
+## 4. Harness changes follow the project's rules
+
+- A harness change is tooling or documentation, so it needs no change folder. It still goes through the prompt log and a pull request.
+- The agent proposes every harness edit; the owner approves it before it is made.
+- A new or changed hook ships with a test.
+- A CI change needs a security note (`SECURITY.md` §7).
+- Never lower a threshold, disable a rule or weaken a test to make a mistake go away.
+
+## 5. Keep the rules healthy
+
+- Each rule says why it exists, in a few words.
+- A rule must not contradict `SPEC.md`. If it does, `SPEC.md` wins; report the disagreement.
+- A one-off mistake stays in the ledger and the prompt log's `Notes`, not in the rules. The harness should not overfit to one bad day.
+- Keep `AGENTS.md` short. When it grows, move detail to the file that owns it (§3) and leave a pointer.
+
+## 6. Pruning checklist
+
+- References that no longer resolve: file names, section numbers, `make` targets, requirement IDs.
+- Written rules that a tool now enforces. Delete the sentence and name the tool.
+- Claims in `STATUS.md` that are no longer true.
+- Questions answered in `DECISIONS.md` but still listed in `SPEC.md` §15–§16.
+- Ledger rows whose fix has held for a whole change. Mark them retired.
+
+## 7. Check the checks
+
+- **False positive:** a hook or gate blocked correct work. Fix the rule, and add a test case for it.
+- **False negative:** a mistake passed every gate. Ask which gate in §2 could have caught it.
+- **Flaky or slow:** a gate that fails at random or makes `make check-quick` too slow to run every turn. Fix it or record it in the ledger; don't skip it.
+
+## 8. Milestone retrospective
+
+When a change folder moves to `done`:
+
+- read the whole ledger, and promote any pattern that §1 has not acted on yet;
+- retire rows whose fix has held;
+- check `AGENTS.md` against how the work is actually done now, and propose edits.
+
+## 9. Mistakes ledger
+
+One row per kind of mistake. When it happens again, add the entry number and raise the count instead of adding a row.
+
+| First seen | Entries | What went wrong | Count | Fix | Where | State |
+|---|---|---|---|---|---|---|
