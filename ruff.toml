@@ -1,0 +1,7 @@
+# Ruff for the Python outside backend/: scripts/ and .claude/hooks/ (`make lint-tools`).
+# Same rules as the backend; backend/ files keep using backend/pyproject.toml.
+extend = "backend/pyproject.toml"
+
+[lint.per-file-ignores]
+# unittest-style tests: self.assert* and assert are correct; they run fixed hook commands
+"**/test_*.py" = ["PT009", "S101", "S603", "S607"]

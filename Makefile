@@ -8,10 +8,15 @@
 # A test marked .only fails the run here, so the gate always runs every test; npx vitest and
 # npx playwright test still allow .only while you work.
 
-.PHONY: check check-quick check\:quick format lint lint-frontend lint-backend typecheck \
-	typecheck-frontend typecheck-backend secrets coverage-unit coverage-backend api-check \
+.PHONY: check check-quick check\:quick format lint lint-frontend lint-backend lint-tools typecheck \
+	typecheck-frontend typecheck-backend typecheck-tools secrets coverage-unit coverage-backend api-check \
 	test-hooks spec-check audit audit-frontend audit-backend test test-unit test-backend test-e2e
 .NOTPARALLEL:
+
+## Python tooling outside backend/ (scripts/, .claude/hooks/), checked with backend's pinned ruff
+## and mypy; ruff reads ruff.toml at the repo root
+TOOLS_PY := scripts .claude/hooks
+TOOLS_RUN := uv run --locked --project backend
 
 ## Every gate, then the end-to-end tests. Run before you call work done.
 check: check-quick test-e2e
@@ -26,10 +31,11 @@ check\:quick: check-quick
 format:
 	cd frontend && npx prettier --write .
 	cd backend && uv run --locked ruff check --select I --fix . && uv run --locked ruff format .
+	$(TOOLS_RUN) ruff check --select I --fix $(TOOLS_PY) && $(TOOLS_RUN) ruff format $(TOOLS_PY)
 
 ## Lint and format checks: ESLint (TypeScript, Vue, accessibility, complexity ≤ 10),
-## Prettier, stylelint, ruff (incl. complexity ≤ 10 via C901)
-lint: lint-frontend lint-backend
+## Prettier, stylelint, ruff (incl. complexity ≤ 10 via C901) on backend/, scripts/ and .claude/hooks/
+lint: lint-frontend lint-backend lint-tools
 
 lint-frontend:
 	cd frontend && npx eslint --max-warnings 0 . && npx prettier --check . && npm run lint:css
@@ -37,14 +43,23 @@ lint-frontend:
 lint-backend:
 	cd backend && uv run --locked ruff format --check . && uv run --locked ruff check .
 
-## Type checks: vue-tsc (frontend, including .vue files) and mypy strict (backend)
-typecheck: typecheck-frontend typecheck-backend
+lint-tools:
+	$(TOOLS_RUN) ruff format --check $(TOOLS_PY) && $(TOOLS_RUN) ruff check $(TOOLS_PY)
+
+## Type checks: vue-tsc (frontend, including .vue files) and mypy strict (backend, scripts/,
+## .claude/hooks/)
+typecheck: typecheck-frontend typecheck-backend typecheck-tools
 
 typecheck-frontend:
 	cd frontend && npm run typecheck
 
 typecheck-backend:
 	cd backend && uv run --locked mypy
+
+## --config-file= reads no config file, so a user-level mypy config cannot change the result;
+## the Python version matches backend/pyproject.toml
+typecheck-tools:
+	$(TOOLS_RUN) mypy --config-file= --strict --python-version 3.12 $(TOOLS_PY)
 
 ## Secret scan of the history and the working tree; git-ignored files such as .env are skipped
 secrets:

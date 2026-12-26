@@ -22,6 +22,12 @@ pre-commit:
               uv run --locked ruff check --force-exclude --select I --fix {staged_files} &&
               uv run --locked ruff format --force-exclude {staged_files}
             stage_fixed: true
+          - name: ruff format - scripts and hooks
+            glob: ["{scripts,.claude/hooks}/*.py", "{scripts,.claude/hooks}/**/*.py"]
+            run: >-
+              uv run --locked --project backend ruff check --select I --fix {staged_files} &&
+              uv run --locked --project backend ruff format {staged_files}
+            stage_fixed: true
 
     - name: checks
       group:
@@ -47,6 +53,12 @@ pre-commit:
             root: backend/
             glob: "backend/**/*.py"
             run: uv run --locked mypy
+          - name: ruff check - scripts and hooks
+            glob: ["{scripts,.claude/hooks}/*.py", "{scripts,.claude/hooks}/**/*.py"]
+            run: uv run --locked --project backend ruff check {staged_files}
+          - name: mypy - scripts and hooks
+            glob: ["{scripts,.claude/hooks}/*.py", "{scripts,.claude/hooks}/**/*.py"]
+            run: make --no-print-directory typecheck-tools
           - name: gitleaks
             run: scripts/secret-scan.sh --staged
 

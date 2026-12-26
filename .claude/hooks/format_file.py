@@ -42,7 +42,7 @@ def main() -> None:
         return
     cwd, commands = plan
     for command in commands:
-        result = subprocess.run(
+        result = subprocess.run(  # noqa: S603 - fixed formatter command, path is one argument
             command, cwd=cwd, capture_output=True, timeout=TIMEOUT_SECONDS, check=False
         )
         if result.returncode != 0:

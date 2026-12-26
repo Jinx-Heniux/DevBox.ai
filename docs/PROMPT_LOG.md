@@ -2088,3 +2088,42 @@ what is your recommendation about "reading the lint gap in the IMPROVE.md ledger
 ### Turn 8 — 14:29 CET — approved ("yes, add the ledger row and I sign off the CI change"): lint-gap row added to the `IMPROVE.md` ledger (proposed); owner signs off the CI change; PR description drafted
 
 ### Turn 9 — 14:31 CET — approved ("ok, please commit it, and I'll push the branch and open the PR on my own."): ledger row and log committed as a third commit; the owner pushes and opens the PR with the drafted description
+
+## #046 — Lint and type-check the Python in scripts/ and .claude/hooks/
+
+- **Started:** 2026-12-26 14:50 CET
+- **Completed:** —
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `ruff.toml` (new), `Makefile` (`lint-tools`, `typecheck-tools`, in `lint`, `typecheck` and `format`), `.github/workflows/ci.yml` (Backend job step), `lefthook.yml` (ruff format, ruff check and mypy jobs for `scripts/` and `.claude/hooks/`), `.claude/hooks/bash_guard.py`, `.claude/hooks/format_file.py`, `.claude/hooks/turn_gate.py`, `.claude/hooks/readonly_bash.py` (`noqa` with its reason on the same line, one unused `noqa` removed), `scripts/check_spec.py`, `scripts/test_check_spec.py` (ruff format, line wrapping), `AGENTS.md`, `docs/TECH_STACK.md`, `docs/STATUS.md`, `docs/IMPROVE.md` (ledger row → done); first commit on `m0-step-lint-tools`, not pushed
+- **Open threads:** second commit: the PostToolUse formatter (`format_file.py`) formats agent edits to `scripts/` and `.claude/hooks/`, with tests (reviewer nit 2; approved, Turn 4); reviewer nit 5 (lefthook jobs skip config-only changes; CI job title) ❌ left as is
+- **Notes:** a read-only dry run with backend's pinned tools found ruff format 2 files, ruff check 66 findings (44 PT009, 11 E501, 5 S603, 3 S101, 2 S607, 1 RUF100), mypy strict clean; after the fixes `make check-quick` passes and both new targets fail on a planted bad file. Turn 2's timestamp was taken when it was logged, about ten minutes after the prompt arrived. Reviewer: 0 Important, 5 nits; fixed nit 1 (`noqa` reasons on the same line, `STANDARDS.md`), nit 3 (`mypy --config-file=` so a user-level config cannot change the result, checked with a planted `~/.mypy.ini`) and nit 4 (mypy on the directories, lefthook globs `*.py` and `**/*.py` — lefthook's `**` alone skips top-level files; job names lost their commas, which `--job` splits on); `make check-quick` passes again
+
+### Turn 1 — 14:50 CET — request
+
+**Context:** the agent offered, after PR #14 merged, a separate PR that runs ruff format and check (C901 ≤ 10) and mypy strict on `scripts/` and `.claude/hooks/` with backend's pinned tools, wired into `make lint`, CI and lefthook (`IMPROVE.md` ledger row from #045, state `proposed`), showing the exact targets first
+
+````text
+I've merged the PR, so you can start the separate PR that adds linting and type checks for the Python in scripts/ and .claude/hooks/. Please show me the exact targets before writing anything. Please create a new branch first for the new PR.
+````
+
+### Turn 2 — 15:02 CET — approved ("yes, I agree, please go ahead")
+
+**Context — the agent's plan (Turn 1):** repo-root `ruff.toml` extending `backend/pyproject.toml`, `test_*.py` ignoring PT009, S101, S603, S607 ✅ · `make lint-tools` and `make typecheck-tools` (mypy `--strict`) with `uv run --locked --project backend`, in `lint`, `typecheck`, `format` ✅ · CI step in the Backend job, not a uv setup in Repo hygiene ✅ · three lefthook jobs ✅ · fixes: wrap E501 lines, justified `noqa` on 3 hook subprocess calls, drop unused `noqa: BLE001` ✅ · docs and the ledger row → done ✅
+
+### Turn 3 — 15:24 CET — ask for the agent's recommendation on the formatter, and whether it can be a separate commit on the same branch
+
+**Context — two questions the agent asked after the review fixes:**
+- Owner sign-off on the CI and hook changes (`SECURITY.md` §7) ⏸ awaiting owner
+- Reviewer nit 2: extend `.claude/hooks/format_file.py` so agent edits to `scripts/` and `.claude/hooks/` are formatted — in this PR or a later one ⏸ asked about here
+
+````text
+what is your recommendation about "formatter"? what about putting it in a separate commit in the same branch?
+````
+
+### Turn 4 — 15:26 CET — approved: the formatter fix and its tests as a second commit on `m0-step-lint-tools`; owner signs off the CI and hook changes
+
+**Context — the agent's recommendation (Turn 3):** formatter fix in this PR, not later ✅ · as a separate second commit, so the behaviour change to a security-control hook is reviewed and revertible on its own ✅ · `commands_for` branch for `.py` under `scripts/` and `.claude/hooks/`, run from the repo root with `uv run --locked --project backend ruff` ✅ · `commands_for` tests in `test_hooks.py` ✅ · one line in `TECH_STACK.md` ✅
+
+````text
+yes, I approve adding the formatter fix and its tests as a second commit on m0-step-lint-tools and sign off on the CI and hook changes
+````

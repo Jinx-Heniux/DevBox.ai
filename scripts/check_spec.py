@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Check that the spec files stay consistent with the index in docs/SPEC.md.
 
-Run with `make spec-check` or `python3 scripts/check_spec.py` from any directory. Exits non-zero and lists every problem found:
+Run with `make spec-check` or `python3 scripts/check_spec.py` from any directory. Exits non-zero
+and lists every problem found:
 
 1. every file in docs/specs/ is linked from the index in docs/SPEC.md §0.1, and every spec file
    the index links to exists;
@@ -27,7 +28,9 @@ INDEX_HEADING = "### 0.1 Index of spec files"
 SHARED_SECTIONS = {"1": {"SPEC.md", "product.md"}}
 REQUIREMENT_ROW = re.compile(r"^\| (?:\*\*)?((?:FR|NFR|SEC|PRIV|UX)-\d+)\b", re.MULTILINE)
 SECTION_HEADING = re.compile(r"^#{2,3} (\d+(?:\.\d+)?)\.? ", re.MULTILINE)
-LINK = re.compile(r"\]\(\s*(?:<([^>#]+)(?:#[^>]*)?>|([^)\s#]+)(?:#[^)\s]*)?)(?:\s+\"[^\"]*\")?\s*\)")
+LINK = re.compile(
+    r"\]\(\s*(?:<([^>#]+)(?:#[^>]*)?>|([^)\s#]+)(?:#[^)\s]*)?)(?:\s+\"[^\"]*\")?\s*\)"
+)
 FENCE = re.compile(r"^(`{3,}|~{3,}).*?^\1", re.MULTILINE | re.DOTALL)
 CODE_SPAN = re.compile(r"(`+)[^`\n].*?\1")
 ROOT = Path(__file__).resolve().parent.parent
@@ -65,10 +68,19 @@ def check_index(docs: Path) -> list[str]:
         return [f"docs/SPEC.md: no '{INDEX_HEADING}' section"]
     rows = "\n".join(line for line in index.splitlines() if line.startswith("|"))
     targets = (link_target(m) for m in LINK.finditer(rows))
-    indexed = {"./specs/" + t.split("specs/", 1)[1] for t in targets if t.removeprefix("./").startswith("specs/")}
+    indexed = {
+        "./specs/" + t.split("specs/", 1)[1]
+        for t in targets
+        if t.removeprefix("./").startswith("specs/")
+    }
     present = {f"./specs/{p.name}" for p in (docs / "specs").glob("*.md")}
-    problems = [f"docs/SPEC.md §0.1: {name} is not in the index" for name in sorted(present - indexed)]
-    problems += [f"docs/SPEC.md §0.1: links {name}, which does not exist" for name in sorted(indexed - present)]
+    problems = [
+        f"docs/SPEC.md §0.1: {name} is not in the index" for name in sorted(present - indexed)
+    ]
+    problems += [
+        f"docs/SPEC.md §0.1: links {name}, which does not exist"
+        for name in sorted(indexed - present)
+    ]
     return problems
 
 
@@ -122,7 +134,10 @@ def main() -> int:
     for problem in problems:
         print(f"spec-check: {problem}", file=sys.stderr)
     if problems:
-        print(f"spec-check: {len(problems)} problem(s); see docs/SPEC.md §0.1 for the rules", file=sys.stderr)
+        print(
+            f"spec-check: {len(problems)} problem(s); see docs/SPEC.md §0.1 for the rules",
+            file=sys.stderr,
+        )
         return 1
     print("spec-check: spec files and index agree")
     return 0

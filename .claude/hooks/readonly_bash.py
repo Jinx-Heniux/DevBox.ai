@@ -189,7 +189,7 @@ def main() -> None:
         if event.get("tool_name") != "Bash":
             return
         allowed = command_allowed(str((event.get("tool_input") or {}).get("command", "")))
-    except Exception:  # noqa: BLE001 - fail closed: a check that crashed must not let it through
+    except Exception:  # fail closed: a check that crashed must not let it through
         allowed = False
     if not allowed:
         decision = {
