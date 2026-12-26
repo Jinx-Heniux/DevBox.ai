@@ -2013,9 +2013,10 @@ ok, commit, and sign off the reviewer-hook commits 439b2ea and b877849
 ## #045 — Split docs/SPEC.md into area files under docs/specs/
 
 - **Started:** 2026-12-26 13:28 CET
+- **Completed:** 2026-12-26 14:31 CET
 - **Agent:** Claude Code (Opus 5.6)
-- **Artifacts:** `docs/SPEC.md` (now the summary with §0.1 index: §0, §1.1, §1.3, §1.5, §1.7 – §1.9, §9 – §11, §17), `docs/specs/` (new: `product.md`, `architecture.md`, `security-requirements.md`, `privacy.md`, `ux.md`, `visual-design.md`, `m0-catalog-and-accounts.md`, `m1-packaging-self-host.md`, `data-model.md`, `api.md`, `frontend.md`, `open-items.md`, `traceability.md`), `AGENTS.md` (Read first, Where to find things, Changes, When to update, Way of working, Engineering standards), `docs/REVIEW.md`, `.claude/agents/reviewer.md`, `.claude/agents/ui-check.md`, `docs/STANDARDS.md`, `docs/IMPROVE.md` (§6 pointer, two ledger rows), `docs/TECH_STACK.md`, `docs/SECURITY.md`, `docs/DECISIONS.md` (header pointers only), `docs/STATUS.md`, `README.md`, `docs/changes/001-m0-catalog-and-accounts/INTENT.md` ("Spec files" line); second commit: `scripts/check_spec.py` and `scripts/test_check_spec.py` (new), `Makefile` (`spec-check` in `check-quick`), `.github/workflows/ci.yml` (Repo hygiene runs `make spec-check`), `docs/TECH_STACK.md` §7, `AGENTS.md`, `docs/IMPROVE.md` (ledger row done), `docs/SPEC.md` (§3 index row links to `SECURITY.md` §7; §1.2, §1.4, §1.6 stubs are plain lines, not headings)
-- **Open threads:** both commits on `m0-step-split-spec`, not pushed; the owner's sign-off on the CI change (Repo hygiene runs `make spec-check`, a `SECURITY.md` §7 area) goes in the PR's security note; reviewer nit 4 not acted on: no gate lints or type-checks Python under `scripts/` (nor `.claude/hooks/`); code comments, `DECISIONS.md` entries, `STATUS.md` history and `docs/changes/*` keep their `SPEC.md §n` references on purpose — they resolve through the index
+- **Artifacts:** `docs/SPEC.md` (now the summary with §0.1 index: §0, §1.1, §1.3, §1.5, §1.7 – §1.9, §9 – §11, §17), `docs/specs/` (new: `product.md`, `architecture.md`, `security-requirements.md`, `privacy.md`, `ux.md`, `visual-design.md`, `m0-catalog-and-accounts.md`, `m1-packaging-self-host.md`, `data-model.md`, `api.md`, `frontend.md`, `open-items.md`, `traceability.md`), `AGENTS.md` (Read first, Where to find things, Changes, When to update, Way of working, Engineering standards), `docs/REVIEW.md`, `.claude/agents/reviewer.md`, `.claude/agents/ui-check.md`, `docs/STANDARDS.md`, `docs/IMPROVE.md` (§6 pointer, two ledger rows), `docs/TECH_STACK.md`, `docs/SECURITY.md`, `docs/DECISIONS.md` (header pointers only), `docs/STATUS.md`, `README.md`, `docs/changes/001-m0-catalog-and-accounts/INTENT.md` ("Spec files" line); second commit: `scripts/check_spec.py` and `scripts/test_check_spec.py` (new), `Makefile` (`spec-check` in `check-quick`), `.github/workflows/ci.yml` (Repo hygiene runs `make spec-check`), `docs/TECH_STACK.md` §7, `AGENTS.md`, `docs/IMPROVE.md` (ledger row done); third commit: `docs/IMPROVE.md` (lint-gap ledger row), `docs/SPEC.md` (§3 index row links to `SECURITY.md` §7; §1.2, §1.4, §1.6 stubs are plain lines, not headings)
+- **Open threads:** committed on `m0-step-split-spec`, not pushed; three commits on the branch, the third adding the lint-gap ledger row; the owner pushes and opens the PR; CI change signed off by the owner (Turn 8), recorded in the drafted PR description's security note; lint gap for `scripts/` and `.claude/hooks/` in the `IMPROVE.md` ledger, fix proposed as a separate `lint-tools` PR after this one merges; code comments, `DECISIONS.md` entries, `STATUS.md` history and `docs/changes/*` keep their `SPEC.md §n` references on purpose — they resolve through the index
 - **Notes:** text moved word for word, checked by script against `git show HEAD:docs/SPEC.md` (no line missing, requirement IDs each defined in one file, all relative links resolve) and by the `reviewer` subagent: 2 Important (index row for §3 misquoted `SECURITY.md` §7, leaving out owned-data queries; this entry was stale when the review ran) and 4 nits, all fixed. `make check-quick` passes. No hook blocked. Second review (spec check, 14:17 CET): 0 Important, 5 nits; fixed 1 (links with titles, angle brackets, inline code), 2a (`## 1.` shared only by `SPEC.md` and `product.md`), 3 (index counts table links only, `specs/` without `./`, runs from any directory) and 5 (`SPEC.md` §0.1 and `TECH_STACK.md` §7 name the check); 19 tests
 
 ### Turn 1 — 13:28 CET — request: plan to split SPEC.md by area with a short index, approval before any change
@@ -2065,3 +2066,25 @@ what is your recommendation about "adding scripts/check_spec.py to make check-qu
 ````text
 yes, please commit the split first, then add scripts/check_spec.py as revised above in a second commit
 ````
+
+### Turn 6 — 14:23 CET — ask for the agent's recommendation on the two open points
+
+**Context — two points the agent left with the owner after commit `2c43999`:**
+- Owner sign-off on the CI change: the Repo hygiene job runs `make spec-check` (`SECURITY.md` §7 area); security note in the commit message ⏸ deferred
+- Reviewer nit 4: no gate lints or type-checks the Python under `scripts/` or `.claude/hooks/` ⏸ deferred
+
+````text
+what is your recommendation about the two points you asked above?
+````
+
+### Turn 7 — 14:27 CET — ask for the agent's recommendation on recording the lint gap in the ledger
+
+**Context — the agent's recommendation (Turn 6):** sign off the CI change in this PR ⏸ awaiting owner · lint and type-check `scripts/` and `.claude/hooks/` in a separate `lint-tools` PR after this one merges ⏸ deferred · record the gap as a row in the `IMPROVE.md` mistakes ledger now ⏸ asked about here
+
+````text
+what is your recommendation about "reading the lint gap in the IMPROVE.md ledger"?
+````
+
+### Turn 8 — 14:29 CET — approved ("yes, add the ledger row and I sign off the CI change"): lint-gap row added to the `IMPROVE.md` ledger (proposed); owner signs off the CI change; PR description drafted
+
+### Turn 9 — 14:31 CET — approved ("ok, please commit it, and I'll push the branch and open the PR on my own."): ledger row and log committed as a third commit; the owner pushes and opens the PR with the drafted description
