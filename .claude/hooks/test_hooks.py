@@ -3,6 +3,7 @@
 Each hook runs as Claude Code runs it: a subprocess fed the hook's JSON input on stdin.
 """
 
+import importlib.util
 import json
 import os
 import subprocess
@@ -368,6 +369,89 @@ class TurnGateTest(unittest.TestCase):
         self.log_prompt()
         (self.repo / "docs" / "NOTES.md").write_text("notes\n")
         self.assertIsNone(self.gate("Stop", stop_hook_active=False))
+
+
+def load_hook(name: str) -> Any:
+    spec = importlib.util.spec_from_file_location(name, HOOKS / f"{name}.py")
+    assert spec is not None
+    assert spec.loader is not None
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+class FormatFileTest(unittest.TestCase):
+    """Which formatter runs, and from where, for the file the agent just changed."""
+
+    def setUp(self) -> None:
+        self.root = Path("/repo")
+        self.commands_for = load_hook("format_file").commands_for
+
+    def plan(self, relative: str) -> tuple[Path, list[list[str]]] | None:
+        result: tuple[Path, list[list[str]]] | None = self.commands_for(
+            self.root / relative, self.root
+        )
+        return result
+
+    def test_frontend_file_goes_to_prettier(self) -> None:
+        plan = self.plan("frontend/src/App.vue")
+        assert plan is not None
+        self.assertEqual(plan[0], self.root / "frontend")
+        self.assertEqual(plan[1][0][:2], ["npx", "prettier"])
+
+    def test_backend_python_runs_ruff_in_backend(self) -> None:
+        plan = self.plan("backend/app/main.py")
+        assert plan is not None
+        ruff = ["uv", "run", "--locked", "ruff"]
+        path = str(self.root / "backend/app/main.py")
+        self.assertEqual(plan[0], self.root / "backend")
+        self.assertEqual(
+            plan[1],
+            [
+                [*ruff, "check", "--force-exclude", "--select", "I", "--fix", "--quiet", path],
+                [*ruff, "format", "--force-exclude", "--quiet", path],
+            ],
+        )
+
+    def test_tool_python_runs_backend_ruff_from_repo_root(self) -> None:
+        ruff = ["uv", "run", "--locked", "--project", "backend", "ruff"]
+        for relative in ("scripts/check_spec.py", ".claude/hooks/turn_gate.py", "scripts/a/b.py"):
+            with self.subTest(relative):
+                plan = self.plan(relative)
+                assert plan is not None
+                path = str(self.root / relative)
+                self.assertEqual(plan[0], self.root)
+                self.assertEqual(
+                    plan[1],
+                    [
+                        [
+                            *ruff,
+                            "check",
+                            "--force-exclude",
+                            "--select",
+                            "I",
+                            "--fix",
+                            "--quiet",
+                            path,
+                        ],
+                        [*ruff, "format", "--force-exclude", "--quiet", path],
+                    ],
+                )
+
+    def test_other_files_are_left_alone(self) -> None:
+        for relative in (
+            "scripts/secret-scan.sh",
+            ".claude/settings.json",
+            ".claude/agents/reviewer.md",
+            "docs/SPEC.md",
+            "tools.py",
+            "backend/pyproject.toml",
+        ):
+            with self.subTest(relative):
+                self.assertIsNone(self.plan(relative))
+
+    def test_path_outside_the_repo_is_left_alone(self) -> None:
+        self.assertIsNone(self.commands_for(Path("/elsewhere/scripts/x.py"), self.root))
 
 
 if __name__ == "__main__":
