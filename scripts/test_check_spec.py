@@ -82,7 +82,9 @@ class CheckSpecTest(unittest.TestCase):
     def test_index_links_missing_file(self) -> None:
         (self.root / "docs" / "specs" / "security.md").unlink()
         problems = self.problems()
-        self.assertIn("docs/SPEC.md §0.1: links ./specs/security.md, which does not exist", problems)
+        self.assertIn(
+            "docs/SPEC.md §0.1: links ./specs/security.md, which does not exist", problems
+        )
         self.assertIn("docs/SPEC.md: broken link ./specs/security.md", problems)
 
     def test_missing_index_heading(self) -> None:
@@ -136,13 +138,20 @@ class CheckSpecTest(unittest.TestCase):
 
     def test_broken_relative_link(self) -> None:
         self.write("specs/product.md", GOOD_PRODUCT + "\n[gone](../changes/999-none/INTENT.md)\n")
-        self.assertEqual(self.problems(), ["docs/specs/product.md: broken link ../changes/999-none/INTENT.md"])
+        self.assertEqual(
+            self.problems(), ["docs/specs/product.md: broken link ../changes/999-none/INTENT.md"]
+        )
 
     def test_broken_link_with_title_or_angle_brackets(self) -> None:
-        self.write("specs/product.md", GOOD_PRODUCT + '\n[a](../gone.md "title") [b](<../also gone.md>)\n')
+        self.write(
+            "specs/product.md", GOOD_PRODUCT + '\n[a](../gone.md "title") [b](<../also gone.md>)\n'
+        )
         self.assertEqual(
             self.problems(),
-            ["docs/specs/product.md: broken link ../gone.md", "docs/specs/product.md: broken link ../also gone.md"],
+            [
+                "docs/specs/product.md: broken link ../gone.md",
+                "docs/specs/product.md: broken link ../also gone.md",
+            ],
         )
 
     def test_good_link_in_angle_brackets_passes(self) -> None:
@@ -156,7 +165,8 @@ class CheckSpecTest(unittest.TestCase):
     def test_external_links_and_anchors_are_ignored(self) -> None:
         self.write(
             "specs/product.md",
-            GOOD_PRODUCT + "\n[web](https://example.org/x) [mail](mailto:a@b.c) [here](../SPEC.md#0-how)\n",
+            GOOD_PRODUCT
+            + "\n[web](https://example.org/x) [mail](mailto:a@b.c) [here](../SPEC.md#0-how)\n",
         )
         self.assertEqual(self.problems(), [])
 

@@ -139,6 +139,9 @@ jobs:
       - name: mypy (strict)
         run: make typecheck-backend
 
+      - name: Ruff and mypy strict on scripts/ and .claude/hooks/
+        run: make lint-tools typecheck-tools
+
       - name: Tests with coverage ≥ 85 % on services/ (NFR-9; auth/ joins in step 7)
         # The tests include alembic check and the upgrade → downgrade -1 → upgrade round trip on
         # a freshly migrated <db>_test database (NFR-7, tests/test_db_harness.py).

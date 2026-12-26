@@ -72,7 +72,10 @@ GIT_MERGE = re.compile(r"\bgit\b[^;&|]*\bmerge\b(?!-)")
 
 def current_branch() -> str:
     result = subprocess.run(
-        ["git", "rev-parse", "--abbrev-ref", "HEAD"], capture_output=True, text=True, check=False
+        ["git", "rev-parse", "--abbrev-ref", "HEAD"],  # noqa: S607 - fixed git command, no shell
+        capture_output=True,
+        text=True,
+        check=False,
     )
     return result.stdout.strip()
 

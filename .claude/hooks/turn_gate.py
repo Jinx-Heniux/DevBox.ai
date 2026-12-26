@@ -47,7 +47,7 @@ AGENT_MESSAGE_PREFIXES = (
 
 
 def run(args: list[str], root: Path, timeout: int = 30) -> subprocess.CompletedProcess[str]:
-    return subprocess.run(
+    return subprocess.run(  # noqa: S603 - callers pass fixed git, docker and make commands
         args, cwd=root, capture_output=True, text=True, timeout=timeout, check=False
     )
 
