@@ -8,7 +8,7 @@ An open-source application marketplace and deployment portal: find open-source a
 
 | File | What it holds |
 |---|---|
-| [`docs/SPEC.md`](docs/SPEC.md) | **Start here.** The current product: why it exists, constraints, success criteria, requirements and design |
+| [`docs/SPEC.md`](docs/SPEC.md) | **Start here.** The current product in summary — why it exists, constraints, success criteria — and the index of the spec files in [`docs/specs/`](docs/specs/) that hold the requirements and design |
 | [`docs/STATUS.md`](docs/STATUS.md) | What is built, and the active change |
 | [`docs/changes/`](docs/changes/) | One folder per change, each with its `INTENT.md` and `PLAN.md` |
 | [`docs/DECISIONS.md`](docs/DECISIONS.md) | Answered questions and decisions, with the alternatives declined |

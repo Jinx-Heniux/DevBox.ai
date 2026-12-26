@@ -2,7 +2,7 @@
 
 > Companion to [`SPEC.md`](./SPEC.md). This file records **what we protect, from whom, and the rules that follow**. Update it whenever a change adds an asset, an actor, a trust boundary or a control — in the same pull request.
 >
-> Status: initial threat model, written 2026-12-12 before any code exists (`PROMPT_LOG.md` #015); aligned with `SPEC.md` on 2026-12-13 (#020) where no owner decision was pending.  Application database role and T15 added 2026-12-16 (#029, M0 step 4); SPA served by the API, npm supply-chain controls and the Markdown renderer added 2026-12-16 (#031, M0 steps 5–6). Link check on provider URLs outside Markdown added 2026-12-21 (#035). Controls are marked by the milestone that introduces them. Detailed requirements are `SEC-n` and `PRIV-n` in `SPEC.md` §3–§4.
+> Status: initial threat model, written 2026-12-12 before any code exists (`PROMPT_LOG.md` #015); aligned with `SPEC.md` on 2026-12-13 (#020) where no owner decision was pending.  Application database role and T15 added 2026-12-16 (#029, M0 step 4); SPA served by the API, npm supply-chain controls and the Markdown renderer added 2026-12-16 (#031, M0 steps 5–6). Link check on provider URLs outside Markdown added 2026-12-21 (#035). Controls are marked by the milestone that introduces them. Detailed requirements are `SEC-n` and `PRIV-n` in `SPEC.md` §3–§4 (`docs/specs/security-requirements.md`, `docs/specs/privacy.md`).
 
 ---
 

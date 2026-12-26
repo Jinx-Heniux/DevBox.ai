@@ -1,8 +1,8 @@
 # Decisions: DevBox.ai
 
-> The register of **answered** questions (Q-n), owner decisions (D-n) and resolved policy conflicts (C-n), with the alternatives that were declined. It explains why the product in [`SPEC.md`](./SPEC.md) looks the way it does. Questions and decisions that are still open are in `SPEC.md` §16; technology choices and versions are logged in [`TECH_STACK.md`](./TECH_STACK.md) §10.
+> The register of **answered** questions (Q-n), owner decisions (D-n) and resolved policy conflicts (C-n), with the alternatives that were declined. It explains why the product in [`SPEC.md`](./SPEC.md) looks the way it does. Questions and decisions that are still open are in `SPEC.md` §16 ([`specs/open-items.md`](./specs/open-items.md)); technology choices and versions are logged in [`TECH_STACK.md`](./TECH_STACK.md) §10.
 >
-> **Rules.** Entries are added, never rewritten: when a decision is revised, the entry gets a dated revision line and the old answer stays visible. Numbers are never reused, and question numbers are shared with the open questions in `SPEC.md` §16. Created 2026-12-22 (`PROMPT_LOG.md` #037) from the founding intent's "Questions and answers" ([`changes/000-founding/INTENT.md`](./changes/000-founding/INTENT.md)) and the resolved parts of the previous `SPEC.md` §1.3, §15 and §16.
+> **Rules.** Entries are added, never rewritten: when a decision is revised, the entry gets a dated revision line and the old answer stays visible. Numbers are never reused, and question numbers are shared with the open questions in `SPEC.md` §16 (`specs/open-items.md`). Created 2026-12-22 (`PROMPT_LOG.md` #037) from the founding intent's "Questions and answers" ([`changes/000-founding/INTENT.md`](./changes/000-founding/INTENT.md)) and the resolved parts of the previous `SPEC.md` §1.3, §15 and §16.
 
 ---
 

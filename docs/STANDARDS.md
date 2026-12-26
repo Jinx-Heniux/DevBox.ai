@@ -56,13 +56,13 @@ Good code in DevBox.ai is:
 - **Don't comment out code; delete it.** Git remembers it.
 - No unused imports, variables, parameters, functions, files or dependencies.
 - No `print`, `console.log` or debugger statements in committed code. Use the structured logger.
-- No `TODO` without an owner or a link to where it is tracked (a change folder, `SPEC.md` §16 or an issue). Prefer to finish the work or record it in `Open threads` of the prompt log.
+- No `TODO` without an owner or a link to where it is tracked (a change folder, `docs/specs/open-items.md` §16 or an issue). Prefer to finish the work or record it in `Open threads` of the prompt log.
 
 ### Errors
 
 - Fail loudly and early. Don't swallow exceptions, and don't catch a broad `Exception`/`unknown` unless you rethrow, translate it at a boundary or log it with context.
 - Validate untrusted input at the boundary (Pydantic models on the backend), then trust the types inside.
-- Errors shown to users say what failed and what they can do (UX rules in `SPEC.md`). Errors never leak stack traces, SQL, secrets or other users' data.
+- Errors shown to users say what failed and what they can do (UX rules in `docs/specs/ux.md`). Errors never leak stack traces, SQL, secrets or other users' data.
 
 ## 3. Backend (Python, FastAPI, SQLAlchemy)
 
@@ -109,7 +109,7 @@ Review flags every one of these, however small the change. Most also break a rul
 - Authorisation done only on the frontend.
 - HTML strings rendered into the DOM.
 - Building SQL, shell commands or tsquery syntax from user input by string concatenation.
-- Behaviour, endpoints, stored data, controls or dependencies that `SPEC.md` and the active change don't describe.
+- Behaviour, endpoints, stored data, controls or dependencies that the spec (`SPEC.md` and its spec files in `docs/specs/`) and the active change don't describe.
 - Commented-out code, dead code, debug prints.
 - Silenced checks (`# type: ignore`, `# noqa`, `eslint-disable`, `any`) without a reason next to them.
 - Manual database edits instead of migrations.
@@ -123,4 +123,4 @@ Review flags every one of these, however small the change. Most also break a rul
 - [ ] No dead code, debug output or unexplained suppressions.
 - [ ] Tests cover the behaviour, including failure and cross-tenant cases where relevant.
 - [ ] `make check` passes (every quality gate in `TECH_STACK.md` §7, including complexity ≤ 10 per function and the coverage floors).
-- [ ] `SPEC.md`, `SECURITY.md` and `TECH_STACK.md` are updated in the same change if it affects them.
+- [ ] `SPEC.md`, the affected spec files in `docs/specs/`, `SECURITY.md` and `TECH_STACK.md` are updated in the same change if it affects them.

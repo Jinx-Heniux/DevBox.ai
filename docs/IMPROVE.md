@@ -58,7 +58,7 @@ A sentence is the last resort, because it is the easiest rule to miss.
 - References that no longer resolve: file names, section numbers, `make` targets, requirement IDs.
 - Written rules that a tool now enforces. Delete the sentence and name the tool.
 - Claims in `STATUS.md` that are no longer true.
-- Questions answered in `DECISIONS.md` but still listed in `SPEC.md` §15–§16.
+- Questions answered in `DECISIONS.md` but still listed in `docs/specs/open-items.md` (§15–§16).
 - Ledger rows whose fix has held for a whole change. Mark them retired.
 
 ## 7. Check the checks
@@ -83,3 +83,5 @@ One row per kind of mistake. When it happens again, add the entry number and rai
 |---|---|---|---|---|---|---|
 | 2026-12-25 | #044 | A prompt-log timestamp typed by hand instead of taken from `date` (17:58 written, 17:50 true); caught before push and amended | 1 | Fill times from `date` in the same command that edits the log; if it recurs, a warn-only Stop check that the newest entry's time is not in the future | `AGENTS.md` / `.claude/hooks/turn_gate.py` | open |
 | 2026-12-25 | #044 | The deny-list hook `readonly_bash.py` let through commands that write files or run programs: a mid-word `#`, expansion after the check, quoted separators, option abbreviations and clusters; it took three reviewer passes to find them all | 1 | An adversarial review pass for every hook that parses shell commands, repeated until a pass finds nothing new (owner's request) | `docs/REVIEW.md`, `.claude/agents/reviewer.md` | done |
+| 2026-12-26 | #045 | The new spec index summarised `SECURITY.md` §7 by hand and got it wrong: it left out owned-data queries (SEC-8, SEC-9), release ingestion and CI, so an agent adding an owned-data endpoint would not be sent to the security requirements; caught by the reviewer | 1 | Security scoping, so acted on at once: index row corrected; proposed `scripts/check_spec.py` in `make check-quick` (every §7 area named in the §3 index row, every spec file indexed, each requirement ID defined once, relative links resolve) | `docs/SPEC.md` §0.1, `Makefile` | proposed |
+| 2026-12-26 | #045 | The prompt-log entry still said "nothing changed" when the reviewer ran, because it was left to be updated at the end of the turn | 1 | Bring the entry's `Artifacts` and `Open threads` up to date before running the reviewer | `AGENTS.md` | open |
