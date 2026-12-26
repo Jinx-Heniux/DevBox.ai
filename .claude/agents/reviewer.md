@@ -50,6 +50,8 @@ Make a separate pass for each of the five in `docs/REVIEW.md`: **Bugs**, **Secur
 - No test is skipped, weakened or deleted, and no quality-gate threshold is lowered or rule disabled.
 - `docs/SPEC.md` and `docs/STATUS.md` don't claim as built something the code doesn't do.
 
+If the change touches a hook that decides from a command's text whether it may run, also make the adversarial pass in `docs/REVIEW.md`, "Hooks that parse shell commands". Find the bypasses by reading the hook's code; don't run the hook yourself.
+
 Don't rerun the quality gates (`make check` writes coverage files and starts the test database). If the task gives you their output, use it.
 
 ## Report

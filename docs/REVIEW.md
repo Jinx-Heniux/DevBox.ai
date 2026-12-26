@@ -16,6 +16,16 @@ Make a separate pass over every change for each of these:
 - **Follows the coding standards:** the code meets `docs/STANDARDS.md`. A departure that also falls under "Important" below (for example a secret, an unscoped query on owned data, a skipped test, or unspecced code) is Important; any other departure is a nit.
 - **Nothing outside the spec:** flag any code that `docs/SPEC.md` does not describe. That means user-visible behaviour, an API endpoint or field, stored data (a table, column or migration), a security control, or a new dependency that neither `docs/SPEC.md` nor the change's `INTENT.md` accounts for. Helpers, tests, test fixtures, developer scripts, build and CI configuration are not flagged when they serve a specified requirement. The fix is one of two: remove the code, or update `docs/SPEC.md` with the owner's approval. Also flag the reverse — `docs/SPEC.md` or `docs/STATUS.md` claiming as built something the code does not do.
 
+## Hooks that parse shell commands
+
+A change to a hook that decides from a command's text whether it may run (`.claude/hooks/bash_guard.py`, `.claude/hooks/readonly_bash.py`, or any new hook like them) gets one more pass after the five above: an **adversarial pass**. It asks one question: which command does the hook allow that it should refuse?
+
+- **Try every way past the check:** comments, including a `#` in the middle of a word; quotes and escapes; anything bash expands after the check (`$'...'`, `${x}`, `$@`, `$(...)`, backticks, braces, globs); separators that are quoted or unusual (`;`, `&&`, `||`, `|`, `&`, newlines); abbreviated long options and clustered short options; and an error inside the hook, which must deny the command, not let it through.
+- **Report each bypass as Important**, with the exact command and what it does that the hook should have refused.
+- **Confirm before fixing.** The implementer runs each reported command against the hook before fixing it, and every fix ships with a case in `.claude/hooks/test_hooks.py` that fails without it.
+- **Repeat until a pass finds nothing new.** If a pass finds a bypass, run another pass after the fix.
+- **State what is not covered.** The PR's security note (`SECURITY.md` §7) lists what the hook knowingly lets through.
+
 ## Important
 
 An Important finding must be fixed before the change merges. A finding is Important if the change breaks behavior that should work, leaks data, breaks a rule in AGENTS.md, or adds code that `docs/SPEC.md` does not describe.
