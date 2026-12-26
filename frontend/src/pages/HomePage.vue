@@ -202,6 +202,20 @@ function search(): void {
   padding: 0 28px;
 }
 
+/* Phone: the button wraps below the field, so it spans the full width like the field (N-1) */
+@media (width <= 767px) {
+  .search-big .btn {
+    flex: 1 1 100%;
+  }
+
+  /* 16px keeps iOS from zooming on focus; the tighter padding fits the §6.4 placeholder at 360px (N-2) */
+  .search-big .input {
+    padding-right: 10px;
+    padding-left: 40px;
+    font-size: 1rem;
+  }
+}
+
 .block {
   margin-top: var(--space-7);
 }

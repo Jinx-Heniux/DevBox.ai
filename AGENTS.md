@@ -26,6 +26,7 @@ DevBox.ai is a product: an open-source application marketplace and deployment po
 - `docs/REVIEW.md`: the review policy every change is checked against
 - `docs/IMPROVE.md`: how the harness learns from each change's mistakes, and the mistakes ledger
 - `docs/PROMPT_LOG.md`: every prompt the human has given an AI agent on this project, except those taken off the record
+- `.claude/agents/`: project subagents — `reviewer` (read-only review against `docs/REVIEW.md`) and `ui-check` (the running app in the browser against `docs/SPEC.md` §5–§6 and the brand skill)
 
 ## Changes
 
@@ -40,7 +41,7 @@ No folder is needed for work that does not change the product: a bug fix that re
 
 ## When to update
 - Update `docs/PROMPT_LOG.md` on **every** prompt unless the human has taken it off the record — see "Always: log the prompt" below
-- Update `docs/STATUS.md` when you finish a piece of work, and when the active change changes
+- Update `docs/STATUS.md` when you finish a piece of work, and when the active change changes. Give a PR number only once the PR is merged ("merged, PR #N"); until then, name the branch
 - Update `docs/SPEC.md` when requirements or design change — in the same change as the code
 - Update `docs/DECISIONS.md` when a question, decision or conflict is answered: add the entry there and remove it from `docs/SPEC.md` §15–§16 in the same change. Never rewrite an earlier entry; add a dated revision
 - Update the active change's `INTENT.md` and `PLAN.md` as its scope or plan changes, and its status as it moves from `proposed` to `active` to `done`
@@ -66,6 +67,7 @@ DevBox.ai is built through an AI-native SDLC: you are the primary implementer; t
 - **Tests are part of done.** Every change ships with tests. Every endpoint on owned data has a cross-tenant test. Do not skip, weaken or delete a test to make CI pass.
 - **Run `make check` before you call any work done.** From the repo root, it runs every quality gate in `docs/TECH_STACK.md` §7 that can run locally: lint and format checks (ESLint with TypeScript, Vue and accessibility rules, Prettier, stylelint, ruff), cyclomatic complexity ≤ 10 per function, type checks (vue-tsc, mypy strict), a gitleaks scan of the history and the working tree, frontend unit tests with coverage ≥ 80 %, backend tests with coverage ≥ 85 % on `services/`, the API client drift check, then the end-to-end tests. It exits non-zero if any of them fails. `make check-quick` (or `make check:quick`) runs the same without the end-to-end tests; `make format` fixes formatting. It needs Docker running too, for gitleaks. Dependency audits run in CI and with `make audit`.
 - **Hooks enforce some of these rules.** `.claude/settings.json` runs the scripts in `.claude/hooks/`: `.env` is off limits, force-push, push to `main`, merging and skipping git hooks are refused, infrastructure and data-deleting commands always ask, edited files are formatted, and a turn that changed code cannot end on a failing `make check-quick` or an unlogged prompt (it blocks once). lefthook (`lefthook.yml`) runs format, lint, types and gitleaks on every commit. When a hook blocks you, fix the cause; never work around it.
+- **Use the project subagents.** Before you hand a pull request to the human, run the `reviewer` subagent on the branch and fix its Important findings. After any UI change, run `ui-check` against the locally running app. Both run on Sonnet and report only; you make the fixes. `reviewer` cannot run Bash commands that write (`.claude/hooks/readonly_bash.py`), and `ui-check` saves its screenshots in `.playwright-mcp/`, which git ignores.
 - **`make test` runs only the tests.** From the repo root, it runs every test in the project — frontend unit tests (Vitest), backend tests (pytest), then end-to-end tests (production build + Playwright with axe) — and exits non-zero if any test fails. A test marked `.only` also fails it, so it always runs every test. It needs local Postgres up (`docker compose up -d`), `.env` filled in, and Chromium installed (`cd frontend && npx playwright install chromium`). `make test-unit`, `make test-backend` and `make test-e2e` run each part on its own.
 - **All quality gates pass** (`docs/TECH_STACK.md` §7) before you call work finished. Report failures honestly, with output. Never lower a threshold or disable a rule to get a pass; if a rule doesn't suit the project, ask the owner first.
 - **Schema changes are Alembic migrations**, never manual edits to a database.
@@ -126,6 +128,7 @@ The log is organised **by task, not by message**: one entry = one goal, however 
 
 - Only the **last** entry may be added to. Every entry above it is closed — never alter a closed entry's prompt text.
 - Within the open entry, keep the title, `Completed`, `Artifacts`, `Open threads` and `Notes` current as the task progresses. These describe the task, so they are expected to change until it is done.
+- When a hook blocks you, say in the entry's `Notes` which hook, what it blocked and why. `docs/IMPROVE.md` reads it from there.
 - IDs are sequential and never reused.
 - Follow the entry template at the top of `docs/PROMPT_LOG.md`.
 

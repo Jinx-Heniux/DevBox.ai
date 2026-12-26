@@ -9,9 +9,9 @@
 1. **Gather what went wrong on this change:**
    - the review's findings (`REVIEW.md`);
    - what the owner corrected or rejected, in this task's turns in `PROMPT_LOG.md`;
-   - what a hook blocked;
+   - what a hook blocked, as recorded in the task's prompt-log `Notes`;
    - what `make check`, lefthook or CI caught.
-2. **Act on a mistake** when it is in the ledger (§9) for the second time, or at once if it is about security, secrets or data scoping. DevBox.ai runs third-party code and acts in users' cloud accounts, so those mistakes don't get a second chance. Record every other mistake in the ledger and move on.
+2. **Act on a mistake** when it is in the ledger (§9) for the second time, or the first time if it is about security, secrets or data scoping. DevBox.ai runs third-party code and acts in users' cloud accounts, so those mistakes don't get a second chance. To act is to propose the fix and wait for the owner's approval (§4); it never means editing the harness without it. Record every other mistake in the ledger and move on.
 3. **Remove anything out of date** (§6).
 4. **Improve this file** so that the next round makes a better change. Keep this as the last step.
 
@@ -81,3 +81,5 @@ One row per kind of mistake. When it happens again, add the entry number and rai
 
 | First seen | Entries | What went wrong | Count | Fix | Where | State |
 |---|---|---|---|---|---|---|
+| 2026-12-25 | #044 | A prompt-log timestamp typed by hand instead of taken from `date` (17:58 written, 17:50 true); caught before push and amended | 1 | Fill times from `date` in the same command that edits the log; if it recurs, a warn-only Stop check that the newest entry's time is not in the future | `AGENTS.md` / `.claude/hooks/turn_gate.py` | open |
+| 2026-12-25 | #044 | The deny-list hook `readonly_bash.py` let through commands that write files or run programs: a mid-word `#`, expansion after the check, quoted separators, option abbreviations and clusters; it took three reviewer passes to find them all | 1 | An adversarial review pass for every hook that parses shell commands, repeated until a pass finds nothing new (owner's request) | `docs/REVIEW.md`, `.claude/agents/reviewer.md` | done |

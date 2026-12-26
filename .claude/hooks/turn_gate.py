@@ -6,7 +6,9 @@ One script, three hook events (the event name is in the hook input):
 SessionStart       Logging starts ON in every new, cleared or compacted session (AGENTS.md).
 UserPromptSubmit   Notes the start of a turn: whether this prompt must be logged (`[off]`,
                    `log off` and `log on` are honoured), and a fingerprint of the prompt log,
-                   HEAD and the uncommitted code changes.
+                   HEAD and the uncommitted code changes. A message that a subagent or a
+                   background task sends into the session also arrives as a prompt; it is not
+                   the owner's, so it leaves the state of the owner's turn untouched.
 Stop               Blocks the agent from stopping, once, when
                    - the prompt had to be logged and docs/PROMPT_LOG.md did not change; an
                      off-record turn that changed code or made a commit counts as work and must
@@ -31,6 +33,17 @@ PROMPT_LOG = "docs/PROMPT_LOG.md"
 STATE_DIR = Path(tempfile.gettempdir()) / "devbox-claude-hooks"
 CHECK_TIMEOUT_SECONDS = 1100
 OUTPUT_TAIL_LINES = 60
+# Openings of the prompts that an agent, not the owner, sends into the session, exactly as the
+# UserPromptSubmit payload carried them (#044): a subagent's report while the main agent is idle,
+# the same report while it is working, and a background task's notification.
+# Accepted risk: the payload has no field that marks these, so an owner prompt that begins with
+# one of these exact openings also skips the gate (owner sign-off asked for in the #044 PR).
+# The agent's own logging rule in AGENTS.md still applies. A prompt that only quotes one is gated.
+AGENT_MESSAGE_PREFIXES = (
+    'Another Claude session sent a message:\n<agent-message from="',
+    '<agent-message from="',
+    "<task-notification>\n<task-id>",
+)
 
 
 def run(args: list[str], root: Path, timeout: int = 30) -> subprocess.CompletedProcess[str]:
@@ -96,9 +109,15 @@ def on_session_start(event: dict[str, Any]) -> None:
     save_state(event["session_id"], state)
 
 
+def is_agent_message(prompt: str) -> bool:
+    return prompt.startswith(AGENT_MESSAGE_PREFIXES)
+
+
 def on_prompt(event: dict[str, Any], root: Path) -> None:
-    state = load_state(event["session_id"])
     prompt = str(event.get("prompt", "")).strip()
+    if is_agent_message(prompt):
+        return
+    state = load_state(event["session_id"])
     command = prompt.lower()
     logging_on = state.get("logging_on", True)
     if command == "log off":
