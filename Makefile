@@ -10,14 +10,14 @@
 
 .PHONY: check check-quick check\:quick format lint lint-frontend lint-backend typecheck \
 	typecheck-frontend typecheck-backend secrets coverage-unit coverage-backend api-check \
-	test-hooks audit audit-frontend audit-backend test test-unit test-backend test-e2e
+	test-hooks spec-check audit audit-frontend audit-backend test test-unit test-backend test-e2e
 .NOTPARALLEL:
 
 ## Every gate, then the end-to-end tests. Run before you call work done.
 check: check-quick test-e2e
 
 ## Every gate except the end-to-end tests (fast feedback while you work)
-check-quick: lint typecheck secrets coverage-unit coverage-backend test-hooks api-check
+check-quick: lint typecheck secrets coverage-unit coverage-backend test-hooks spec-check api-check
 
 ## Same as check-quick, under the name with a colon
 check\:quick: check-quick
@@ -68,6 +68,12 @@ api-check:
 ## Tests for the coding-agent hooks in .claude/hooks (env guard, Bash guard, turn gate)
 test-hooks:
 	python3 -m unittest discover -s .claude/hooks
+
+## Spec files agree with the index in docs/SPEC.md §0.1: every file indexed, each requirement ID
+## and section number defined once, relative links resolve (scripts/check_spec.py), plus its tests
+spec-check:
+	python3 -m unittest discover -s scripts -p 'test_*.py'
+	python3 scripts/check_spec.py
 
 ## Dependency audits (pip-audit, npm audit at high and above). They query live advisory
 ## databases, so their result can change without any change here; CI runs them on every PR.

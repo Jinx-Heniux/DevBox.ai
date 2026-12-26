@@ -29,7 +29,7 @@ This file holds the summary every change needs: what DevBox.ai is (§1.1), its c
 |---|---|---|---|
 | §1.2, §1.4, §1.6 | [`specs/product.md`](./specs/product.md) | Problem, roles and users, affected systems | alters who the product serves or what it is for |
 | §2 | [`specs/architecture.md`](./specs/architecture.md) | Components, trust boundaries, repository layout | adds a component, process or top-level folder, or crosses a trust boundary |
-| §3 | [`specs/security-requirements.md`](./specs/security-requirements.md) | SEC-1 – SEC-17 | touches an area in `SECURITY.md` §7: authentication, sessions, roles or permissions; any owned-data query or new owned resource (SEC-8, SEC-9); cloud connections, credentials or secrets; the demo runtime; release ingestion, manifest parsing or image handling; CI or infrastructure; the audit log. Also when it renders provider content or adds a response header |
+| §3 | [`specs/security-requirements.md`](./specs/security-requirements.md) | SEC-1 – SEC-17 | touches any area listed in [`SECURITY.md` §7](./SECURITY.md), including any owned-data query or new owned resource (SEC-8, SEC-9); also when it renders provider content or adds a response header |
 | §4 | [`specs/privacy.md`](./specs/privacy.md) | PRIV-1 – PRIV-7 | stores, logs, exports or deletes personal data |
 | §5 | [`specs/ux.md`](./specs/ux.md) | UX-1 – UX-15 | changes anything a user sees |
 | §6 | [`specs/visual-design.md`](./specs/visual-design.md) | Type, colour, layout and surfaces, copy | changes anything a user sees |
@@ -47,6 +47,7 @@ This file holds the summary every change needs: what DevBox.ai is (§1.1), its c
 
 - Section numbers are shared across all spec files and never change; §1 is split between this file and `specs/product.md`, as the index shows, so a reference such as `SPEC.md` §6.4 is found through this index. A new section takes the next free number (§19 onwards) and gets a row here.
 - Every requirement ID lives in exactly one file. A change updates the files it affects, and this index, in the same pull request as its code.
+- `make spec-check` (part of `make check-quick` and CI) enforces the mechanical rules: every spec file is in this index, each requirement ID and section number is defined once, and relative links resolve.
 - A file that grows past about 250 lines is split along its own subsections, with the index updated. A milestone gets its own `mN-<name>.md` when its change is accepted.
 
 **Markers used in requirement tables**
@@ -81,9 +82,7 @@ It works like the marketplace in a cloud portal — Microsoft Azure, AWS, Google
 
 What the analogy deliberately does **not** carry over: DevBox.ai sells nothing, takes no commission, and does not resell cloud capacity.
 
-### 1.2 Problem
-
-In [`specs/product.md`](./specs/product.md).
+**1.2 Problem** is in [`specs/product.md`](./specs/product.md).
 
 ### 1.3 Core concepts
 
@@ -97,9 +96,7 @@ In [`specs/product.md`](./specs/product.md).
 
 **Categories and tech tags.** Two ways to find an app. **Category** — "what does it do?" — exactly one per app, from a list owned by DevBox.ai and served by `GET /categories` (FR-14); the initial eight are seeded by migration: Developer Tools, Productivity, AI & Machine Learning, Data & Analytics, Content & Media, Communication & Collaboration, Security & Identity, Monitoring & Operations. Changes to the list are new migrations. **Tech tags** — "what is it built with?" — any number, lowercase common names (`go`, `postgres`, `react`).
 
-### 1.4 Roles and users
-
-In [`specs/product.md`](./specs/product.md).
+**1.4 Roles and users** is in [`specs/product.md`](./specs/product.md).
 
 ### 1.5 Milestones
 
@@ -115,9 +112,7 @@ Milestones are an order, not a schedule. Each is usable on its own.
 
 M1 is the first public launch because a catalog alone does not deliver the core promise, while the self-host bundle gives users a real path to their own instance at no hosting cost to DevBox. The catalog is seeded before launch by the owner with community listings of well-known open-source apps.
 
-### 1.6 Affected systems
-
-In [`specs/product.md`](./specs/product.md).
+**1.6 Affected systems** is in [`specs/product.md`](./specs/product.md).
 
 ### 1.7 Constraints
 
