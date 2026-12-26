@@ -2,7 +2,7 @@
 
 > Companion to [`SPEC.md`](./SPEC.md) and [`SECURITY.md`](./SECURITY.md). This file records **what we use and why**. Update it whenever a dependency, tool, or version decision enters or leaves the project.
 >
-> Backend installed in M0 steps 3–4 and frontend in step 5 (versions in §10). _Decided_ is a commitment; _Proposed_ is a default we will adopt unless a reason appears; _Open_ is an unresolved question tracked in `SPEC.md` §16.2; answered questions are in `DECISIONS.md`. The milestone column says when a component is first needed — nothing is introduced earlier.
+> Backend installed in M0 steps 3–4 and frontend in step 5 (versions in §10). _Decided_ is a commitment; _Proposed_ is a default we will adopt unless a reason appears; _Open_ is an unresolved question tracked in `docs/specs/open-items.md` §16.2; answered questions are in `DECISIONS.md`. The milestone column says when a component is first needed — nothing is introduced earlier.
 >
 > Re-founded 2026-12-12 for the real product (`PROMPT_LOG.md` #015). Choices whose only justification was learning have been revisited.
 
@@ -136,6 +136,7 @@ DevBox.ai/
 ├── README.md
 ├── Makefile                 # make check (every gate), make test (every test), make format
 ├── docs/                    # SPEC, STATUS, DECISIONS, TECH_STACK, SECURITY, REVIEW, PROMPT_LOG
+│   ├── specs/               # one spec file per area, indexed in SPEC.md §0.1
 │   └── changes/             # one folder per change: NNN-name/INTENT.md, PLAN.md
 ├── .github/workflows/       # CI: lint, typecheck, test, build, audit, secret scan
 ├── compose.yaml             # local dev: postgres (redis from M2)
@@ -201,10 +202,11 @@ All run in CI on every pull request and must pass before merge:
 - **Frontend:** `eslint` with no warnings (incl. `vue/no-v-html` as error, `eslint-plugin-vuejs-accessibility` recommended rules, `complexity` ≤ 10 per function), `prettier --check`, stylelint, `vue-tsc --noEmit`, `vitest` with coverage ≥ 80 % lines, statements, functions and branches on `src/`, a check that the generated API client matches the OpenAPI schema, production build.
 - **End-to-end:** Playwright against the composed stack (from the first user-facing flow), with axe on every page in both themes: no serious or critical violations.
 - **Security:** dependency audit (`pip-audit`, `npm audit`), secret scanning (gitleaks), and from M1 image scanning (Trivy).
+- **Repository:** coding-agent hook tests and the spec check (`make spec-check`).
 
-**Locally:** `make check` runs every gate above except the dependency audits (`make audit`) and image scanning; `make check-quick` leaves out the end-to-end tests. Both also run the coding-agent hook tests (`make test-hooks`). Git hooks (lefthook, §8) run a quick subset on every commit.
+**Locally:** `make check` runs every gate above except the dependency audits (`make audit`) and image scanning; `make check-quick` leaves out the end-to-end tests. Both also run the coding-agent hook tests (`make test-hooks`) and the spec check (`make spec-check`: every file in `docs/specs/` is in the index in `SPEC.md` §0.1, each requirement ID and section number is defined once, relative links resolve; `scripts/check_spec.py`, standard-library Python, #045). Git hooks (lefthook, §8) run a quick subset on every commit.
 
-**One definition.** Each gate is a target in the repo-root `Makefile`, and CI's steps call those targets (`make lint-backend`, `make coverage-unit`, `make test-e2e`, …), so a gate is added or changed in one place. CI keeps its parallel jobs and adds only what is its own: service containers, installs, the production build, the compose validation, and a **Repo hygiene** job that runs `make test-hooks` and checks that every non-merge commit in a pull request has a `#NNN — ` subject (`scripts/check-commit-msg.sh`, the lefthook `commit-msg` rule, enforced for commits made without lefthook). CI runs on pull requests, on pushes to `main`, and by hand on any branch (`workflow_dispatch`). Thresholds are only raised, never lowered to get a pass.
+**One definition.** Each gate is a target in the repo-root `Makefile`, and CI's steps call those targets (`make lint-backend`, `make coverage-unit`, `make test-e2e`, …), so a gate is added or changed in one place. CI keeps its parallel jobs and adds only what is its own: service containers, installs, the production build, the compose validation, and a **Repo hygiene** job that runs `make test-hooks` and `make spec-check` and checks that every non-merge commit in a pull request has a `#NNN — ` subject (`scripts/check-commit-msg.sh`, the lefthook `commit-msg` rule, enforced for commits made without lefthook). CI runs on pull requests, on pushes to `main`, and by hand on any branch (`workflow_dispatch`). Thresholds are only raised, never lowered to get a pass.
 
 **Versions.** Lockfiles (`frontend/package-lock.json`, `backend/uv.lock`) hold exact versions. This file records major versions once installed; changing a major version gets a decision-log row.
 

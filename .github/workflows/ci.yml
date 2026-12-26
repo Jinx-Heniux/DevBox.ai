@@ -43,7 +43,7 @@ jobs:
         run: make secrets
 
   hygiene:
-    name: Repo hygiene (hook tests, commit subjects)
+    name: Repo hygiene (hook tests, spec check, commit subjects)
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -55,6 +55,9 @@ jobs:
 
       - name: Coding-agent hook tests (.claude/hooks)
         run: make test-hooks
+
+      - name: Spec files agree with the index in docs/SPEC.md
+        run: make spec-check
 
       - name: Every commit subject in the PR starts with its prompt-log entry ("#NNN — ")
         # The same check as the lefthook commit-msg hook, for commits made where lefthook did not

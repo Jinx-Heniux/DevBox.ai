@@ -2009,3 +2009,82 @@ I've reviewed the commits (a1ba88c and bcc0ef8 ) about the hooks security note a
 ````text
 ok, commit, and sign off the reviewer-hook commits 439b2ea and b877849
 ````
+
+## #045 — Split docs/SPEC.md into area files under docs/specs/
+
+- **Started:** 2026-12-26 13:28 CET
+- **Completed:** 2026-12-26 14:31 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `docs/SPEC.md` (now the summary with §0.1 index: §0, §1.1, §1.3, §1.5, §1.7 – §1.9, §9 – §11, §17), `docs/specs/` (new: `product.md`, `architecture.md`, `security-requirements.md`, `privacy.md`, `ux.md`, `visual-design.md`, `m0-catalog-and-accounts.md`, `m1-packaging-self-host.md`, `data-model.md`, `api.md`, `frontend.md`, `open-items.md`, `traceability.md`), `AGENTS.md` (Read first, Where to find things, Changes, When to update, Way of working, Engineering standards), `docs/REVIEW.md`, `.claude/agents/reviewer.md`, `.claude/agents/ui-check.md`, `docs/STANDARDS.md`, `docs/IMPROVE.md` (§6 pointer, two ledger rows), `docs/TECH_STACK.md`, `docs/SECURITY.md`, `docs/DECISIONS.md` (header pointers only), `docs/STATUS.md`, `README.md`, `docs/changes/001-m0-catalog-and-accounts/INTENT.md` ("Spec files" line); second commit: `scripts/check_spec.py` and `scripts/test_check_spec.py` (new), `Makefile` (`spec-check` in `check-quick`), `.github/workflows/ci.yml` (Repo hygiene runs `make spec-check`), `docs/TECH_STACK.md` §7, `AGENTS.md`, `docs/IMPROVE.md` (ledger row done); third commit: `docs/IMPROVE.md` (lint-gap ledger row), `docs/SPEC.md` (§3 index row links to `SECURITY.md` §7; §1.2, §1.4, §1.6 stubs are plain lines, not headings)
+- **Open threads:** committed on `m0-step-split-spec`, not pushed; three commits on the branch, the third adding the lint-gap ledger row; the owner pushes and opens the PR; CI change signed off by the owner (Turn 8), recorded in the drafted PR description's security note; lint gap for `scripts/` and `.claude/hooks/` in the `IMPROVE.md` ledger, fix proposed as a separate `lint-tools` PR after this one merges; code comments, `DECISIONS.md` entries, `STATUS.md` history and `docs/changes/*` keep their `SPEC.md §n` references on purpose — they resolve through the index
+- **Notes:** text moved word for word, checked by script against `git show HEAD:docs/SPEC.md` (no line missing, requirement IDs each defined in one file, all relative links resolve) and by the `reviewer` subagent: 2 Important (index row for §3 misquoted `SECURITY.md` §7, leaving out owned-data queries; this entry was stale when the review ran) and 4 nits, all fixed. `make check-quick` passes. No hook blocked. Second review (spec check, 14:17 CET): 0 Important, 5 nits; fixed 1 (links with titles, angle brackets, inline code), 2a (`## 1.` shared only by `SPEC.md` and `product.md`), 3 (index counts table links only, `specs/` without `./`, runs from any directory) and 5 (`SPEC.md` §0.1 and `TECH_STACK.md` §7 name the check); 19 tests
+
+### Turn 1 — 13:28 CET — request: plan to split SPEC.md by area with a short index, approval before any change
+
+````text
+As the project grows with more features, the docs/SPEC.md file will become very large, making it inconvenient for Agents to read. Therefore, I want to split the docs/SPEC.md file. For example, by product area, scope, feature, or other reasonable classification methods, split the content of the large docs/SPEC.md file into multiple relatively small <relevant-name>.md files. The main docs/SPEC.md file should stay concise, containing only a summary of the whole product and a list (such as an index or references) of these smaller spec files (<relevant-name>.md). This way, the Agent only reads the content needed for a specific change.
+Below is an example prompt from another project on how to split the docs/SPEC.md file.
+Please analyze this example. If it is suitable, apply it to my current project.
+If it is not suitable, please refine it based on your knowledge and experience to make it fit my project.
+Please provide your plan first without making any modifications. I want to review it first, and only after I approve should you execute the specific operations.
+<prompt-example>
+Split docs/SPEC.md by product area. 
+Keep docs/SPEC.md at the same path as a short summary of the whole product with an index, and move the detail into one file per area in docs/specs/, such as docs/specs/architecture.md, docs/specs/backend.md, docs/specs/frontend.md, docs/specs/search.md, docs/specs/security.md docs/specs/sign-in.md, docs/specs/testing.md etc. 
+Don't change what the spec says, only where it lives. 
+Update AGENTS.md: read docs/SPEC.md first, then only the area files the current change touches, and keep the files that a change affects up to date in the same change. 
+Update docs/REVIEW.md so its spec checks cover the area files. 
+Don't change any code.
+</prompt-example>
+````
+
+### Turn 2 — 13:39 CET — ask for the agent's recommendation on where §1.7–§1.9 live
+
+**Context — the one choice the plan left open:**
+- `specs/product.md` gets §1.7 constraints, §1.8 success criteria, §1.9 non-goals; `SPEC.md` ~110 lines (the plan's draft)
+- Keep §1.7–§1.9 in `SPEC.md` so every agent always reads them; `SPEC.md` ~160 lines
+
+````text
+About putting the founding constraints, success criteria and non-goals (§1.7–§1.9) in specs/product.md or SPEC.md, which one do you prefer? So what is your suggestion and recommendation?
+````
+
+### Turn 3 — 13:46 CET — approved ("yes, I approve the split plan with §1.3 and §1.7–§1.9 kept in docs/SPEC.md, please go ahead"): split as planned, §1.1, §1.3, §1.5, §1.7–§1.9 stay in `SPEC.md`; §1.2, §1.4, §1.6 go to `specs/product.md`
+
+### Turn 4 — 14:06 CET — ask for the agent's recommendation on the proposed spec check
+
+**Context — two questions the agent asked after the split and the review fixes:**
+- Add `scripts/check_spec.py` to `make check-quick`: fails when the index's §3 row leaves out a `SECURITY.md` §7 area, a `docs/specs/` file is not in the index, a requirement ID is defined in two files, or a relative link is broken (harness fix proposed under `IMPROVE.md`) ⏸ deferred
+- Commit everything on `m0-step-split-spec` ⏸ deferred
+
+````text
+what is your recommendation about "adding scripts/check_spec.py to make check-quick"?
+````
+
+### Turn 5 — 14:09 CET — approved: commit the split, then add the spec check as revised in a second commit
+
+**Context — the agent's revised proposal (Turn 4):** `scripts/check_spec.py` in `make check-quick` checks (1) every `docs/specs/` file is in the §0.1 index and every indexed file exists, (2) each requirement ID is defined in one file, (3) no section number is defined twice (except `## 1.` in `SPEC.md` and `product.md`), (4) relative links resolve · the §7-coverage check ❌ dropped (brittle); the §3 index row links to `SECURITY.md` §7 instead of paraphrasing it ✅ chosen · two commits on `m0-step-split-spec` ✅ chosen
+
+````text
+yes, please commit the split first, then add scripts/check_spec.py as revised above in a second commit
+````
+
+### Turn 6 — 14:23 CET — ask for the agent's recommendation on the two open points
+
+**Context — two points the agent left with the owner after commit `2c43999`:**
+- Owner sign-off on the CI change: the Repo hygiene job runs `make spec-check` (`SECURITY.md` §7 area); security note in the commit message ⏸ deferred
+- Reviewer nit 4: no gate lints or type-checks the Python under `scripts/` or `.claude/hooks/` ⏸ deferred
+
+````text
+what is your recommendation about the two points you asked above?
+````
+
+### Turn 7 — 14:27 CET — ask for the agent's recommendation on recording the lint gap in the ledger
+
+**Context — the agent's recommendation (Turn 6):** sign off the CI change in this PR ⏸ awaiting owner · lint and type-check `scripts/` and `.claude/hooks/` in a separate `lint-tools` PR after this one merges ⏸ deferred · record the gap as a row in the `IMPROVE.md` mistakes ledger now ⏸ asked about here
+
+````text
+what is your recommendation about "reading the lint gap in the IMPROVE.md ledger"?
+````
+
+### Turn 8 — 14:29 CET — approved ("yes, add the ledger row and I sign off the CI change"): lint-gap row added to the `IMPROVE.md` ledger (proposed); owner signs off the CI change; PR description drafted
+
+### Turn 9 — 14:31 CET — approved ("ok, please commit it, and I'll push the branch and open the PR on my own."): ledger row and log committed as a third commit; the owner pushes and opens the PR with the drafted description

@@ -36,6 +36,7 @@ This change introduces, rather than amends, these requirements in `SPEC.md`:
 - **Added:** FR-1 – FR-22 and NFR-1 – NFR-13 (§7); SEC-1 – SEC-12 and SEC-15 – SEC-17 as far as M0 uses them (§3); PRIV-1, PRIV-3, PRIV-4 (§4); UX-1 – UX-9 and UX-11 – UX-15 (§5); the M0 tables (§12.1), endpoints (§13.1) and routes (§14.1).
 - **Changed:** none.
 - **Removed:** none.
+- **Spec files:** `docs/specs/m0-catalog-and-accounts.md` (§7), `security-requirements.md` (§3), `privacy.md` (§4), `ux.md` (§5), `visual-design.md` (§6), `data-model.md` (§12), `api.md` (§13), `frontend.md` (§14); index in `SPEC.md` §0.1.
 
 ## Open questions
 
