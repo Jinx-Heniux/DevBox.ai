@@ -38,19 +38,19 @@
 
 **30. Which Vue component library?** _(2026-12-13, #021)_ **PrimeVue in unstyled mode**, themed from the brand tokens, subject to a spike confirming it works under a strict CSP. Vuetify, Element Plus and Naive UI were declined (`TECH_STACK.md` §2). _Revised 2026-12-15 (#028):_ the spike showed PrimeVue injects styles at runtime and that 5.x is no longer open source, so the version is pinned to **4.5.5** (MIT) and the CSP allows its styles by exact hash. See D-1.
 
-### 1.2 Answered by the agent on the owner's delegation — awaiting owner review (D-15)
+### 1.2 Answered by the agent on the owner's delegation — Q37 – Q41 confirmed by the owner 2026-12-27; part of Q29 awaiting owner review (D-15)
 
-Answered on 2026-12-13 (#016). Requirements that depend on them are marked [AD] in `SPEC.md`.
+Answered on 2026-12-13 (#016). Requirements that depend on them are marked [AD] in `SPEC.md`. _2026-12-27 (#047): the owner confirmed Q37 – Q41 as stated (Q38 first, then Q37, Q39, Q40, Q41); their [AD] markers were removed. Only part of Q29 — the EU region and the €150 cap — still awaits review (D-15)._
 
-**37. Which milestone is the first public launch?** **M1** — catalog plus the "Deploy it yourself" bundle. Launching at M0 (catalog only) was declined because it does not deliver the core promise; waiting for M2 (demos) was declined because it adds hosting cost and the hardest security work before any user feedback.
+**37. Which milestone is the first public launch?** **M1** — catalog plus the "Deploy it yourself" bundle. Launching at M0 (catalog only) was declined because it does not deliver the core promise; waiting for M2 (demos) was declined because it adds hosting cost and the hardest security work before any user feedback. _Confirmed by the owner 2026-12-27 (#047), as stated._
 
 **38. Who may list an app?** **Anyone, as a community listing; maintainers verify and claim.** Verification starts with GitHub repository push or admin rights. Only maintainer-verified apps can power public demos. "Anyone lists, unmarked" was declined (impersonation); "verified maintainers only" was declined (empty catalog at launch, non-GitHub apps excluded). Verification lands in M1, before launch. _Confirmed by the owner 2026-12-27 (#047), as stated; the [AD] markers that rested only on Q38 were removed (FR-8, `specs/product.md` §1.4)._
 
-**39. Who is the first audience?** **Technical self-hosters** with Docker, matching the M1 bundle. Users without ops skills are served from M3.
+**39. Who is the first audience?** **Technical self-hosters** with Docker, matching the M1 bundle. Users without ops skills are served from M3. _Confirmed by the owner 2026-12-27 (#047), as stated._
 
-**40. How far are provider images trusted?** **Pinned by digest and scanned for every release (M1); signature verification additionally required to power a demo (M2); demo egress blocked by default.** Accepting any image on isolation alone was declined as too weak for DevBox-hosted demos; DevBox building images from source was declined as too costly for now.
+**40. How far are provider images trusted?** **Pinned by digest and scanned for every release (M1); signature verification additionally required to power a demo (M2); demo egress blocked by default.** Accepting any image on isolation alone was declined as too weak for DevBox-hosted demos; DevBox building images from source was declined as too costly for now. _Confirmed by the owner 2026-12-27 (#047), as stated._
 
-**41. What are the measurable success targets?** S1–S6 (`SPEC.md` §1.8).
+**41. What are the measurable success targets?** S1–S6 (`SPEC.md` §1.8). _Confirmed by the owner 2026-12-27 (#047), as stated._
 
 **29, partly.** An **EU region** for all DevBox-run infrastructure that stores personal data; demos stop starting when a hard monthly cap is reached; a **starting cap of €150/month** is proposed. Which hosting provider is still open (`SPEC.md` §16.2).
 

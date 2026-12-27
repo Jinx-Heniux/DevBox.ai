@@ -40,7 +40,7 @@ The server checks relationships, scoped by owner in the data-access layer (SEC-8
 
 **Who the people are.** "User" and "provider" remain the names for the two sides of the marketplace (§1.1):
 
-- **Users** browse, try demos, and deploy and manage private instances. **The first audience is technical self-hosters** who already run Docker on a machine or server they control [AD]; users without ops skills (Problem 3) are served from M3, when DevBox deploys into their own cloud account.
+- **Users** browse, try demos, and deploy and manage private instances. **The first audience is technical self-hosters** who already run Docker on a machine or server they control (Q39); users without ops skills (Problem 3) are served from M3, when DevBox deploys into their own cloud account.
 - **Providers** are ideally an app's **maintainers** — people with push, maintain or admin rights on its source repository; contributing code alone does not make someone a maintainer. Anyone else may register an app too — a contributor, a fan, the project owner seeding the catalog — and it stays a **community listing** until a maintainer verifies it or claims it.
 - **The project owner** — product owner and reviewer of every change.
 

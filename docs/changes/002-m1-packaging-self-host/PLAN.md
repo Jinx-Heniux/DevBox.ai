@@ -10,7 +10,7 @@ This plan covers **M1 (packaging, self-host, first public launch)**: phases 5–
 
 **One step = one pull request**, sized for one review sitting. Steps marked † touch a `SECURITY.md` §7 area and need a security note and owner sign-off. The review-load risk R15 and the toolchain risk R16 in change 001 apply here too.
 
-**What waits on the owner.** Per `AGENTS.md`, rows marked [AD] or [P] and the open defaults in `SPEC.md` §16 are not built until confirmed. M1 depends on D-8 – D-12 and D-15; each phase below names the decisions it needs before it starts.
+**What waits on the owner.** Per `AGENTS.md`, rows marked [AD] or [P] and the open defaults in `SPEC.md` §16 are not built until confirmed. M1 depends on D-8 – D-12 and the EU region in D-15 (Q37 – Q41 confirmed 2026-12-27); each phase below names the decisions it needs before it starts.
 
 ---
 
@@ -62,7 +62,7 @@ Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. Files first created in M0 
 |---|---|
 | `docs/STATUS.md` | End of every step |
 | `docs/TECH_STACK.md` | When each Proposed dependency is installed (`jsonschema`, Trivy) |
-| `docs/SECURITY.md` | Phase 5 (worker role, scanner container); phase 6 (verification, account deletion); phase 7 (`deploy/`, hosting provider as a new boundary) |
+| `docs/SECURITY.md` | Phase 5 (worker role, scanner container); phase 6 (verification, the licence check's call to the GitHub API (FR-48), account deletion); phase 7 (`deploy/`, hosting provider as a new boundary) |
 | `docs/SPEC.md` | Only if a requirement turns out wrong or silent — after asking the owner |
 | `docs/PROMPT_LOG.md` | Every prompt |
 
@@ -74,7 +74,7 @@ Phases run in sequence, after M0's phase 4. Inside a phase, steps run in the lis
 
 ### Phase 5 — Releases and scanning (steps 11–13)
 
-**Needs from the owner before starting:** D-15 (confirm Q37–Q41), D-8 (community releases need admin approval), D-10 (scan policy). Without D-8 and D-10, step 13 cannot start; steps 11–12 can.
+**Needs from the owner before starting:** D-8 (community releases need admin approval), D-10 (scan policy). Without D-8 and D-10, step 13 cannot start; steps 11–12 can.
 
 | Step | PR | Contents |
 |---|---|---|
@@ -111,7 +111,7 @@ R2 – R9, R15 and R16 are in change 001; R15 (review load) and R16 (toolchain) 
 
 | # | Risk | Effect | Likelihood | Mitigation |
 |---|---|---|---|---|
-| R1 | **Unconfirmed decisions change.** Q37–Q41 were chosen by the agent (C-13; Q38 since confirmed); D-6 – D-12 and D-15 are open | M1 phases rework or stall | Medium | Gate each phase on the decisions it needs (§2); M0 depends on none of them beyond a column default. Ask for D-8, D-10, D-15 while M0 is being built, not when phase 5 starts |
+| R1 | **Unconfirmed decisions change.** Q37–Q41 were chosen by the agent (C-13) and confirmed by the owner on 2026-12-27; D-6 – D-12 and the rest of D-15 (EU region, €150 cap) are open | M1 phases rework or stall | Medium | Gate each phase on the decisions it needs (§2); M0 depends on none of them beyond a column default. Ask for D-8, D-10, D-15 while M0 is being built, not when phase 5 starts |
 | R10 | **Worker or scanner compromise** by a crafted image (T14) | Database tampering | Medium | Separate container, worker role limited to three tables, no API credentials, time and size limits, scratch wipe, images never run; a test proves the worker role cannot read `users` or `sessions` |
 | R11 | **Generated secrets leak** through server logs or the DB (FR-52) | Breaks "secrets never pass through DevBox" | Low | Secrets generated only in the browser; M1 acceptance item 6 greps logs and DB after a bundle run, automated as an e2e test |
 | R12 | **S1 CI job is slow or flaky** (image pulls, Docker in CI) | Blocked PRs | Medium | Run it only on changes to `app/manifest/`, `examples/` or the workflow, plus nightly; small `hello-echo` image; generous health-wait timeout separate from the 10-minute S1 budget |

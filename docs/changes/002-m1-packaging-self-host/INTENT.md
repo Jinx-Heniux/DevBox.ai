@@ -1,6 +1,6 @@
 # Intent: change 002 — M1, packaging and self-host · first public launch
 
-> **Status: proposed** — spec drafted (`SPEC.md` §8), awaiting owner review of D-8 – D-12 and D-15 (Q38 confirmed 2026-12-27). Starts when change 001 (M0) is done. Order of work in [`PLAN.md`](./PLAN.md).
+> **Status: proposed** — spec drafted (`SPEC.md` §8), awaiting owner review of D-8 – D-12 and of the EU region in D-15 (Q37 – Q41 confirmed 2026-12-27). Starts when change 001 (M0) is done. Order of work in [`PLAN.md`](./PLAN.md).
 >
 > Written 2026-12-22 (`PROMPT_LOG.md` #037) from the M1 parts of the founding intent ([`000-founding/INTENT.md`](../000-founding/INTENT.md), "Milestones", questions 37–40) and `SPEC.md` §8. This change predates the per-change folders; nothing in it is new.
 
@@ -10,7 +10,7 @@ Give users their first real path from a listing to an instance they own: provide
 
 ## Problem
 
-A catalog alone does not deliver the core promise — getting from *"I found an interesting open-source app"* to *"I have my own instance running"*. The self-host bundle delivers that at no hosting cost to DevBox, which is why M1, not M0 or M2, is the first public launch (Q37, an agent decision awaiting owner review).
+A catalog alone does not deliver the core promise — getting from *"I found an interesting open-source app"* to *"I have my own instance running"*. The self-host bundle delivers that at no hosting cost to DevBox, which is why M1, not M0 or M2, is the first public launch (Q37, confirmed by the owner 2026-12-27).
 
 ## Proposed outcome
 
@@ -39,5 +39,5 @@ This change introduces, rather than amends, these requirements in `SPEC.md`:
 
 ## Open questions
 
-- **Owner decisions before work starts** (`SPEC.md` §16): D-8 community releases need admin approval, D-9 "My instances" hidden until M2, D-10 scan policy, D-11 retention periods, D-12 account deletion leaves unowned listings, D-15 confirm Q37 – Q41.
+- **Owner decisions before work starts** (`SPEC.md` §16): D-8 community releases need admin approval, D-9 "My instances" hidden until M2, D-10 scan policy, D-11 retention periods, D-12 account deletion leaves unowned listings, D-15 confirm the EU region (Q37 – Q41 confirmed 2026-12-27).
 - **Launch gates** (`SPEC.md` §8.9): hosting provider (Q29), terms and moderation policy (Q34), DevBox.ai's own licence (Q36).

@@ -24,14 +24,14 @@ A demo is "shared by no one" and must be reachable in ≤ 2 minutes. This reads 
 
 | ID | Requirement |
 |---|---|
-| FR-60 | A ready release of a **maintainer-verified** app whose images are **signature-verified** may be enabled for demos by its provider. [AD] |
+| FR-60 | A ready release of a **maintainer-verified** app whose images are **signature-verified** may be enabled for demos by its provider (Q38, Q40). |
 | FR-61 | Signature verification uses Sigstore cosign keyless signatures; the certificate identity must be a GitHub Actions workflow in the app's verified repository (ties image trust to maintainer verification). |
 | FR-62 | "Try it" starts a demo instance; the page shows provisioning steps (UX-10) and opens the instance when healthy. |
 | FR-63 | Each demo has a TTL (manifest `demo.ttl_minutes`, max 60, default 30), visible as a countdown; it is deleted at expiry with all its data. |
 | FR-64 | Limits [P]: 1 concurrent demo per user; 5 per user per day; a per-app and a global concurrency cap set by admins. |
 | FR-65 | **Budget cap:** the worker keeps an estimated spend ledger per calendar month in EUR. When the estimate reaches the cap, no new demos start until the 1st of next month; running demos finish at their normal expiry. The cap is €150/month as proposed, pending owner confirmation. [AD] |
 | FR-66 | Kill switches for admins: one demo, all demos of an app, all demos globally. Each is audited. |
-| FR-67 | Demo instances have no outbound internet by default; the provider may list hostnames in `demo.egress`, which take effect only after admin approval, through an egress proxy that allows only those hosts. [AD] |
+| FR-67 | Demo instances have no outbound internet by default; the provider may list hostnames in `demo.egress`, which take effect only after admin approval, through an egress proxy that allows only those hosts. Egress blocked by default rests on Q40 (confirmed); the allowlist is a proposal (C-11). |
 
 ### Runtime design
 

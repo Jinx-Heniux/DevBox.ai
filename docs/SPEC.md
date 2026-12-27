@@ -52,7 +52,7 @@ This file holds the summary every change needs: what DevBox.ai is (§1.1), its c
 
 **Markers used in requirement tables**
 
-- **[AD]** — depends on an answer the agent chose on the owner's delegation (Q37, Q39 – Q41, part of Q29; see `DECISIONS.md`) that the owner has not reviewed yet (D-15). Q38 was confirmed on 2026-12-27. If the owner changes one of those answers, every [AD] row needs another look.
+- **[AD]** — depends on an answer the agent chose on the owner's delegation (part of Q29: the EU region and the €150 demo cap; see `DECISIONS.md`) that the owner has not reviewed yet (D-15). Q37 – Q41 were confirmed by the owner on 2026-12-27. If the owner changes one of those answers, every [AD] row needs another look.
 - **[P]** — a design choice this spec proposes that the owner has not confirmed yet. Listed in §16. Per `AGENTS.md`, [AD] and [P] rows are not built until confirmed.
 - Requirement IDs are grouped by milestone so they stay stable: M0 `FR-1`–`FR-29`, M1 `FR-30`–`FR-59`, M2 `FR-60`–`FR-79`, M3 `FR-80`–`FR-94`, M4 `FR-95`+. Cross-cutting rules use `SEC-n`, `PRIV-n`, `UX-n`. Success targets are `S1`–`S6` (§1.8), questions `Q-n`, owner decisions `D-n`, policy conflicts `C-n`; resolved ones are in `DECISIONS.md`.
 
@@ -107,7 +107,7 @@ Milestones are an order, not a schedule. Each is usable on its own.
 | Milestone | What ships | State |
 |---|---|---|
 | **M0 — Catalog and accounts** | Sidebar portal; browse, search and app detail; sign-in; providers register and manage app listings; reports; admin takedown; audit log. Runs locally and in a dev environment only | Accepted, being built (§7, change `001`) |
-| **M1 — Packaging and self-host** · **first public launch** [AD] | Releases with `devbox.yaml` and pinned image digests; manifest validation, licence check and vulnerability scan; maintainer verification and community listings; **"Deploy it yourself" bundle** (generated Compose file) — the first private-instance path; account export and deletion | Accepted for engineering (§8, change `002`) |
+| **M1 — Packaging and self-host** · **first public launch** (Q37) | Releases with `devbox.yaml` and pinned image digests; manifest validation, licence check and vulnerability scan; maintainer verification and community listings; **"Deploy it yourself" bundle** (generated Compose file) — the first private-instance path; account export and deletion | Accepted for engineering (§8, change `002`) |
 | M2 — Public demo instances | DevBox-hosted runtime on Kubernetes; per-instance isolation, quotas, automatic expiry, per-instance subdomain and TLS; signed images required; egress blocked by default; abuse controls; demo budget cap | Proposed (change `003`) |
 | M3 — Private instances in the user's cloud | User connects a cloud account with federated, short-lived credentials and picks the cloud; DevBox provisions and manages the instance there; lifecycle actions in the portal | Proposed (change `004`) |
 | M4 — Operate at scale | More cloud adapters, upgrades between releases, backups, logs and metrics per instance | Proposed (change `005`) |
@@ -127,7 +127,7 @@ M1 is the first public launch because a catalog alone does not deliver the core 
 - **No long-lived cloud credentials where federation is available.** Cloud access uses short-lived, federated credentials scoped to what DevBox needs.
 - **Portal is Vue + FastAPI.** The left-sidebar SPA layout is the portal's defining shape.
 - **EU data protection.** Personal data is minimised, deletable on request, and documented. DevBox-run infrastructure that stores personal data — portal, database, backups, demo cluster — runs in an **EU region** [AD] (§4).
-- **Provider images are untrusted.** A release is pinned by digest and vulnerability-scanned (M1); a release may power a public demo only if its image is also signature-verified, and demo instances have **no outbound internet access by default** (M2) [AD].
+- **Provider images are untrusted.** A release is pinned by digest and vulnerability-scanned (M1); a release may power a public demo only if its image is also signature-verified, and demo instances have **no outbound internet access by default** (M2) (Q40).
 - **Demo hosting has a hard monthly cap.** When the cap is reached, no new demos start until the next month; running demos finish at their normal expiry [AD].
 
 **Guiding**
@@ -146,7 +146,7 @@ M1 is the first public launch because a catalog alone does not deliver the core 
 4. **It stays free.** No path in the product charges users; demo hosting costs stay within a known budget.
 5. **It is maintainable by a small team with an AI agent.** Current docs, tests in CI, reviewed changes, reproducible infrastructure.
 
-**Measurable targets** [AD]. Revisable; measured from the public launch (M1) unless stated:
+**Measurable targets** (Q41). Revisable; measured from the public launch (M1) unless stated:
 
 | # | Target | Measure |
 |---|---|---|

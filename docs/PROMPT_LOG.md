@@ -2131,11 +2131,11 @@ yes, I approve adding the formatter fix and its tests as a second commit on m0-s
 ## #047 — Roles: questions and ideas, §1.4 as roles plus relationships, and the open points decided
 
 - **Started:** 2026-12-27 15:14 CET
-- **Completed:** 2026-12-27 18:18 CET
+- **Completed:** 2026-12-27 18:26 CET
 - **Agent:** Claude Code (Opus 5.6)
-- **Artifacts:** first commit — `docs/specs/product.md` (§1.4: roles table — visitor, signed-in user, admin; relationships table — provider, verified maintainer, instance owner; who the people are), `docs/SPEC.md` (§1.1 bullets), `docs/STATUS.md`; second commit (Turn 4) — `docs/DECISIONS.md` (Q38 confirmed, D-5 and D-17 decided, C-10 resolved), `docs/specs/open-items.md` (D-5 removed, D-15 and C-13 narrowed), `docs/SPEC.md` ([AD] legend, §1.9 non-goal and idea, §9 blockers), `docs/specs/product.md`, `docs/specs/m0-catalog-and-accounts.md` (FR-8 marker), `docs/specs/m1-packaging-self-host.md` (FR-48 new, NFR-30 changed), `docs/specs/data-model.md` (§12.2 `apps` licence-check columns), `docs/specs/traceability.md`, `docs/SECURITY.md` (§3 actors), `docs/changes/001-…/INTENT.md`, `docs/changes/002-…/INTENT.md` and `PLAN.md` (FR-48 in step 14, R1), `docs/changes/003-…/INTENT.md` (D-5, C-10), `docs/STATUS.md`; third commit (Turn 6) — `docs/specs/m1-packaging-self-host.md` (FR-48 stores results in `license_checks`, untrusted GitHub answer checked against the SPDX list; NFR-30 insert-only grant), `docs/specs/data-model.md` (`license_checks` replaces the `apps` columns), `docs/specs/api.md` (§13.2 `license_check` field, provider and admin only), `docs/specs/frontend.md` (§14.1 where the warning shows), `docs/changes/002-…/INTENT.md`, `docs/STATUS.md`; all three committed on `m0-step-users-roles`, not pushed, no PR
-- **Open threads:** D-15 still open for Q37, Q39 – Q41 and the €150 cap ⏸ awaiting owner; `reviewer` subagent not yet run on the branch — run it before a PR ⏸ deferred; `SECURITY.md` gains the worker's call to the GitHub API (a new outbound destination, T14) when step 14 is built, per change 002's plan ⏸ deferred
-- **Notes:** Turn 1 was analysis only. Found a wording disagreement inside the spec — `SPEC.md` §1.1 called providers "app developers and maintainers", `docs/specs/product.md` §1.4 "any signed-in user who registers an app" — fixed in Turn 2. Turn 2 changes wording only: every permission in the new tables cites the requirement that already grants it, and [AD]/[P] markers are kept (community-release approval marked [P], D-8). `scripts/check_spec.py` passes; `make check-quick` passes (first run failed with 202 backend errors because local Postgres was not running; passed after `docker compose up -d`). Turn 4: `scripts/check_spec.py` and `make check-quick` pass. Turn 6: the agent added one detail not discussed — GitHub's detected licence is stored only if it is on the bundled SPDX list, otherwise `undetected` — because the API answer is untrusted input shown to providers and admins; `check_spec.py` and `make check-quick` pass
+- **Artifacts:** first commit — `docs/specs/product.md` (§1.4: roles table — visitor, signed-in user, admin; relationships table — provider, verified maintainer, instance owner; who the people are), `docs/SPEC.md` (§1.1 bullets), `docs/STATUS.md`; second commit (Turn 4) — `docs/DECISIONS.md` (Q38 confirmed, D-5 and D-17 decided, C-10 resolved), `docs/specs/open-items.md` (D-5 removed, D-15 and C-13 narrowed), `docs/SPEC.md` ([AD] legend, §1.9 non-goal and idea, §9 blockers), `docs/specs/product.md`, `docs/specs/m0-catalog-and-accounts.md` (FR-8 marker), `docs/specs/m1-packaging-self-host.md` (FR-48 new, NFR-30 changed), `docs/specs/data-model.md` (§12.2 `apps` licence-check columns), `docs/specs/traceability.md`, `docs/SECURITY.md` (§3 actors), `docs/changes/001-…/INTENT.md`, `docs/changes/002-…/INTENT.md` and `PLAN.md` (FR-48 in step 14, R1), `docs/changes/003-…/INTENT.md` (D-5, C-10), `docs/STATUS.md`; third commit (Turn 6) — `docs/specs/m1-packaging-self-host.md` (FR-48 stores results in `license_checks`, untrusted GitHub answer checked against the SPDX list; NFR-30 insert-only grant), `docs/specs/data-model.md` (`license_checks` replaces the `apps` columns), `docs/specs/api.md` (§13.2 `license_check` field, provider and admin only), `docs/specs/frontend.md` (§14.1 where the warning shows), `docs/changes/002-…/INTENT.md`, `docs/STATUS.md`; fourth commit (Turn 8) — `docs/DECISIONS.md` (Q37, Q39 – Q41 confirmed), `docs/SPEC.md` ([AD] legend; §1.5, §1.7, §1.8 markers), `docs/specs/m1-packaging-self-host.md`, `docs/specs/product.md`, `docs/specs/open-items.md` (C-13, D-15 narrowed to the EU region and the €150 cap), `docs/changes/001-…/PLAN.md`, `docs/changes/002-…/INTENT.md` and `PLAN.md` (phase 5 gate, R1, `SECURITY.md` row gains the FR-48 GitHub call), `docs/changes/003-…/INTENT.md` (FR-60, FR-67 markers), `docs/STATUS.md`; all four committed on `m0-step-users-roles`, not pushed, no PR
+- **Open threads:** D-15 still open for the EU region (before the M1 launch) and the €150 cap (before M2, after costing with Q29) ⏸ awaiting owner; `reviewer` subagent not yet run on the branch — run it before a PR ⏸ deferred; `SECURITY.md` gains the worker's call to the GitHub API (FR-48) when M1 step 14 is built — now on change 002's plan ⏸ deferred
+- **Notes:** Turn 1 was analysis only. Found a wording disagreement inside the spec — `SPEC.md` §1.1 called providers "app developers and maintainers", `docs/specs/product.md` §1.4 "any signed-in user who registers an app" — fixed in Turn 2. Turn 2 changes wording only: every permission in the new tables cites the requirement that already grants it, and [AD]/[P] markers are kept (community-release approval marked [P], D-8). `scripts/check_spec.py` passes; `make check-quick` passes (first run failed with 202 backend errors because local Postgres was not running; passed after `docker compose up -d`). Turn 4: `scripts/check_spec.py` and `make check-quick` pass. Turn 8: [AD] stays only on the EU region (§1.7, PRIV-2) and the €150 cap (§1.7, FR-65); FR-67's marker replaced by a note, since its allowlist is a proposal (C-11), not a delegated answer; `check_spec.py` and `make check-quick` pass. Turn 6: the agent added one detail not discussed — GitHub's detected licence is stored only if it is on the bundled SPDX list, otherwise `undetected` — because the API answer is untrusted input shown to providers and admins; `check_spec.py` and `make check-quick` pass
 
 ### Turn 1 — 15:14 CET — questions 1–5 and ideas 1–3 on roles
 
@@ -2206,4 +2206,23 @@ about this "The API fields and screens for the warning are described in words on
 
 ````text
 yes, make both changes as a third commit
+````
+
+### Turn 7 — 18:23 CET — asks whether to handle the first two open points now or later
+
+**Context — the open points the agent listed after the third commit (Turn 6):**
+- D-15: confirm Q37, Q39 – Q41 and the €150 cap ⏸ asked about here
+- `SECURITY.md`: the worker's new call to the GitHub API (FR-48), planned for M1 step 14 ⏸ asked about here
+- `reviewer` subagent and a security note before any PR ⏸ not asked about
+
+````text
+should I take care the first two "still open" points above now or later? please give me your recommendations
+````
+
+### Turn 8 — 18:26 CET — approved: confirm Q37, Q39 – Q41 and make the fourth commit
+
+**Context — the agent's recommendation (Turn 7):** confirm Q37 (M1 first launch), Q39 (technical self-hosters first), Q40 (pin and scan in M1, signed images and no egress for demos in M2) and Q41 (S1–S6) now ✅ · €150 cap later, before M2, once Q29's hosting provider is costed (C-12) ⏸ deferred · `SECURITY.md` entry for the FR-48 GitHub call later, with M1 step 14, plus a line on change 002's plan now ✅
+
+````text
+yes, confirm them and make the fourth commit
 ````

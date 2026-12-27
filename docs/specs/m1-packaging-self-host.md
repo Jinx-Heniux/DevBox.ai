@@ -4,11 +4,11 @@
 
 ---
 
-## 8. M1 — Packaging and self-host · first public launch [AD]
+## 8. M1 — Packaging and self-host · first public launch
 
 > Change [`002`](../changes/002-m1-packaging-self-host/) — accepted for engineering; each phase waits on the owner decisions its plan names (§16).
 
-**Goal:** a technical self-hoster [AD] finds an app, downloads a generated Compose bundle, and has a healthy instance in ≤ 10 minutes (S1). Providers publish releases; maintainers verify and claim listings. DevBox becomes publicly reachable.
+**Goal:** a technical self-hoster (Q39) finds an app, downloads a generated Compose bundle, and has a healthy instance in ≤ 10 minutes (S1). Providers publish releases; maintainers verify and claim listings. DevBox becomes publicly reachable.
 
 ### 8.1 Scope
 
