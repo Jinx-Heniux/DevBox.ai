@@ -33,8 +33,8 @@ As in `SPEC.md`. In particular: provider images are untrusted — pinned by dige
 
 This change introduces, rather than amends, these requirements in `SPEC.md`:
 
-- **Added:** FR-30 – FR-37, FR-40 – FR-48 (FR-48, the licence cross-check, added 2026-12-27 in `PROMPT_LOG.md` #047), FR-50 – FR-58 and NFR-30 – NFR-32 (§8); SEC-13, SEC-14 (§3); PRIV-2, PRIV-5 – PRIV-7 (§4); UX-10 (§5); the `devbox.yaml` schema v1 (§8.2), the M1 tables (§12.2), endpoints (§13.2) and routes (§14.1).
-- **Changed:** FR-18 (verified apps show "Maintainer-verified"); NFR-30 (the worker also writes licence check results, FR-48).
+- **Added:** FR-30 – FR-37, FR-40 – FR-48 (FR-48, the licence cross-check, added 2026-12-27 in `PROMPT_LOG.md` #047), FR-50 – FR-58 and NFR-30 – NFR-32 (§8); SEC-13, SEC-14 (§3); PRIV-2, PRIV-5 – PRIV-7 (§4); UX-10 (§5); the `devbox.yaml` schema v1 (§8.2), the M1 tables (§12.2, including `license_checks`), endpoints (§13.2, including the `license_check` field) and routes (§14.1, including where the licence warning shows).
+- **Changed:** FR-18 (verified apps show "Maintainer-verified"); NFR-30 (the worker may also insert rows into `license_checks`, FR-48).
 - **Removed:** none.
 
 ## Open questions
