@@ -2238,9 +2238,9 @@ You mentioned above "Community listing", "Community releases", and "Verified lis
 ## #048 — Glossary of terms, IDs, abbreviations and symbols
 
 - **Started:** 2026-12-27 18:57 CET
-- **Completed:** 2026-12-27 19:17 CET
+- **Completed:** 2026-12-27 19:22 CET
 - **Agent:** Claude Code (Opus 5.6)
-- **Artifacts:** `docs/GLOSSARY.md` (new), `docs/SPEC.md` (§0 pointer; S6 notes the cap is still [AD]), `AGENTS.md` ("Where to find things" pointer), `docs/STATUS.md`; reviewer fixes to #047's work — `docs/specs/m1-packaging-self-host.md` (FR-48 also runs on a licence or repository edit, the job carries only the app id, a failed call writes no row; NFR-30 read on three `apps` columns; §8.8 item 7), `docs/specs/data-model.md`, `docs/specs/api.md` (`license_check` also on `GET /admin/releases`), `docs/specs/product.md` (§1.4 verify/claim, unowned listings), `docs/changes/002-…/PLAN.md` (worker grants, licence-check handler, R10, FR-48 tests and cross-tenant row, D-5 decided), `docs/changes/002-…/INTENT.md`, `docs/DECISIONS.md` (D-17 and C-10 rows moved into number order); committed on `m0-step-users-roles` as the fifth commit, not pushed, no PR — the owner pushes and opens it
+- **Artifacts:** `docs/GLOSSARY.md` (new), `docs/SPEC.md` (§0 pointer; S6 notes the cap is still [AD]), `AGENTS.md` ("Where to find things" pointer), `docs/STATUS.md`; reviewer fixes to #047's work — `docs/specs/m1-packaging-self-host.md` (FR-48 also runs on a licence or repository edit, the job carries only the app id, a failed call writes no row; NFR-30 read on three `apps` columns; §8.8 item 7), `docs/specs/data-model.md`, `docs/specs/api.md` (`license_check` also on `GET /admin/releases`), `docs/specs/product.md` (§1.4 verify/claim, unowned listings), `docs/changes/002-…/PLAN.md` (worker grants, licence-check handler, R10, FR-48 tests and cross-tenant row, D-5 decided), `docs/changes/002-…/INTENT.md`, `docs/DECISIONS.md` (D-17 and C-10 rows moved into number order); committed on `m0-step-users-roles` as the fifth commit; `docs/IMPROVE.md` (ledger row: requirement added without updating the change's plan) as a sixth, follow-up commit (Turn 4); not pushed, no PR — the owner pushes and opens it
 - **Open threads:** no glossary check in `scripts/check_spec.py` until a ledger entry calls for one ⏸ deferred; supersedes the #047 Turn 9 suggestion to define listing terms in `SPEC.md` §1.3
 - **Notes:** read `SPEC.md`, every spec file, `SECURITY.md`, `TECH_STACK.md`, `REVIEW.md`, `IMPROVE.md`, the change folders and the prompt-log conventions; ID prefixes collected by grep. Found two families that look alike: risks R1 – R16 (plans) and review findings R-1 – R-10 (`STATUS.md`) — the glossary separates them. Linked from `SPEC.md` §0 at first; the `AGENTS.md` pointer followed in Turn 3 once the owner approved the harness edit. `check_spec.py` and `make check-quick` pass. Turn 3: the turn gate hook (`.claude/hooks/turn_gate.py`) blocked the end of the turn once because the prompt was not logged yet — the agent had started the reviewer before logging; logged at once. `reviewer` on the whole branch: 5 Important, 5 nits. Fixed: (1) change 002 plan still limited the worker to three tables; (2) no FR-48 tests or acceptance item; (3) the worker had no way to read FR-48's inputs under NFR-30 — now a read grant on `apps.id`, `repo_url`, `license`, with the job carrying only the app id; (4) a stale warning after a licence edit — the check now also runs on a `license` or `repo_url` edit; nits 1–5 (§1.4 verify/claim wording and unowned listings, `GET /admin/releases` field, stale plan and intent text, `STATUS.md` date and wording, DECISIONS order, glossary [P] on D-8, S6 cap marker). Not changed: (5) `SECURITY.md` boundary and control for the worker's GitHub call stays deferred to M1 step 14, as the owner approved in #047 Turn 8, and the PR's security note says so; #047's `Completed` (18:26) is earlier than its Turn 9 (18:29) but #047 is closed, so left as is. `check_spec.py` and `make check-quick` pass after the fixes
 
@@ -2269,4 +2269,12 @@ what is your recommendation about 'adding add a one-line pointer to docs/GLOSSAR
 
 ````text
 yes, please go ahead, commit and give me a PR title and description. I'll push and open a PR on my own.
+````
+
+### Turn 4 — 19:22 CET — approved: add the ledger row as a follow-up commit
+
+**Context — the agent's `IMPROVE.md` proposal after the review (Turn 3):** one ledger row, "a requirement added to the spec without updating its change's plan (permissions, tests, acceptance)", first occurrence, no rule change ✅
+
+````text
+yes, add the ledger row as a follow-up commit
 ````
