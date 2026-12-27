@@ -2127,3 +2127,59 @@ what is your recommendation about "formatter"? what about putting it in a separa
 ````text
 yes, I approve adding the formatter fix and its tests as a second commit on m0-step-lint-tools and sign off on the CI and hook changes
 ````
+
+## #047 — Roles: questions and ideas, then §1.4 rewritten as roles plus relationships
+
+- **Started:** 2026-12-27 15:14 CET
+- **Completed:** 2026-12-27 18:01 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `docs/specs/product.md` (§1.4: roles table — visitor, signed-in user, admin; relationships table — provider, verified maintainer, instance owner; who the people are), `docs/SPEC.md` (§1.1 bullets), `docs/STATUS.md`; committed on `m0-step-users-roles`, not pushed, no PR (Turn 3)
+- **Open threads:** the agent's Turn 3 recommendations on these await the owner: confirm D-5 and Q38 (D-15); align `SECURITY.md` §3 actors now except the demo line; SPDX check as an M1 requirement run by the worker, a flag rather than a block; Idea 2 parked as one line in `SPEC.md` §1.9 and public sharing declined; `reviewer` subagent before any PR. Idea 1 — confirm D-5 (sign-in to start a demo) and keep FR-54 (anonymous bundle download) ⏸ awaiting owner; Idea 2 — deploy from any repo and public sharing of private instances, parked as a possible proposed change after M1 ⏸ deferred; SPDX-vs-detected-licence check at registration ⏸ awaiting owner; `SECURITY.md` §3 actor "Anonymous visitor … starts demo sessions" still disagrees with the D-5 proposal (C-10, already recorded) — left as is
+- **Notes:** Turn 1 was analysis only. Found a wording disagreement inside the spec — `SPEC.md` §1.1 called providers "app developers and maintainers", `docs/specs/product.md` §1.4 "any signed-in user who registers an app" — fixed in Turn 2. Turn 2 changes wording only: every permission in the new tables cites the requirement that already grants it, and [AD]/[P] markers are kept (community-release approval marked [P], D-8). `scripts/check_spec.py` passes; `make check-quick` passes (first run failed with 202 backend errors because local Postgres was not running; passed after `docker compose up -d`)
+
+### Turn 1 — 15:14 CET — questions 1–5 and ideas 1–3 on roles
+
+````text
+In the project's docs/changes/000-founding/INTENT.md file, the following information regarding roles can be found:
+<role>
+Providers — app developers and maintainers — register their applications, showcase them, manage their listings and releases, and offer public demo instances that anyone can try.
+Users search and browse the catalog, try an app through its public demo instance, and deploy private instances of their own, over which they have full control: start, stop, upgrade, configure, delete.
+User — browses, tries demos, deploys and manages private instances.
+Provider — any signed-in user who registers an app. Manages their own apps, releases and public demos. A listing starts as a community listing; it becomes maintainer-verified once the provider proves maintainer rights on its source repository (from M1). A verified maintainer can claim a community listing of their app. Only maintainer-verified apps may publish releases that power public demos (question 38).
+Admin / moderator — reviews reports, takes down apps or instances that break the rules.
+</role>
+Regarding the roles in the current project, I have the following questions and ideas:
+Questions:
+1. In the definition above, providers are described as app developers and maintainers. What do "developer" and "maintainer" refer to here, and what is the difference between them?
+2. What exactly is "maintainer verification"?
+3. What is the workflow/process for providers or developers to register their applications?
+4. How is maintainer verification conducted, and what does the verification process look like?
+5. Do we strictly need this "Provider" role? That is, do we really need an app registration and verification process? I raise this question because DevBox.ai exclusively focuses on open-source projects.
+Ideas:
+- Idea 1: For regular users (User), unregistered/anonymous visitors (guests) should be able to search and browse the app catalog and try apps via public demo instances. Only signed-in users should be allowed to deploy their own private instances.
+- Idea 2: Regular users who are not the developers or maintainers of an app can create private instances from apps registered by providers, as mentioned above. In addition, they can also create private instances directly from open-source repositories (such as GitHub repositories or other public git repos). Furthermore, they could choose to make their private instances publicly accessible for others to try out. In this scenario, we must strictly inspect the open-source licenses (LICENSE) of these projects to ensure that creating or publicly sharing instances is legally compliant and permitted.
+- Idea 3: Can we simplify the system by removing the distinct "User" and "Provider" roles altogether, keeping only "Anonymous (Unauthenticated) Users" and "Signed-in (Authenticated) Users"? Under this model, anonymous users can search, browse apps, and test public demos, while signed-in users would hold all privileges of both regular users and providers.
+Task Instructions:
+1. Please first analyze my current project. Specifically, read and inspect all intent-related documents—namely, all INTENT.md files located within the docs/changes/ directory.
+2. Based on your reading and analysis, first answer Questions 1 through 5 above.
+3. Then, evaluate each of my three ideas, analyze their pros and cons, and provide your recommendations and best practices.
+````
+
+### Turn 2 — 17:47 CET — rewrite §1.4 and §1.1 as roles plus relationships
+
+**Context — the agent's recommendations (Turn 1):**
+- Idea 3: three global roles (visitor, signed-in user, admin); provider, verified maintainer and instance owner as relationships; rewrite `product.md` §1.4 and `SPEC.md` §1.1 ✅ chosen here
+- Idea 1: sign-in when DevBox spends resources or acts for the user — confirm D-5, keep FR-54 anonymous ⏸ deferred
+- Idea 2: "bring your own repo" with `devbox.yaml` as a later proposed change; public sharing of private instances declined for now; SPDX cross-check ⏸ deferred
+
+````text
+rewrite product.md §1.4 and SPEC.md §1.1 as roles plus relationships
+````
+
+### Turn 3 — 18:01 CET — commit without a PR, then recommendations on the open points
+
+**Context — the open points the agent listed (Turn 2):** D-5 (sign-in to start a demo) and the SPDX-vs-detected-licence check awaiting the owner; `SECURITY.md` §3 "anonymous visitor starts demo sessions" vs the D-5 proposal (C-10), left as is; the agent offered to run `reviewer`, commit and open a PR — PR ❌ declined here
+
+````text
+please commit but not open a PR, and then give me your suggestions and recommendations about the still open points
+````

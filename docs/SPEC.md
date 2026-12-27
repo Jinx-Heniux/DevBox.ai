@@ -64,8 +64,10 @@ This file holds the summary every change needs: what DevBox.ai is (§1.1), its c
 
 DevBox.ai is an **open-source application marketplace and deployment portal**: a single-page web application with a left sidebar where open-source applications are listed, tried and deployed.
 
-- **Providers** — app developers and maintainers — register their applications, showcase them, manage their listings and releases, and offer **public demo instances** that anyone can try.
-- **Users** search and browse the catalog, try an app through its public demo instance, and deploy **private instances** of their own, over which they have full control: start, stop, upgrade, configure, delete.
+Both sides of the marketplace are open to anyone, and neither is a kind of account: a person is the provider of the apps they register and the owner of the instances they deploy (roles and relationships in §1.4):
+
+- **Providers** register an application, showcase it, manage its listing and releases, and offer **public demo instances** that anyone can try. A signed-in user becomes the provider of an app by registering it. The provider is ideally the app's maintainer; an app registered by anyone else is a **community listing** until a maintainer verifies or claims it (M1).
+- **Users** search and browse the catalog, try an app through its public demo instance, and deploy **private instances** of their own, over which they have full control: start, stop, upgrade, configure, delete. Browsing, searching and downloading a self-host bundle need no account.
 
 It works like the marketplace in a cloud portal — Microsoft Azure, AWS, Google Cloud — with one fundamental difference: **every application is open source and free.** DevBox.ai never charges for an app. Money is involved only when a user deploys a private instance onto a cloud platform, and then the user pays that cloud provider directly for the infrastructure.
 
