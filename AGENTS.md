@@ -22,6 +22,7 @@ DevBox.ai is a product: an open-source application marketplace and deployment po
 - `docs/STATUS.md`: what's done so far, and the active change
 - `docs/changes/<NNN-name>/`: one folder per change, numbered in order, each with an `INTENT.md` (status `proposed`, `active` or `done`) and, once the change is ready to build, a `PLAN.md`
 - `docs/DECISIONS.md`: answered questions (Q-n), owner decisions (D-n) and resolved conflicts (C-n), with the alternatives declined
+- `docs/GLOSSARY.md`: what the project's terms, ID prefixes (FR, D, Q, C, T, R, E, #NNN …), markers ([AD], [P], †, §) and abbreviations mean; it explains, the spec decides
 - `docs/TECH_STACK.md`: the stack
 - `docs/STANDARDS.md`: coding standards — naming, structure, comments, tests, and what is not acceptable
 - `docs/SECURITY.md`: threat model, security rules, and which changes need a security review

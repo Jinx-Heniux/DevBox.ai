@@ -6,7 +6,7 @@
 
 ## Scope
 
-This plan covers **M1 (packaging, self-host, first public launch)**: phases 5–7, build steps 11–18. It starts when M0 is done (change 001, phase 4 exit). M2–M4 are design direction only and blocked by open questions (Q5, Q29, Q31–Q33) and decisions (D-5 – D-7); they get their own plan once those are answered.
+This plan covers **M1 (packaging, self-host, first public launch)**: phases 5–7, build steps 11–18. It starts when M0 is done (change 001, phase 4 exit). M2–M4 are design direction only and blocked by open questions (Q5, Q29, Q31–Q33) and decisions (D-6, D-7; D-5 decided 2026-12-27); they get their own plan once those are answered.
 
 **One step = one pull request**, sized for one review sitting. Steps marked † touch a `SECURITY.md` §7 area and need a security note and owner sign-off. The review-load risk R15 and the toolchain risk R16 in change 001 apply here too.
 
@@ -36,12 +36,12 @@ Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. Files first created in M0 
 |---|---|---|---|
 | `app/db/` | Change — models per table in `SPEC.md` §12.2 | 5, 6 | NFR-7 |
 | `migrations/` | Change — one migration per step that changes schema | 5, 6 | NFR-7 |
-| `migrations/versions/*_roles_and_grants.py` | Change — worker role limited to `jobs`, `releases`, `release_images` | 5 | §12.1, NFR-30 |
+| `migrations/versions/*_roles_and_grants.py` | Change — worker role limited to `jobs`, `releases`, `release_images`, insert on `license_checks` and read on `apps` (`id`, `repo_url`, `license`) | 5 | §12.1, NFR-30 |
 | `app/routers/releases.py`, `manifests.py`, `bundles.py`, `verify.py`, `account.py` | New | 5, 6 | §13.2 |
 | `app/schemas/` | Change — Pydantic models for every new endpoint | 5, 6 | NFR-6 |
 | `app/services/` | Change — owner-scoped data access: `releases`, `verification`, `bundles`, `accounts` | 5, 6 | SEC-8, NFR-1 |
 | `app/manifest/` | New — schema load, validator with JSON-pointer errors, digest and registry checks, Compose and `.env.template` generator | 5, 6 | SEC-13, SEC-14, FR-31, FR-50, FR-51 |
-| `app/worker/` | New — job claim loop (`SKIP LOCKED`), timeouts, scan handler (Trivy), weekly rescan scheduler | 5 | FR-32, FR-36, NFR-30 |
+| `app/worker/` | New — job claim loop (`SKIP LOCKED`), timeouts, scan handler (Trivy), weekly rescan scheduler; licence-check handler (step 14, FR-48) | 5 | FR-32, FR-36, NFR-30 |
 | `Dockerfile.worker` | New — worker image with Trivy, scratch volume | 5 | NFR-30, T14 |
 | `app/github.py` | Change — repository permission call, token revocation | 6 | FR-42, SEC-15 |
 | `tests/` | Change — see §4 Proof | 5 → 7 | NFR-9 |
@@ -112,7 +112,7 @@ R2 – R9, R15 and R16 are in change 001; R15 (review load) and R16 (toolchain) 
 | # | Risk | Effect | Likelihood | Mitigation |
 |---|---|---|---|---|
 | R1 | **Unconfirmed decisions change.** Q37–Q41 were chosen by the agent (C-13) and confirmed by the owner on 2026-12-27; D-6 – D-12 and the rest of D-15 (EU region, €150 cap) are open | M1 phases rework or stall | Medium | Gate each phase on the decisions it needs (§2); M0 depends on none of them beyond a column default. Ask for D-8, D-10, D-15 while M0 is being built, not when phase 5 starts |
-| R10 | **Worker or scanner compromise** by a crafted image (T14) | Database tampering | Medium | Separate container, worker role limited to three tables, no API credentials, time and size limits, scratch wipe, images never run; a test proves the worker role cannot read `users` or `sessions` |
+| R10 | **Worker or scanner compromise** by a crafted image (T14) | Database tampering | Medium | Separate container, worker role limited to the tables and columns in NFR-30, no API credentials, time and size limits, scratch wipe, images never run; a test proves the worker role cannot read `users` or `sessions` |
 | R11 | **Generated secrets leak** through server logs or the DB (FR-52) | Breaks "secrets never pass through DevBox" | Low | Secrets generated only in the browser; M1 acceptance item 6 greps logs and DB after a bundle run, automated as an e2e test |
 | R12 | **S1 CI job is slow or flaky** (image pulls, Docker in CI) | Blocked PRs | Medium | Run it only on changes to `app/manifest/`, `examples/` or the workflow, plus nightly; small `hello-echo` image; generous health-wait timeout separate from the 10-minute S1 budget |
 | R13 | **Community releases point a well-known name at a malicious image** (C-7) | Users run malware through a trusted-looking bundle | Medium | Admin approval (D-8), "packaged by community member" label in the UI and the Compose header; this is a human judgement, so the owner's review load is a known cost |
@@ -137,12 +137,14 @@ In change 001, §4.1. The number is kept so section references stay the same in 
 | Manifest schema | Valid example passes; unknown keys rejected; `privileged`, `network_mode`, `pid`, `ipc`, host mounts, `devices` and non-allowlisted `cap_add` rejected; image without digest rejected; registry outside the allowlist rejected; limits on services, env vars, secrets and size; exactly one entrypoint; entrypoint uid non-zero; `license` must equal the listing's SPDX id; each error carries the right JSON pointer | unit | SEC-13, SEC-14, FR-31, §8.2 |
 | Validate endpoint | `POST /manifests/validate` returns 422 with pointers; signed-in only | API | FR-31 |
 | Jobs | Two workers never claim the same job; timeout releases the job and records the error; retries bounded | API (DB) | NFR-30 |
-| Worker role | Worker role can read/update `jobs` and write scan results to `releases` and `release_images` only; reading `users` or `sessions` fails | API (DB) | NFR-30, T14 |
+| Worker role | Worker role can read/update `jobs`, write scan results to `releases` and `release_images`, insert into `license_checks` and read `apps.id`, `repo_url`, `license` — nothing else: reading `users`, `sessions` or other `apps` columns fails, and updating or deleting `license_checks` rows fails | API (DB) | NFR-30, T14, FR-48 |
 | Scanning | Digest must exist; image over 4 GiB refused; scan summary stored; fixable critical → `rejected`; otherwise `ready` (verified) or `awaiting_approval` (community). Trivy and the registry are faked in unit tests; one real scan of `hello-echo` runs in the S1 job | unit, API | FR-32, FR-33 |
 | Release states | Every transition in FR-35; version SemVer and unique per app; withdrawn releases keep a notice and reason | unit, API | FR-30, FR-35 |
 | Approval | Admin queue lists only `awaiting_approval`; approve/reject with reason; non-admins 403 | API | FR-34 |
 | Rescans | Weekly job rescans ready releases; new fixable critical adds a warning and a provider notice, does not withdraw | API | FR-36 |
 | Verification | Push, maintain or admin permission verifies; read-only does not; repository id recorded; token revoked after the call and never stored; second listing for the same repo id refused; permission lost at release time returns the listing to community and refuses the release | API (fake GitHub) | FR-42 – FR-46, SEC-15 |
+| Licence check | Job queued on publish, on release creation and on a `license` or `repo_url` edit of a published listing; `match`, `mismatch` and `undetected` (no licence, `NOASSERTION`) recorded; a detected id not on the SPDX list becomes `undetected`; a call failing after retries (including rate limit) writes no row; publishing and releases never blocked; latest row is the current result | API (worker, fake GitHub) | FR-48 |
+| Licence check visibility | `license_check` present on `AppDetail`, `GET /me/apps` and `GET /admin/releases` for the provider and admins; absent for visitors and for user B | API | FR-48, SEC-9 |
 | Claim | Listing transfers to the verifier; previous provider loses edit rights and sees a notice; authorship kept on their community releases; audited | API | FR-44 |
 | Bundle | Generated Compose has digests only, `no-new-privileges`, `cap_drop: [ALL]` plus allowlisted adds, read-only and tmpfs where declared, named volumes only, health checks, ports bound to `127.0.0.1`, the header comment; `.env.template` lists every variable and secret with its description and no values; only ready releases | unit, API | FR-50, FR-51, T13 |
 | Downloads | Counter increments per release and day; no IP or user stored; works signed out; rate limit 60/min per IP | API | FR-54, FR-58 |
@@ -150,7 +152,7 @@ In change 001, §4.1. The number is kept so section references stay the same in 
 | Export | `GET /me/export` contains profile, apps, releases, reports filed and own audit events, and nothing about other users | API | FR-40, PRIV-6 |
 | Delete account | Requires a session < 10 min; sessions and drafts deleted; published listings become unowned; context rows deleted; user anonymised and GitHub id removed; audit events kept with the anonymous actor | API | FR-41, PRIV-3 |
 | Retention | Purge job deletes expired sessions and context rows older than the confirmed period | API | PRIV-5 |
-| **Cross-tenant** | Every new owned-data endpoint (`POST /apps/{slug}/releases`, `GET` on non-ready releases, withdraw, verify start, export, delete account) tested as user B | API | SEC-9, §8.8 (5) |
+| **Cross-tenant** | Every new owned-data endpoint (`POST /apps/{slug}/releases`, `GET` on non-ready releases, withdraw, verify start, export, delete account) and the `license_check` field (FR-48) tested as user B | API | SEC-9, §8.8 (5) |
 
 ### 4.3 End-to-end tests (Playwright, composed stack)
 

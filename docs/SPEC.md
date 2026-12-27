@@ -10,7 +10,7 @@
 
 ## 0. How to read this
 
-This file holds the summary every change needs: what DevBox.ai is (§1.1), its core concepts (§1.3), milestones (§1.5), constraints (§1.7), success criteria (§1.8) and non-goals (§1.9). The detail lives in one file per area under [`specs/`](./specs/). Read this file, then the files your change touches; the change's `INTENT.md` names them under "Spec changes".
+This file holds the summary every change needs: what DevBox.ai is (§1.1), its core concepts (§1.3), milestones (§1.5), constraints (§1.7), success criteria (§1.8) and non-goals (§1.9). The detail lives in one file per area under [`specs/`](./specs/). Read this file, then the files your change touches; the change's `INTENT.md` names them under "Spec changes". Terms, ID prefixes, markers and abbreviations are explained in [`GLOSSARY.md`](./GLOSSARY.md); where it disagrees with the spec, the spec wins.
 
 | Part | Sections | State |
 |---|---|---|
@@ -155,7 +155,7 @@ M1 is the first public launch because a catalog alone does not deliver the core 
 | S3 | Catalog size | ≥ 50 published apps within 6 months of launch |
 | S4 | Providers choose to list | ≥ 10 maintainer-verified providers not invited by the owner within 6 months of launch |
 | S5 | Safe to run | Zero open high or critical security findings at each milestone release; cross-tenant tests for every owned-data endpoint, always passing |
-| S6 | Stays free | Demo hosting spend never exceeds the monthly cap; no charge to users anywhere in the product |
+| S6 | Stays free | Demo hosting spend never exceeds the monthly cap (its amount is [AD], Q29); no charge to users anywhere in the product |
 
 ### 1.9 Non-goals
 
