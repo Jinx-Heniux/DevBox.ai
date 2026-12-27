@@ -33,6 +33,7 @@ App status: `draft → published ⇄ unpublished`; any non-draft `→ taken_down
 | `maintainer_verifications` | `id` · `app_id` · `user_id` · `repo_external_id` · `permission` · `verified_at` · `revoked_at` |
 | `jobs` | `id` · `kind` · `payload` JSONB (no secrets) · `status` · `attempts` · `run_after` · `locked_by` · `locked_until` · `last_error` · `created_at` |
 | `release_download_counts` | `release_id` · `day` · `count` |
+| `apps` (new columns) | `license_check` (`match` \| `mismatch` \| `undetected`, nullable until first checked) · `detected_license` nullable · `license_checked_at` nullable (FR-48) |
 
 ### 12.3 M2 / M3 tables (reserved, not built earlier; proposed changes `003` and `004`)
 

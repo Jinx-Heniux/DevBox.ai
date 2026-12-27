@@ -2128,14 +2128,14 @@ what is your recommendation about "formatter"? what about putting it in a separa
 yes, I approve adding the formatter fix and its tests as a second commit on m0-step-lint-tools and sign off on the CI and hook changes
 ````
 
-## #047 — Roles: questions and ideas, then §1.4 rewritten as roles plus relationships
+## #047 — Roles: questions and ideas, §1.4 as roles plus relationships, and the open points decided
 
 - **Started:** 2026-12-27 15:14 CET
-- **Completed:** 2026-12-27 18:01 CET
+- **Completed:** 2026-12-27 18:12 CET
 - **Agent:** Claude Code (Opus 5.6)
-- **Artifacts:** `docs/specs/product.md` (§1.4: roles table — visitor, signed-in user, admin; relationships table — provider, verified maintainer, instance owner; who the people are), `docs/SPEC.md` (§1.1 bullets), `docs/STATUS.md`; committed on `m0-step-users-roles`, not pushed, no PR (Turn 3)
-- **Open threads:** the agent's Turn 3 recommendations on these await the owner: confirm D-5 and Q38 (D-15); align `SECURITY.md` §3 actors now except the demo line; SPDX check as an M1 requirement run by the worker, a flag rather than a block; Idea 2 parked as one line in `SPEC.md` §1.9 and public sharing declined; `reviewer` subagent before any PR. Idea 1 — confirm D-5 (sign-in to start a demo) and keep FR-54 (anonymous bundle download) ⏸ awaiting owner; Idea 2 — deploy from any repo and public sharing of private instances, parked as a possible proposed change after M1 ⏸ deferred; SPDX-vs-detected-licence check at registration ⏸ awaiting owner; `SECURITY.md` §3 actor "Anonymous visitor … starts demo sessions" still disagrees with the D-5 proposal (C-10, already recorded) — left as is
-- **Notes:** Turn 1 was analysis only. Found a wording disagreement inside the spec — `SPEC.md` §1.1 called providers "app developers and maintainers", `docs/specs/product.md` §1.4 "any signed-in user who registers an app" — fixed in Turn 2. Turn 2 changes wording only: every permission in the new tables cites the requirement that already grants it, and [AD]/[P] markers are kept (community-release approval marked [P], D-8). `scripts/check_spec.py` passes; `make check-quick` passes (first run failed with 202 backend errors because local Postgres was not running; passed after `docker compose up -d`)
+- **Artifacts:** first commit — `docs/specs/product.md` (§1.4: roles table — visitor, signed-in user, admin; relationships table — provider, verified maintainer, instance owner; who the people are), `docs/SPEC.md` (§1.1 bullets), `docs/STATUS.md`; second commit (Turn 4) — `docs/DECISIONS.md` (Q38 confirmed, D-5 and D-17 decided, C-10 resolved), `docs/specs/open-items.md` (D-5 removed, D-15 and C-13 narrowed), `docs/SPEC.md` ([AD] legend, §1.9 non-goal and idea, §9 blockers), `docs/specs/product.md`, `docs/specs/m0-catalog-and-accounts.md` (FR-8 marker), `docs/specs/m1-packaging-self-host.md` (FR-48 new, NFR-30 changed), `docs/specs/data-model.md` (§12.2 `apps` licence-check columns), `docs/specs/traceability.md`, `docs/SECURITY.md` (§3 actors), `docs/changes/001-…/INTENT.md`, `docs/changes/002-…/INTENT.md` and `PLAN.md` (FR-48 in step 14, R1), `docs/changes/003-…/INTENT.md` (D-5, C-10), `docs/STATUS.md`; both committed on `m0-step-users-roles`, not pushed, no PR
+- **Open threads:** D-15 still open for Q37, Q39 – Q41 and the €150 cap ⏸ awaiting owner; `reviewer` subagent not yet run on the branch — run it before a PR ⏸ deferred; FR-48's API fields and UI are specified in prose only — the M1 plan step 14 fills in `AppDetail`/`GET /me/apps` fields ⏸ deferred
+- **Notes:** Turn 1 was analysis only. Found a wording disagreement inside the spec — `SPEC.md` §1.1 called providers "app developers and maintainers", `docs/specs/product.md` §1.4 "any signed-in user who registers an app" — fixed in Turn 2. Turn 2 changes wording only: every permission in the new tables cites the requirement that already grants it, and [AD]/[P] markers are kept (community-release approval marked [P], D-8). `scripts/check_spec.py` passes; `make check-quick` passes (first run failed with 202 backend errors because local Postgres was not running; passed after `docker compose up -d`). Turn 4: `scripts/check_spec.py` and `make check-quick` pass
 
 ### Turn 1 — 15:14 CET — questions 1–5 and ideas 1–3 on roles
 
@@ -2182,4 +2182,12 @@ rewrite product.md §1.4 and SPEC.md §1.1 as roles plus relationships
 
 ````text
 please commit but not open a PR, and then give me your suggestions and recommendations about the still open points
+````
+
+### Turn 4 — 18:12 CET — approved: carry out the recommendations
+
+**Context — the agent's recommendations (Turn 3):** confirm D-5, sign-in to start a demo, with the rule "sign-in when DevBox spends resources or acts for you" ✅ · confirm Q38 on its own, rest of D-15 left open ✅ · align `SECURITY.md` §3 actors with §1.4 (admin added) ✅ · licence cross-check as an M1 requirement (FR-48), a worker job that flags and never blocks ✅ · "bring your own repo" as one line in `SPEC.md` §1.9 ideas, no change folder yet ✅ · public sharing of private instances declined, recorded in `DECISIONS.md` (D-17) ✅ · `reviewer` before any PR ⏸ deferred (no PR requested)
+
+````text
+please go ahead based on your recommendations
 ````

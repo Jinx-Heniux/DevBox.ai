@@ -93,6 +93,7 @@ Two ways a release is created:
 | FR-45 | A second listing for the same GitHub repository id cannot be verified; the admin merges or removes duplicates. |
 | FR-46 | Verification is re-checked when the provider creates a release (same step-up flow). If the permission is gone, the listing returns to community and the release is refused. |
 | FR-47 | Listings on other forges stay community listings until a later milestone adds their verification. |
+| FR-48 | **Licence cross-check.** For a listing whose `repo_url` is on `github.com`, the worker reads the licence GitHub detects for the repository (`GET /repos/{owner}/{repo}/license`, without any user's token) when the listing is published and when a release is created, and records the result on the app (`apps.license_check`, `detected_license`, `license_checked_at`): `match` (GitHub's SPDX id equals the listing's), `mismatch`, or `undetected` (no licence file, or GitHub reports `NOASSERTION` or other). A result other than `match` never blocks publishing or a release: the provider sees a warning with both licences on My apps and the edit page, and admins see it on the app detail page and the release approval page (FR-34). Visitors see nothing. Listings on other forges are not checked. |
 
 ### 8.5 Self-host bundle
 
@@ -119,7 +120,7 @@ Two ways a release is created:
 | FR-56 | Privacy notice page (PRIV-7) and terms page (content from Q34) linked in the sidebar footer. |
 | FR-57 | A `SECURITY` policy file in the repository with GitHub private vulnerability reporting enabled (`SECURITY.md` §9). |
 | FR-58 | Rate limits extended: release creation 10/hour per user; bundle generation 60/min per IP. |
-| NFR-30 | The worker runs scans in its own container with its own database role, which can only claim and update rows in `jobs` and write scan results to `releases` and `release_images`. It never receives the API's database credentials or any session or user tables. Each job has a 15-minute timeout and a scratch disk wiped afterwards. |
+| NFR-30 | The worker runs scans in its own container with its own database role, which can only claim and update rows in `jobs` and write scan results to `releases` and `release_images` and licence check results to the three `apps` licence-check columns (FR-48). It never receives the API's database credentials or any session or user tables. Each job has a 15-minute timeout and a scratch disk wiped afterwards. |
 | NFR-31 | Public deployment: one API process group behind TLS, Postgres with daily encrypted backups, all in an EU region; infrastructure as code under `deploy/`; no console changes (`SECURITY.md` rule 7). Applying it needs the owner's approval each time (`AGENTS.md`). |
 | NFR-32 | Uptime target for the portal: 99 % monthly (a small-team target; no on-call). |
 

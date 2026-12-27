@@ -52,7 +52,7 @@ This file holds the summary every change needs: what DevBox.ai is (§1.1), its c
 
 **Markers used in requirement tables**
 
-- **[AD]** — depends on an answer the agent chose on the owner's delegation (Q37 – Q41, part of Q29; see `DECISIONS.md`) that the owner has not reviewed yet (D-15). If the owner changes one of those answers, every [AD] row needs another look.
+- **[AD]** — depends on an answer the agent chose on the owner's delegation (Q37, Q39 – Q41, part of Q29; see `DECISIONS.md`) that the owner has not reviewed yet (D-15). Q38 was confirmed on 2026-12-27. If the owner changes one of those answers, every [AD] row needs another look.
 - **[P]** — a design choice this spec proposes that the owner has not confirmed yet. Listed in §16. Per `AGENTS.md`, [AD] and [P] rows are not built until confirmed.
 - Requirement IDs are grouped by milestone so they stay stable: M0 `FR-1`–`FR-29`, M1 `FR-30`–`FR-59`, M2 `FR-60`–`FR-79`, M3 `FR-80`–`FR-94`, M4 `FR-95`+. Cross-cutting rules use `SEC-n`, `PRIV-n`, `UX-n`. Success targets are `S1`–`S6` (§1.8), questions `Q-n`, owner decisions `D-n`, policy conflicts `C-n`; resolved ones are in `DECISIONS.md`.
 
@@ -159,15 +159,15 @@ M1 is the first public launch because a catalog alone does not deliver the core 
 
 ### 1.9 Non-goals
 
-Payments or billing of any kind; proprietary or paid apps; reselling cloud capacity; hosting private instances on DevBox-owned infrastructure; becoming a general-purpose PaaS.
+Payments or billing of any kind; proprietary or paid apps; reselling cloud capacity; hosting private instances on DevBox-owned infrastructure; becoming a general-purpose PaaS; offering users' private instances for others to use (D-17).
 
-**Ideas, not committed:** an in-product AI deployment assistant (Q35); ratings and reviews; organisations and teams; screenshots (C-5).
+**Ideas, not committed:** an in-product AI deployment assistant (Q35); "bring your own repo" — an unlisted release from any public repository that ships `devbox.yaml` and a pinned image, for the self-host bundle or the user's own cloud, after M1 (#047); ratings and reviews; organisations and teams; screenshots (C-5).
 
 ---
 
 ## 9. M2 — Public demo instances
 
-Not accepted yet. Design direction, requirement sketch FR-60 – FR-67, runtime design and the instance state machine: proposed change [`003-m2-public-demos`](./changes/003-m2-public-demos/INTENT.md). Blocked by Q5, Q29, Q31 and D-5.
+Not accepted yet. Design direction, requirement sketch FR-60 – FR-67, runtime design and the instance state machine: proposed change [`003-m2-public-demos`](./changes/003-m2-public-demos/INTENT.md). Blocked by Q5, Q29 and Q31.
 
 ## 10. M3 — Private instances in the user's cloud
 

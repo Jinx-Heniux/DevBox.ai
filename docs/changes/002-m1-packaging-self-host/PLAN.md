@@ -88,7 +88,7 @@ Phases run in sequence, after M0's phase 4. Inside a phase, steps run in the lis
 
 | Step | PR | Contents |
 |---|---|---|
-| 14 † | Verification and claiming | Step-up OAuth with `purpose=verify`; GitHub repository permission check, token revoked; `maintainer_verifications`; claim transfer; duplicate repository id refusal; re-check on release creation; "Maintainer-verified" badge |
+| 14 † | Verification and claiming | Step-up OAuth with `purpose=verify`; GitHub repository permission check, token revoked; `maintainer_verifications`; claim transfer; duplicate repository id refusal; re-check on release creation; "Maintainer-verified" badge; licence cross-check job and its warnings for providers and admins (FR-48) |
 | 15 | Self-host bundle | `GET /releases/{id}/bundle` generating `compose.yaml` and `.env.template` per FR-51; Deploy page with browser-generated secrets and `.env` download; download counter with no personal data; bundle rate limit; `selfhost-s1.yml` CI job |
 | 16 † | Account data rights | `GET /me/export`; `DELETE /me` with a 10-minute fresh session and type-to-confirm; anonymisation; context purge; retention job for sessions and `audit_event_context`; Account, Privacy and Terms pages (Terms content waits for Q34) |
 
@@ -111,7 +111,7 @@ R2 – R9, R15 and R16 are in change 001; R15 (review load) and R16 (toolchain) 
 
 | # | Risk | Effect | Likelihood | Mitigation |
 |---|---|---|---|---|
-| R1 | **Unconfirmed decisions change.** Q37–Q41 were chosen by the agent (C-13); D-5 – D-12 and D-15 are open | M1 phases rework or stall | Medium | Gate each phase on the decisions it needs (§2); M0 depends on none of them beyond a column default. Ask for D-8, D-10, D-15 while M0 is being built, not when phase 5 starts |
+| R1 | **Unconfirmed decisions change.** Q37–Q41 were chosen by the agent (C-13; Q38 since confirmed); D-6 – D-12 and D-15 are open | M1 phases rework or stall | Medium | Gate each phase on the decisions it needs (§2); M0 depends on none of them beyond a column default. Ask for D-8, D-10, D-15 while M0 is being built, not when phase 5 starts |
 | R10 | **Worker or scanner compromise** by a crafted image (T14) | Database tampering | Medium | Separate container, worker role limited to three tables, no API credentials, time and size limits, scratch wipe, images never run; a test proves the worker role cannot read `users` or `sessions` |
 | R11 | **Generated secrets leak** through server logs or the DB (FR-52) | Breaks "secrets never pass through DevBox" | Low | Secrets generated only in the browser; M1 acceptance item 6 greps logs and DB after a bundle run, automated as an e2e test |
 | R12 | **S1 CI job is slow or flaky** (image pulls, Docker in CI) | Blocked PRs | Medium | Run it only on changes to `app/manifest/`, `examples/` or the workflow, plus nightly; small `hello-echo` image; generous health-wait timeout separate from the 10-minute S1 budget |

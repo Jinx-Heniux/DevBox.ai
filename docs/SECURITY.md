@@ -2,7 +2,7 @@
 
 > Companion to [`SPEC.md`](./SPEC.md). This file records **what we protect, from whom, and the rules that follow**. Update it whenever a change adds an asset, an actor, a trust boundary or a control — in the same pull request.
 >
-> Status: initial threat model, written 2026-12-12 before any code exists (`PROMPT_LOG.md` #015); aligned with `SPEC.md` on 2026-12-13 (#020) where no owner decision was pending.  Application database role and T15 added 2026-12-16 (#029, M0 step 4); SPA served by the API, npm supply-chain controls and the Markdown renderer added 2026-12-16 (#031, M0 steps 5–6). Link check on provider URLs outside Markdown added 2026-12-21 (#035). Controls are marked by the milestone that introduces them. Detailed requirements are `SEC-n` and `PRIV-n` in `SPEC.md` §3–§4 (`docs/specs/security-requirements.md`, `docs/specs/privacy.md`).
+> Status: initial threat model, written 2026-12-12 before any code exists (`PROMPT_LOG.md` #015); aligned with `SPEC.md` on 2026-12-13 (#020) where no owner decision was pending.  Application database role and T15 added 2026-12-16 (#029, M0 step 4); SPA served by the API, npm supply-chain controls and the Markdown renderer added 2026-12-16 (#031, M0 steps 5–6). Link check on provider URLs outside Markdown added 2026-12-21 (#035). Actors aligned with the roles in `SPEC.md` §1.4 and D-5 on 2026-12-27 (#047). Controls are marked by the milestone that introduces them. Detailed requirements are `SEC-n` and `PRIV-n` in `SPEC.md` §3–§4 (`docs/specs/security-requirements.md`, `docs/specs/privacy.md`).
 
 ---
 
@@ -31,8 +31,9 @@ Either one, done carelessly, turns DevBox.ai into an attack platform. Security i
 
 | Actor | Capability |
 |---|---|
-| Anonymous visitor | Browses the catalog, starts demo sessions (M2) |
-| Signed-in user | Manages own instances and cloud connections |
+| Anonymous visitor | Browses and searches the catalog; downloads self-host bundles (M1). Cannot start demos: sign-in is required (D-5) |
+| Signed-in user | Registers and manages own app listings (the provider of those apps), reports listings, verifies listings (M1), starts demos (M2), manages own instances and cloud connections (M3). What a user may do with an app or instance follows from their relationship to it (`SPEC.md` §1.4) |
+| Admin / moderator | Granted only by an operator command (FR-19); handles reports, takes down and restores apps, approves community releases (M1), reads the audit log. A stolen admin session is the highest-value account takeover |
 | **Malicious provider** | Registers an app or release with a harmful image or manifest |
 | Compromised upstream | A legitimate app's image or dependency is backdoored |
 | Attacker inside a demo instance | Has code execution in one container on the demo cluster |

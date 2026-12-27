@@ -1,6 +1,6 @@
 # Intent: change 002 — M1, packaging and self-host · first public launch
 
-> **Status: proposed** — spec drafted (`SPEC.md` §8), awaiting owner review of D-8 – D-12 and D-15. Starts when change 001 (M0) is done. Order of work in [`PLAN.md`](./PLAN.md).
+> **Status: proposed** — spec drafted (`SPEC.md` §8), awaiting owner review of D-8 – D-12 and D-15 (Q38 confirmed 2026-12-27). Starts when change 001 (M0) is done. Order of work in [`PLAN.md`](./PLAN.md).
 >
 > Written 2026-12-22 (`PROMPT_LOG.md` #037) from the M1 parts of the founding intent ([`000-founding/INTENT.md`](../000-founding/INTENT.md), "Milestones", questions 37–40) and `SPEC.md` §8. This change predates the per-change folders; nothing in it is new.
 
@@ -33,8 +33,8 @@ As in `SPEC.md`. In particular: provider images are untrusted — pinned by dige
 
 This change introduces, rather than amends, these requirements in `SPEC.md`:
 
-- **Added:** FR-30 – FR-37, FR-40 – FR-47, FR-50 – FR-58 and NFR-30 – NFR-32 (§8); SEC-13, SEC-14 (§3); PRIV-2, PRIV-5 – PRIV-7 (§4); UX-10 (§5); the `devbox.yaml` schema v1 (§8.2), the M1 tables (§12.2), endpoints (§13.2) and routes (§14.1).
-- **Changed:** FR-18 (verified apps show "Maintainer-verified").
+- **Added:** FR-30 – FR-37, FR-40 – FR-48 (FR-48, the licence cross-check, added 2026-12-27 in `PROMPT_LOG.md` #047), FR-50 – FR-58 and NFR-30 – NFR-32 (§8); SEC-13, SEC-14 (§3); PRIV-2, PRIV-5 – PRIV-7 (§4); UX-10 (§5); the `devbox.yaml` schema v1 (§8.2), the M1 tables (§12.2), endpoints (§13.2) and routes (§14.1).
+- **Changed:** FR-18 (verified apps show "Maintainer-verified"); NFR-30 (the worker also writes licence check results, FR-48).
 - **Removed:** none.
 
 ## Open questions
