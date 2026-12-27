@@ -40,4 +40,4 @@ This change introduces, rather than amends, these requirements in `SPEC.md`:
 
 ## Open questions
 
-None block M0. FR-8's [AD] marker (new apps are community listings, Q38) only sets a default column value; confirming it is part of D-15 (`SPEC.md` §16).
+None block M0. FR-8 (new apps are community listings) rests on Q38, which the owner confirmed on 2026-12-27 (`PROMPT_LOG.md` #047); its [AD] marker was removed.

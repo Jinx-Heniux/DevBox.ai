@@ -11,7 +11,8 @@
 | Browse and search the catalog | FR-2 – FR-5, FR-14, FR-21, FR-22 |
 | Providers register and manage listings | FR-8 – FR-11 |
 | Community listings, maintainer verification and claim (Q38) | FR-8, FR-18, FR-42 – FR-47 |
-| Only open-source apps | FR-8 (OSI licence, public repo), §8.2 (`license` matches listing) |
+| Only open-source apps | FR-8 (OSI licence, public repo), §8.2 (`license` matches listing), FR-48 (listing licence checked against the repository's) |
+| Roles and relationships (§1.4); sign-in to start a demo (D-5) | FR-1, FR-5, FR-6, FR-8, FR-11, FR-19, FR-42 – FR-44, FR-54 |
 | Admin / moderator role | FR-12, FR-16, FR-17, FR-19, FR-34 |
 | Releases: digest + `devbox.yaml` | §8.2, FR-30 – FR-37 |
 | Self-host bundle first (Q25), S1 | FR-50 – FR-55 |

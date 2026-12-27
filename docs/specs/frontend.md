@@ -28,6 +28,8 @@
 
 Route guards are convenience only; the server authorises every request (SEC-8).
 
+**Licence check warning (FR-48, from M1).** Shown on `/provider/apps` (a warning marker with a text label on the app's row), `/provider/apps/:slug/edit` (a warning naming the declared and the detected licence), and, for admins only, on `/apps/:slug` and `/admin/releases`. Never shown to visitors or other users.
+
 ### 14.2 Behaviour
 
 Per §5. In addition: the Pinia session store loads `GET /me` once at start and after sign-in; after any write the affected list is refetched (no optimistic updates in M0 or M1); the API client attaches the CSRF header automatically.

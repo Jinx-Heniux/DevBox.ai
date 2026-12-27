@@ -10,7 +10,7 @@
 
 ## 0. How to read this
 
-This file holds the summary every change needs: what DevBox.ai is (§1.1), its core concepts (§1.3), milestones (§1.5), constraints (§1.7), success criteria (§1.8) and non-goals (§1.9). The detail lives in one file per area under [`specs/`](./specs/). Read this file, then the files your change touches; the change's `INTENT.md` names them under "Spec changes".
+This file holds the summary every change needs: what DevBox.ai is (§1.1), its core concepts (§1.3), milestones (§1.5), constraints (§1.7), success criteria (§1.8) and non-goals (§1.9). The detail lives in one file per area under [`specs/`](./specs/). Read this file, then the files your change touches; the change's `INTENT.md` names them under "Spec changes". Terms, ID prefixes, markers and abbreviations are explained in [`GLOSSARY.md`](./GLOSSARY.md); where it disagrees with the spec, the spec wins.
 
 | Part | Sections | State |
 |---|---|---|
@@ -52,7 +52,7 @@ This file holds the summary every change needs: what DevBox.ai is (§1.1), its c
 
 **Markers used in requirement tables**
 
-- **[AD]** — depends on an answer the agent chose on the owner's delegation (Q37 – Q41, part of Q29; see `DECISIONS.md`) that the owner has not reviewed yet (D-15). If the owner changes one of those answers, every [AD] row needs another look.
+- **[AD]** — depends on an answer the agent chose on the owner's delegation (part of Q29: the EU region and the €150 demo cap; see `DECISIONS.md`) that the owner has not reviewed yet (D-15). Q37 – Q41 were confirmed by the owner on 2026-12-27. If the owner changes one of those answers, every [AD] row needs another look.
 - **[P]** — a design choice this spec proposes that the owner has not confirmed yet. Listed in §16. Per `AGENTS.md`, [AD] and [P] rows are not built until confirmed.
 - Requirement IDs are grouped by milestone so they stay stable: M0 `FR-1`–`FR-29`, M1 `FR-30`–`FR-59`, M2 `FR-60`–`FR-79`, M3 `FR-80`–`FR-94`, M4 `FR-95`+. Cross-cutting rules use `SEC-n`, `PRIV-n`, `UX-n`. Success targets are `S1`–`S6` (§1.8), questions `Q-n`, owner decisions `D-n`, policy conflicts `C-n`; resolved ones are in `DECISIONS.md`.
 
@@ -64,8 +64,10 @@ This file holds the summary every change needs: what DevBox.ai is (§1.1), its c
 
 DevBox.ai is an **open-source application marketplace and deployment portal**: a single-page web application with a left sidebar where open-source applications are listed, tried and deployed.
 
-- **Providers** — app developers and maintainers — register their applications, showcase them, manage their listings and releases, and offer **public demo instances** that anyone can try.
-- **Users** search and browse the catalog, try an app through its public demo instance, and deploy **private instances** of their own, over which they have full control: start, stop, upgrade, configure, delete.
+Both sides of the marketplace are open to anyone, and neither is a kind of account: a person is the provider of the apps they register and the owner of the instances they deploy (roles and relationships in §1.4):
+
+- **Providers** register an application, showcase it, manage its listing and releases, and offer **public demo instances** that anyone can try. A signed-in user becomes the provider of an app by registering it. The provider is ideally the app's maintainer; an app registered by anyone else is a **community listing** until a maintainer verifies or claims it (M1).
+- **Users** search and browse the catalog, try an app through its public demo instance, and deploy **private instances** of their own, over which they have full control: start, stop, upgrade, configure, delete. Browsing, searching and downloading a self-host bundle need no account.
 
 It works like the marketplace in a cloud portal — Microsoft Azure, AWS, Google Cloud — with one fundamental difference: **every application is open source and free.** DevBox.ai never charges for an app. Money is involved only when a user deploys a private instance onto a cloud platform, and then the user pays that cloud provider directly for the infrastructure.
 
@@ -105,7 +107,7 @@ Milestones are an order, not a schedule. Each is usable on its own.
 | Milestone | What ships | State |
 |---|---|---|
 | **M0 — Catalog and accounts** | Sidebar portal; browse, search and app detail; sign-in; providers register and manage app listings; reports; admin takedown; audit log. Runs locally and in a dev environment only | Accepted, being built (§7, change `001`) |
-| **M1 — Packaging and self-host** · **first public launch** [AD] | Releases with `devbox.yaml` and pinned image digests; manifest validation, licence check and vulnerability scan; maintainer verification and community listings; **"Deploy it yourself" bundle** (generated Compose file) — the first private-instance path; account export and deletion | Accepted for engineering (§8, change `002`) |
+| **M1 — Packaging and self-host** · **first public launch** (Q37) | Releases with `devbox.yaml` and pinned image digests; manifest validation, licence check and vulnerability scan; maintainer verification and community listings; **"Deploy it yourself" bundle** (generated Compose file) — the first private-instance path; account export and deletion | Accepted for engineering (§8, change `002`) |
 | M2 — Public demo instances | DevBox-hosted runtime on Kubernetes; per-instance isolation, quotas, automatic expiry, per-instance subdomain and TLS; signed images required; egress blocked by default; abuse controls; demo budget cap | Proposed (change `003`) |
 | M3 — Private instances in the user's cloud | User connects a cloud account with federated, short-lived credentials and picks the cloud; DevBox provisions and manages the instance there; lifecycle actions in the portal | Proposed (change `004`) |
 | M4 — Operate at scale | More cloud adapters, upgrades between releases, backups, logs and metrics per instance | Proposed (change `005`) |
@@ -125,7 +127,7 @@ M1 is the first public launch because a catalog alone does not deliver the core 
 - **No long-lived cloud credentials where federation is available.** Cloud access uses short-lived, federated credentials scoped to what DevBox needs.
 - **Portal is Vue + FastAPI.** The left-sidebar SPA layout is the portal's defining shape.
 - **EU data protection.** Personal data is minimised, deletable on request, and documented. DevBox-run infrastructure that stores personal data — portal, database, backups, demo cluster — runs in an **EU region** [AD] (§4).
-- **Provider images are untrusted.** A release is pinned by digest and vulnerability-scanned (M1); a release may power a public demo only if its image is also signature-verified, and demo instances have **no outbound internet access by default** (M2) [AD].
+- **Provider images are untrusted.** A release is pinned by digest and vulnerability-scanned (M1); a release may power a public demo only if its image is also signature-verified, and demo instances have **no outbound internet access by default** (M2) (Q40).
 - **Demo hosting has a hard monthly cap.** When the cap is reached, no new demos start until the next month; running demos finish at their normal expiry [AD].
 
 **Guiding**
@@ -144,7 +146,7 @@ M1 is the first public launch because a catalog alone does not deliver the core 
 4. **It stays free.** No path in the product charges users; demo hosting costs stay within a known budget.
 5. **It is maintainable by a small team with an AI agent.** Current docs, tests in CI, reviewed changes, reproducible infrastructure.
 
-**Measurable targets** [AD]. Revisable; measured from the public launch (M1) unless stated:
+**Measurable targets** (Q41). Revisable; measured from the public launch (M1) unless stated:
 
 | # | Target | Measure |
 |---|---|---|
@@ -153,19 +155,19 @@ M1 is the first public launch because a catalog alone does not deliver the core 
 | S3 | Catalog size | ≥ 50 published apps within 6 months of launch |
 | S4 | Providers choose to list | ≥ 10 maintainer-verified providers not invited by the owner within 6 months of launch |
 | S5 | Safe to run | Zero open high or critical security findings at each milestone release; cross-tenant tests for every owned-data endpoint, always passing |
-| S6 | Stays free | Demo hosting spend never exceeds the monthly cap; no charge to users anywhere in the product |
+| S6 | Stays free | Demo hosting spend never exceeds the monthly cap (its amount is [AD], Q29); no charge to users anywhere in the product |
 
 ### 1.9 Non-goals
 
-Payments or billing of any kind; proprietary or paid apps; reselling cloud capacity; hosting private instances on DevBox-owned infrastructure; becoming a general-purpose PaaS.
+Payments or billing of any kind; proprietary or paid apps; reselling cloud capacity; hosting private instances on DevBox-owned infrastructure; becoming a general-purpose PaaS; offering users' private instances for others to use (D-17).
 
-**Ideas, not committed:** an in-product AI deployment assistant (Q35); ratings and reviews; organisations and teams; screenshots (C-5).
+**Ideas, not committed:** an in-product AI deployment assistant (Q35); "bring your own repo" — an unlisted release from any public repository that ships `devbox.yaml` and a pinned image, for the self-host bundle or the user's own cloud, after M1 (#047); ratings and reviews; organisations and teams; screenshots (C-5).
 
 ---
 
 ## 9. M2 — Public demo instances
 
-Not accepted yet. Design direction, requirement sketch FR-60 – FR-67, runtime design and the instance state machine: proposed change [`003-m2-public-demos`](./changes/003-m2-public-demos/INTENT.md). Blocked by Q5, Q29, Q31 and D-5.
+Not accepted yet. Design direction, requirement sketch FR-60 – FR-67, runtime design and the instance state machine: proposed change [`003-m2-public-demos`](./changes/003-m2-public-demos/INTENT.md). Blocked by Q5, Q29 and Q31.
 
 ## 10. M3 — Private instances in the user's cloud
 

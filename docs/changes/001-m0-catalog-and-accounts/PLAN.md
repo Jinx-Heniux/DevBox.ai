@@ -10,7 +10,7 @@ This plan covers **M0 (catalog and accounts)**: phases 1–4, build steps 2–10
 
 Build steps are numbered 2–18 across M0 and M1; step 1, the preconditions, was finished on 2026-12-15 (#028). **One step = one pull request**, sized for one review sitting. Steps marked † touch a `SECURITY.md` §7 area and need a security note and owner sign-off.
 
-**What waits on the owner.** Per `AGENTS.md`, rows marked [AD] or [P] and the open defaults in `SPEC.md` §16 are not built until confirmed. M0 has no unconfirmed blockers except FR-8's [AD] marker (community listings, Q38), which only sets a default column value; risk R1 in change 002 tracks the rest.
+**What waits on the owner.** Per `AGENTS.md`, rows marked [AD] or [P] and the open defaults in `SPEC.md` §16 are not built until confirmed. M0 has no unconfirmed blockers: FR-8's community-listing default rests on Q38, confirmed 2026-12-27; risk R1 in change 002 tracks the rest.
 
 ---
 

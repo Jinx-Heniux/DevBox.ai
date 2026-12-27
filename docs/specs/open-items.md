@@ -14,7 +14,7 @@ Conflicts between requirements and policy that are still open, and gaps with no 
 |---|---|---|---|
 | **C-5** | **Rich showcase vs strict CSP and privacy.** Problem 4 and the analogy table promise attractive listings. Remote images in Markdown would let any provider log visitors' IPs and need `img-src *`. | Markdown images render as links (SEC-7). No screenshots in M0/M1. | Listings look plain at launch. Screenshots need an upload feature with DevBox-hosted object storage (new infrastructure, new asset, moderation load) — a later decision. |
 | **C-7** | **Community-packaged releases.** S1 requires every *seeded* app to run in ≤ 10 minutes, but seeded apps are community listings whose upstream repos have no `devbox.yaml`. So someone other than the maintainer must write the manifest — and could point a well-known app's name at a malicious image. | Community releases need admin approval and are labelled "packaged by community member" everywhere (FR-34, FR-51); D-8. | Admin (the owner) reviews every community release by hand. Approval is a judgement on image provenance that a scan cannot make. |
-| **C-13** | **The spec rests on unreviewed decisions.** Q37 – Q41 and part of Q29 were chosen by the agent on delegation; `AGENTS.md` says not to improvise product decisions. | Rows that depend on them are marked [AD]; agent proposals are marked [P] and listed in §16. | If the owner changes Q37 (launch milestone) or Q38 (who lists), §7 and §8 change substantially. |
+| **C-13** | **The spec rests on unreviewed decisions.** Q37 – Q41 and part of Q29 were chosen by the agent on delegation; the owner confirmed Q37 – Q41 on 2026-12-27, so only the EU region and the €150 cap (Q29) remain; `AGENTS.md` says not to improvise product decisions. | Rows that depend on them are marked [AD]; agent proposals are marked [P] and listed in §16. | If the owner changes the EU region, PRIV-2 and the M1 hosting choice change; the cap is costed with Q29 (C-12). |
 
 ### 15.2 Gaps
 
@@ -33,7 +33,6 @@ Everything that still needs the owner. Per `AGENTS.md`, a default below is not i
 
 | # | Decision | Default | Blocks |
 |---|---|---|---|
-| D-5 | Require sign-in to start a demo (C-10, change `003`) | Required | M2 |
 | D-6 | First M3 target is a VM running the Compose bundle (change `004`) | VM + Compose | M3 |
 | D-7 | Takedown does not touch users' private instances (C-9, change `004`) | Does not touch | M3 |
 | D-8 | Community releases need admin approval (C-7) | Required | M1 |
@@ -41,7 +40,7 @@ Everything that still needs the owner. Per `AGENTS.md`, a default below is not i
 | D-10 | Scan policy: reject only fixable criticals (FR-33) | As stated | M1 |
 | D-11 | Retention periods (PRIV-5) | 90 d audit context, 30 d logs and backups | M1 launch |
 | D-12 | Account deletion leaves published listings as unowned community listings (FR-41) | As stated | M1 |
-| D-15 | Confirm Q37 – Q41 and the €150 cap (C-13) | As recorded in `DECISIONS.md` | M1 / M2 |
+| D-15 | Confirm the rest of the agent's delegated answers: the EU region and the €150 demo cap (Q29, C-13). Q37 – Q41 were confirmed on 2026-12-27 (`DECISIONS.md`) | As recorded in `DECISIONS.md` | M1 launch (EU region) / M2 (cap, after costing with Q29) |
 
 ### 16.2 Open questions
 

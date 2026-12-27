@@ -33,6 +33,7 @@ App status: `draft → published ⇄ unpublished`; any non-draft `→ taken_down
 | `maintainer_verifications` | `id` · `app_id` · `user_id` · `repo_external_id` · `permission` · `verified_at` · `revoked_at` |
 | `jobs` | `id` · `kind` · `payload` JSONB (no secrets) · `status` · `attempts` · `run_after` · `locked_by` · `locked_until` · `last_error` · `created_at` |
 | `release_download_counts` | `release_id` · `day` · `count` |
+| `license_checks` | `id` bigint · `app_id` → apps · `checked_at` · `declared_license` · `detected_license` nullable · `result` (`match` \| `mismatch` \| `undetected`); index (`app_id`, `checked_at` desc). **Insert and select only:** the worker role may insert, the API role may select; neither may update or delete. The worker also reads `apps` (`id`, `repo_url`, `license` only) to run the check (FR-48, NFR-30) |
 
 ### 12.3 M2 / M3 tables (reserved, not built earlier; proposed changes `003` and `004`)
 

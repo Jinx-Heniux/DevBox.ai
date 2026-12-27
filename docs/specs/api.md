@@ -49,6 +49,8 @@ All routes under `/api/v1`. Errors: 422 with FastAPI's default body; otherwise `
 | `GET /me/export` | signed in | FR-40 |
 | `DELETE /me` | signed in | FR-41; requires a session younger than 10 minutes |
 
+**Licence check (FR-48).** `AppDetail`, each item of `GET /me/apps` and each item of `GET /admin/releases` gain `license_check: { result, declared_license, detected_license, checked_at } | null` — the latest `license_checks` row for the app, `null` before the first check or for listings not on GitHub. The field is present only when the caller is the app's provider or an admin (`GET /admin/releases` is admin-only already); for everyone else, signed in or not, it is absent from the response. No new endpoint. Cross-tenant tests cover both cases (SEC-9).
+
 ### 13.3 Reserved for M2 / M3
 
 Instance, deployment-target, plan and demo-admin endpoints are sketched in proposed changes `003` and `004`. No route under `/instances`, `/deployment-targets` or `/plans` is built before those changes are accepted.

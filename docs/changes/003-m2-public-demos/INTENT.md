@@ -24,14 +24,14 @@ A demo is "shared by no one" and must be reachable in ≤ 2 minutes. This reads 
 
 | ID | Requirement |
 |---|---|
-| FR-60 | A ready release of a **maintainer-verified** app whose images are **signature-verified** may be enabled for demos by its provider. [AD] |
+| FR-60 | A ready release of a **maintainer-verified** app whose images are **signature-verified** may be enabled for demos by its provider (Q38, Q40). |
 | FR-61 | Signature verification uses Sigstore cosign keyless signatures; the certificate identity must be a GitHub Actions workflow in the app's verified repository (ties image trust to maintainer verification). |
 | FR-62 | "Try it" starts a demo instance; the page shows provisioning steps (UX-10) and opens the instance when healthy. |
 | FR-63 | Each demo has a TTL (manifest `demo.ttl_minutes`, max 60, default 30), visible as a countdown; it is deleted at expiry with all its data. |
 | FR-64 | Limits [P]: 1 concurrent demo per user; 5 per user per day; a per-app and a global concurrency cap set by admins. |
 | FR-65 | **Budget cap:** the worker keeps an estimated spend ledger per calendar month in EUR. When the estimate reaches the cap, no new demos start until the 1st of next month; running demos finish at their normal expiry. The cap is €150/month as proposed, pending owner confirmation. [AD] |
 | FR-66 | Kill switches for admins: one demo, all demos of an app, all demos globally. Each is audited. |
-| FR-67 | Demo instances have no outbound internet by default; the provider may list hostnames in `demo.egress`, which take effect only after admin approval, through an egress proxy that allows only those hosts. [AD] |
+| FR-67 | Demo instances have no outbound internet by default; the provider may list hostnames in `demo.egress`, which take effect only after admin approval, through an egress proxy that allows only those hosts. Egress blocked by default rests on Q40 (confirmed); the allowlist is a proposal (C-11). |
 
 ### Runtime design
 
@@ -70,7 +70,7 @@ When accepted, this change would add FR-60 – FR-67, build the `instances` and 
 
 ## Open questions
 
-- **Blocked by:** Q29 (hosting provider and confirmed budget), Q31 (job runner), Q5 (status transport; polling proposed in UX-10), D-5 (who may start a demo), and the demo model above.
-- **C-10 — "One-click try" and anonymous demos vs abuse control and GDPR.** `SECURITY.md` lists anonymous visitors starting demos, and S2 promises one click. Per-visitor limits for anonymous users need IP tracking (personal data) and are easy to evade; anonymous demos are a phishing and mining vector. Proposed (D-5): sign-in required to start a demo; one click after that. Cost: a sign-in step for first-time visitors, departing from `SECURITY.md` §3 as written.
+- **Blocked by:** Q29 (hosting provider and confirmed budget), Q31 (job runner), Q5 (status transport; polling proposed in UX-10), and the demo model above. D-5 (who may start a demo) was decided on 2026-12-27: sign-in required (`DECISIONS.md`).
+- **C-10 — "One-click try" and anonymous demos vs abuse control and GDPR.** `SECURITY.md` lists anonymous visitors starting demos, and S2 promises one click. Per-visitor limits for anonymous users need IP tracking (personal data) and are easy to evade; anonymous demos are a phishing and mining vector. Proposed (D-5): sign-in required to start a demo; one click after that. Cost: a sign-in step for first-time visitors, departing from `SECURITY.md` §3 as written. **Resolved 2026-12-27 (`PROMPT_LOG.md` #047):** sign-in required (D-5); `SECURITY.md` §3 updated; recorded in `DECISIONS.md` §3.
 - **C-11 — Demo egress blocked by default vs apps that need the internet** (OAuth, email, package or model downloads). Many apps will not work as demos. Proposed: provider-declared, admin-approved egress allowlist through a proxy (FR-67). Cost: admin review load; some apps will never be demo-able; S2 applies only to apps that work without egress.
 - **C-12 — €150/month demo cap vs a managed Kubernetes cluster's fixed cost.** A cluster's control plane, nodes, load balancer and egress proxy have a baseline monthly cost before any demo runs; depending on the provider, it can use most of the cap. Needs real costing once the provider is chosen (Q29); the cap may allow only a handful of concurrent demos.

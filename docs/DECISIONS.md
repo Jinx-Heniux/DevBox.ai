@@ -38,19 +38,19 @@
 
 **30. Which Vue component library?** _(2026-12-13, #021)_ **PrimeVue in unstyled mode**, themed from the brand tokens, subject to a spike confirming it works under a strict CSP. Vuetify, Element Plus and Naive UI were declined (`TECH_STACK.md` §2). _Revised 2026-12-15 (#028):_ the spike showed PrimeVue injects styles at runtime and that 5.x is no longer open source, so the version is pinned to **4.5.5** (MIT) and the CSP allows its styles by exact hash. See D-1.
 
-### 1.2 Answered by the agent on the owner's delegation — awaiting owner review (D-15)
+### 1.2 Answered by the agent on the owner's delegation — Q37 – Q41 confirmed by the owner 2026-12-27; part of Q29 awaiting owner review (D-15)
 
-Answered on 2026-12-13 (#016). Requirements that depend on them are marked [AD] in `SPEC.md`.
+Answered on 2026-12-13 (#016). Requirements that depend on them are marked [AD] in `SPEC.md`. _2026-12-27 (#047): the owner confirmed Q37 – Q41 as stated (Q38 first, then Q37, Q39, Q40, Q41); their [AD] markers were removed. Only part of Q29 — the EU region and the €150 cap — still awaits review (D-15)._
 
-**37. Which milestone is the first public launch?** **M1** — catalog plus the "Deploy it yourself" bundle. Launching at M0 (catalog only) was declined because it does not deliver the core promise; waiting for M2 (demos) was declined because it adds hosting cost and the hardest security work before any user feedback.
+**37. Which milestone is the first public launch?** **M1** — catalog plus the "Deploy it yourself" bundle. Launching at M0 (catalog only) was declined because it does not deliver the core promise; waiting for M2 (demos) was declined because it adds hosting cost and the hardest security work before any user feedback. _Confirmed by the owner 2026-12-27 (#047), as stated._
 
-**38. Who may list an app?** **Anyone, as a community listing; maintainers verify and claim.** Verification starts with GitHub repository push or admin rights. Only maintainer-verified apps can power public demos. "Anyone lists, unmarked" was declined (impersonation); "verified maintainers only" was declined (empty catalog at launch, non-GitHub apps excluded). Verification lands in M1, before launch.
+**38. Who may list an app?** **Anyone, as a community listing; maintainers verify and claim.** Verification starts with GitHub repository push or admin rights. Only maintainer-verified apps can power public demos. "Anyone lists, unmarked" was declined (impersonation); "verified maintainers only" was declined (empty catalog at launch, non-GitHub apps excluded). Verification lands in M1, before launch. _Confirmed by the owner 2026-12-27 (#047), as stated; the [AD] markers that rested only on Q38 were removed (FR-8, `specs/product.md` §1.4)._
 
-**39. Who is the first audience?** **Technical self-hosters** with Docker, matching the M1 bundle. Users without ops skills are served from M3.
+**39. Who is the first audience?** **Technical self-hosters** with Docker, matching the M1 bundle. Users without ops skills are served from M3. _Confirmed by the owner 2026-12-27 (#047), as stated._
 
-**40. How far are provider images trusted?** **Pinned by digest and scanned for every release (M1); signature verification additionally required to power a demo (M2); demo egress blocked by default.** Accepting any image on isolation alone was declined as too weak for DevBox-hosted demos; DevBox building images from source was declined as too costly for now.
+**40. How far are provider images trusted?** **Pinned by digest and scanned for every release (M1); signature verification additionally required to power a demo (M2); demo egress blocked by default.** Accepting any image on isolation alone was declined as too weak for DevBox-hosted demos; DevBox building images from source was declined as too costly for now. _Confirmed by the owner 2026-12-27 (#047), as stated._
 
-**41. What are the measurable success targets?** S1–S6 (`SPEC.md` §1.8).
+**41. What are the measurable success targets?** S1–S6 (`SPEC.md` §1.8). _Confirmed by the owner 2026-12-27 (#047), as stated._
 
 **29, partly.** An **EU region** for all DevBox-run infrastructure that stores personal data; demos stop starting when a hard monthly cap is reached; a **starting cap of €150/month** is proposed. Which hosting provider is still open (`SPEC.md` §16.2).
 
@@ -62,7 +62,7 @@ Answers from the earlier learning framings of the project that no longer apply: 
 
 ## 2. Owner decisions
 
-Decided items from the decision list in `SPEC.md` §16. Open ones (D-5 – D-12, D-15) stay there.
+Decided items from the decision list in `SPEC.md` §16. Open ones (D-6 – D-12, D-15) stay there.
 
 | # | Decision | Answer | Was needed for |
 |---|---|---|---|
@@ -70,9 +70,11 @@ Decided items from the decision list in `SPEC.md` §16. Open ones (D-5 – D-12,
 | D-2 | Self-host the brand fonts instead of loading from Google (C-2) | **Decided 2026-12-13 (#021):** self-host | M0 step 5 |
 | D-3 | Accept the darker Cerulean/Raspberry fills and the control-border token as brand deviations (C-3, C-4), and update the brand skill | **Decided 2026-12-13 (#021):** accepted; brand skill updated | M0 step 5 |
 | D-4 | Adopt `SPEC.md` §5 as the UX standard (C-1) | **Decided 2026-12-13 (#021):** adopted as is, kept in `SPEC.md` | M0 step 5 |
+| D-5 | Require sign-in to start a demo (C-10, change `003`) | **Decided 2026-12-27 (#047):** required. Rule behind it: sign-in is required when DevBox spends resources or acts on a user's behalf, so browsing and bundle downloads (FR-54) stay anonymous. Anonymous demos were declined: per-visitor limits would need IP tracking (personal data) and are easy to evade, and anonymous demos invite mining and phishing on DevBox's capped budget | M2 |
 | D-13 | Worker and job table in M1 (C-6) | **Decided 2026-12-13 (#021):** Postgres job table and worker in `backend/app/worker/`; Q31 still decides the M2 engine | M1 |
 | D-14 | No email collected in M0/M1; avatars shown as initials (FR-6) | **Decided 2026-12-13 (#021):** as stated | M0 step 7 |
 | D-16 | How CI tests GitHub sign-in and verification (risk R4) | **Decided 2026-12-15 (#027):** a test-only fake GitHub server; production refuses to start if pointed elsewhere (SEC-17) | M0 step 7 |
+| D-17 | Can a user make a private instance publicly available to others through DevBox? (#047, idea from the owner) | **Decided 2026-12-27 (#047):** no. DevBox does not list, link or proxy users' private instances for others to use; a user may share their own instance's address themselves. Declined because DevBox would vouch for servers it can neither moderate nor stop, before a moderation policy exists (Q34). Revisit only as its own change | — |
 
 ---
 
@@ -87,6 +89,7 @@ Conflicts between the requirements and the project's policies (brand, `SECURITY.
 | C-3 | Brand colour pairings fail WCAG AA: white on Cerulean is 3.96:1 and white on Raspberry 3.62:1 (AA needs 4.5:1) | Darker fills `#0C617D` and `#C8113D` for anything under 24 px (18.66 px bold); brand values kept for large text and decoration (`SPEC.md` §6.2, D-3). Brand skill updated | — |
 | C-4 | Brand "panels with no outline" and "no single-line borders" vs accessibility. Panels are 1.11:1 (light) and 1.29:1 (dark) against the page; WCAG 1.4.11 requires a 3:1 boundary on form controls | "No outline" applies to panels only. Inputs and controls get `--control-border`; panels get a transparent outline that only forced-colours mode draws; table rows use alternating backgrounds and only the header has an underline (D-3) | Panels stay hard to distinguish for some users in normal mode; the table header underline is arguably a single-line border |
 | C-6 | `TECH_STACK.md` said "M0 and M1 need no worker", but M1 scanning cannot run inside a web request (image pulls and scans take minutes) | A minimal Postgres job table and worker process in M1 (D-13) | Pulls part of Q31 forward |
+| C-10 | "One-click try" and anonymous demos (`SECURITY.md` §3, S2) vs abuse control and GDPR (change `003`) | Sign-in required to start a demo; one click after that (D-5). `SECURITY.md` §3 updated | A first-time visitor signs in once before their first demo |
 
 ---
 

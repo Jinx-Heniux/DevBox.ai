@@ -2127,3 +2127,154 @@ what is your recommendation about "formatter"? what about putting it in a separa
 ````text
 yes, I approve adding the formatter fix and its tests as a second commit on m0-step-lint-tools and sign off on the CI and hook changes
 ````
+
+## #047 — Roles: questions and ideas, §1.4 as roles plus relationships, and the open points decided
+
+- **Started:** 2026-12-27 15:14 CET
+- **Completed:** 2026-12-27 18:26 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** first commit — `docs/specs/product.md` (§1.4: roles table — visitor, signed-in user, admin; relationships table — provider, verified maintainer, instance owner; who the people are), `docs/SPEC.md` (§1.1 bullets), `docs/STATUS.md`; second commit (Turn 4) — `docs/DECISIONS.md` (Q38 confirmed, D-5 and D-17 decided, C-10 resolved), `docs/specs/open-items.md` (D-5 removed, D-15 and C-13 narrowed), `docs/SPEC.md` ([AD] legend, §1.9 non-goal and idea, §9 blockers), `docs/specs/product.md`, `docs/specs/m0-catalog-and-accounts.md` (FR-8 marker), `docs/specs/m1-packaging-self-host.md` (FR-48 new, NFR-30 changed), `docs/specs/data-model.md` (§12.2 `apps` licence-check columns), `docs/specs/traceability.md`, `docs/SECURITY.md` (§3 actors), `docs/changes/001-…/INTENT.md`, `docs/changes/002-…/INTENT.md` and `PLAN.md` (FR-48 in step 14, R1), `docs/changes/003-…/INTENT.md` (D-5, C-10), `docs/STATUS.md`; third commit (Turn 6) — `docs/specs/m1-packaging-self-host.md` (FR-48 stores results in `license_checks`, untrusted GitHub answer checked against the SPDX list; NFR-30 insert-only grant), `docs/specs/data-model.md` (`license_checks` replaces the `apps` columns), `docs/specs/api.md` (§13.2 `license_check` field, provider and admin only), `docs/specs/frontend.md` (§14.1 where the warning shows), `docs/changes/002-…/INTENT.md`, `docs/STATUS.md`; fourth commit (Turn 8) — `docs/DECISIONS.md` (Q37, Q39 – Q41 confirmed), `docs/SPEC.md` ([AD] legend; §1.5, §1.7, §1.8 markers), `docs/specs/m1-packaging-self-host.md`, `docs/specs/product.md`, `docs/specs/open-items.md` (C-13, D-15 narrowed to the EU region and the €150 cap), `docs/changes/001-…/PLAN.md`, `docs/changes/002-…/INTENT.md` and `PLAN.md` (phase 5 gate, R1, `SECURITY.md` row gains the FR-48 GitHub call), `docs/changes/003-…/INTENT.md` (FR-60, FR-67 markers), `docs/STATUS.md`; all four committed on `m0-step-users-roles`, not pushed, no PR
+- **Open threads:** Turn 9 suggestion — define "listing", "community listing", "maintainer-verified listing" and "community-packaged release" in `SPEC.md` §1.3 core concepts, and use "maintainer-verified" rather than "verified listing" ⏸ awaiting owner; D-15 still open for the EU region (before the M1 launch) and the €150 cap (before M2, after costing with Q29) ⏸ awaiting owner; `reviewer` subagent not yet run on the branch — run it before a PR ⏸ deferred; `SECURITY.md` gains the worker's call to the GitHub API (FR-48) when M1 step 14 is built — now on change 002's plan ⏸ deferred
+- **Notes:** Turn 1 was analysis only. Found a wording disagreement inside the spec — `SPEC.md` §1.1 called providers "app developers and maintainers", `docs/specs/product.md` §1.4 "any signed-in user who registers an app" — fixed in Turn 2. Turn 2 changes wording only: every permission in the new tables cites the requirement that already grants it, and [AD]/[P] markers are kept (community-release approval marked [P], D-8). `scripts/check_spec.py` passes; `make check-quick` passes (first run failed with 202 backend errors because local Postgres was not running; passed after `docker compose up -d`). Turn 4: `scripts/check_spec.py` and `make check-quick` pass. Turn 8: [AD] stays only on the EU region (§1.7, PRIV-2) and the €150 cap (§1.7, FR-65); FR-67's marker replaced by a note, since its allowlist is a proposal (C-11), not a delegated answer; `check_spec.py` and `make check-quick` pass. Turn 6: the agent added one detail not discussed — GitHub's detected licence is stored only if it is on the bundled SPDX list, otherwise `undetected` — because the API answer is untrusted input shown to providers and admins; `check_spec.py` and `make check-quick` pass
+
+### Turn 1 — 15:14 CET — questions 1–5 and ideas 1–3 on roles
+
+````text
+In the project's docs/changes/000-founding/INTENT.md file, the following information regarding roles can be found:
+<role>
+Providers — app developers and maintainers — register their applications, showcase them, manage their listings and releases, and offer public demo instances that anyone can try.
+Users search and browse the catalog, try an app through its public demo instance, and deploy private instances of their own, over which they have full control: start, stop, upgrade, configure, delete.
+User — browses, tries demos, deploys and manages private instances.
+Provider — any signed-in user who registers an app. Manages their own apps, releases and public demos. A listing starts as a community listing; it becomes maintainer-verified once the provider proves maintainer rights on its source repository (from M1). A verified maintainer can claim a community listing of their app. Only maintainer-verified apps may publish releases that power public demos (question 38).
+Admin / moderator — reviews reports, takes down apps or instances that break the rules.
+</role>
+Regarding the roles in the current project, I have the following questions and ideas:
+Questions:
+1. In the definition above, providers are described as app developers and maintainers. What do "developer" and "maintainer" refer to here, and what is the difference between them?
+2. What exactly is "maintainer verification"?
+3. What is the workflow/process for providers or developers to register their applications?
+4. How is maintainer verification conducted, and what does the verification process look like?
+5. Do we strictly need this "Provider" role? That is, do we really need an app registration and verification process? I raise this question because DevBox.ai exclusively focuses on open-source projects.
+Ideas:
+- Idea 1: For regular users (User), unregistered/anonymous visitors (guests) should be able to search and browse the app catalog and try apps via public demo instances. Only signed-in users should be allowed to deploy their own private instances.
+- Idea 2: Regular users who are not the developers or maintainers of an app can create private instances from apps registered by providers, as mentioned above. In addition, they can also create private instances directly from open-source repositories (such as GitHub repositories or other public git repos). Furthermore, they could choose to make their private instances publicly accessible for others to try out. In this scenario, we must strictly inspect the open-source licenses (LICENSE) of these projects to ensure that creating or publicly sharing instances is legally compliant and permitted.
+- Idea 3: Can we simplify the system by removing the distinct "User" and "Provider" roles altogether, keeping only "Anonymous (Unauthenticated) Users" and "Signed-in (Authenticated) Users"? Under this model, anonymous users can search, browse apps, and test public demos, while signed-in users would hold all privileges of both regular users and providers.
+Task Instructions:
+1. Please first analyze my current project. Specifically, read and inspect all intent-related documents—namely, all INTENT.md files located within the docs/changes/ directory.
+2. Based on your reading and analysis, first answer Questions 1 through 5 above.
+3. Then, evaluate each of my three ideas, analyze their pros and cons, and provide your recommendations and best practices.
+````
+
+### Turn 2 — 17:47 CET — rewrite §1.4 and §1.1 as roles plus relationships
+
+**Context — the agent's recommendations (Turn 1):**
+- Idea 3: three global roles (visitor, signed-in user, admin); provider, verified maintainer and instance owner as relationships; rewrite `product.md` §1.4 and `SPEC.md` §1.1 ✅ chosen here
+- Idea 1: sign-in when DevBox spends resources or acts for the user — confirm D-5, keep FR-54 anonymous ⏸ deferred
+- Idea 2: "bring your own repo" with `devbox.yaml` as a later proposed change; public sharing of private instances declined for now; SPDX cross-check ⏸ deferred
+
+````text
+rewrite product.md §1.4 and SPEC.md §1.1 as roles plus relationships
+````
+
+### Turn 3 — 18:01 CET — commit without a PR, then recommendations on the open points
+
+**Context — the open points the agent listed (Turn 2):** D-5 (sign-in to start a demo) and the SPDX-vs-detected-licence check awaiting the owner; `SECURITY.md` §3 "anonymous visitor starts demo sessions" vs the D-5 proposal (C-10), left as is; the agent offered to run `reviewer`, commit and open a PR — PR ❌ declined here
+
+````text
+please commit but not open a PR, and then give me your suggestions and recommendations about the still open points
+````
+
+### Turn 4 — 18:12 CET — approved: carry out the recommendations
+
+**Context — the agent's recommendations (Turn 3):** confirm D-5, sign-in to start a demo, with the rule "sign-in when DevBox spends resources or acts for you" ✅ · confirm Q38 on its own, rest of D-15 left open ✅ · align `SECURITY.md` §3 actors with §1.4 (admin added) ✅ · licence cross-check as an M1 requirement (FR-48), a worker job that flags and never blocks ✅ · "bring your own repo" as one line in `SPEC.md` §1.9 ideas, no change folder yet ✅ · public sharing of private instances declined, recorded in `DECISIONS.md` (D-17) ✅ · `reviewer` before any PR ⏸ deferred (no PR requested)
+
+````text
+please go ahead based on your recommendations
+````
+
+### Turn 5 — 18:16 CET — asks which the agent prefers for FR-48's storage and its API and screen detail
+
+**Context — what the agent left open after the second commit (Turn 4):** FR-48 results stored in three new `apps` columns, which widened the worker's grants (NFR-30) — or a separate table only the worker writes to; FR-48's API fields and screens written in prose, to be specified in M1 plan step 14
+
+````text
+about this "The API fields and screens for the warning are described in words only. M1 step 14 will specify them. If you'd prefer a separate table that the worker writes to only, I can change it.", what do you prefer?
+````
+
+### Turn 6 — 18:18 CET — approved: both changes as a third commit
+
+**Context — the agent's recommendation (Turn 5):** FR-48 results in an insert-only `license_checks` table (worker inserts, API selects, no update or delete; history kept; no grant on `apps`) instead of three `apps` columns ✅ · specify now: `license_check` field on `AppDetail` and `GET /me/apps` for the provider and admins only, warning on My apps, the edit page, admin app detail and release approval, UX-8, cross-tenant tests ✅
+
+````text
+yes, make both changes as a third commit
+````
+
+### Turn 7 — 18:23 CET — asks whether to handle the first two open points now or later
+
+**Context — the open points the agent listed after the third commit (Turn 6):**
+- D-15: confirm Q37, Q39 – Q41 and the €150 cap ⏸ asked about here
+- `SECURITY.md`: the worker's new call to the GitHub API (FR-48), planned for M1 step 14 ⏸ asked about here
+- `reviewer` subagent and a security note before any PR ⏸ not asked about
+
+````text
+should I take care the first two "still open" points above now or later? please give me your recommendations
+````
+
+### Turn 8 — 18:26 CET — approved: confirm Q37, Q39 – Q41 and make the fourth commit
+
+**Context — the agent's recommendation (Turn 7):** confirm Q37 (M1 first launch), Q39 (technical self-hosters first), Q40 (pin and scan in M1, signed images and no egress for demos in M2) and Q41 (S1–S6) now ✅ · €150 cap later, before M2, once Q29's hosting provider is costed (C-12) ⏸ deferred · `SECURITY.md` entry for the FR-48 GitHub call later, with M1 step 14, plus a line on change 002's plan now ✅
+
+````text
+yes, confirm them and make the fourth commit
+````
+
+### Turn 9 — 18:29 CET — asks why "community" and "listing" are used, and what they mean
+
+**Context — terms the agent used in its answers (Turns 1–8):** "community listing", "community releases", "verified listing", e.g. Turn 1: "The app is saved as a **draft** and a **community listing**."
+
+````text
+You mentioned above "Community listing", "Community releases", and "Verified listing"—for example, "The app is saved as a draft and a community listing." Why are the words "Community" and "listing" used? For instance, Why use 'listing' instead of 'app'? What is the purpose? What do they specifically refer to? Do they have any special meaning?
+````
+
+## #048 — Glossary of terms, IDs, abbreviations and symbols
+
+- **Started:** 2026-12-27 18:57 CET
+- **Completed:** 2026-12-27 19:22 CET
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `docs/GLOSSARY.md` (new), `docs/SPEC.md` (§0 pointer; S6 notes the cap is still [AD]), `AGENTS.md` ("Where to find things" pointer), `docs/STATUS.md`; reviewer fixes to #047's work — `docs/specs/m1-packaging-self-host.md` (FR-48 also runs on a licence or repository edit, the job carries only the app id, a failed call writes no row; NFR-30 read on three `apps` columns; §8.8 item 7), `docs/specs/data-model.md`, `docs/specs/api.md` (`license_check` also on `GET /admin/releases`), `docs/specs/product.md` (§1.4 verify/claim, unowned listings), `docs/changes/002-…/PLAN.md` (worker grants, licence-check handler, R10, FR-48 tests and cross-tenant row, D-5 decided), `docs/changes/002-…/INTENT.md`, `docs/DECISIONS.md` (D-17 and C-10 rows moved into number order); committed on `m0-step-users-roles` as the fifth commit; `docs/IMPROVE.md` (ledger row: requirement added without updating the change's plan) as a sixth, follow-up commit (Turn 4); not pushed, no PR — the owner pushes and opens it
+- **Open threads:** no glossary check in `scripts/check_spec.py` until a ledger entry calls for one ⏸ deferred; supersedes the #047 Turn 9 suggestion to define listing terms in `SPEC.md` §1.3
+- **Notes:** read `SPEC.md`, every spec file, `SECURITY.md`, `TECH_STACK.md`, `REVIEW.md`, `IMPROVE.md`, the change folders and the prompt-log conventions; ID prefixes collected by grep. Found two families that look alike: risks R1 – R16 (plans) and review findings R-1 – R-10 (`STATUS.md`) — the glossary separates them. Linked from `SPEC.md` §0 at first; the `AGENTS.md` pointer followed in Turn 3 once the owner approved the harness edit. `check_spec.py` and `make check-quick` pass. Turn 3: the turn gate hook (`.claude/hooks/turn_gate.py`) blocked the end of the turn once because the prompt was not logged yet — the agent had started the reviewer before logging; logged at once. `reviewer` on the whole branch: 5 Important, 5 nits. Fixed: (1) change 002 plan still limited the worker to three tables; (2) no FR-48 tests or acceptance item; (3) the worker had no way to read FR-48's inputs under NFR-30 — now a read grant on `apps.id`, `repo_url`, `license`, with the job carrying only the app id; (4) a stale warning after a licence edit — the check now also runs on a `license` or `repo_url` edit; nits 1–5 (§1.4 verify/claim wording and unowned listings, `GET /admin/releases` field, stale plan and intent text, `STATUS.md` date and wording, DECISIONS order, glossary [P] on D-8, S6 cap marker). Not changed: (5) `SECURITY.md` boundary and control for the worker's GitHub call stays deferred to M1 step 14, as the owner approved in #047 Turn 8, and the PR's security note says so; #047's `Completed` (18:26) is earlier than its Turn 9 (18:29) but #047 is closed, so left as is. `check_spec.py` and `make check-quick` pass after the fixes
+
+### Turn 1 — 18:57 CET — create a glossary
+
+**Context:** the agent had just explained "listing", "community listing", "maintainer-verified listing" and "community-packaged release" (#047, Turn 9) and suggested defining them in `SPEC.md` §1.3
+
+````text
+I would like to create a new Markdown file in my project to record the definitions and explanations of terms, words, abbreviations, and any special terminology and symbols  used across all the project's documentation.
+If you think this is a good idea, please help me create this file, give it a reasonable filename, and place it in an appropriate location—for example, inside the docs/ directory.
+Then, please read all the documentation files in the project, collect the relevant terms, words, abbreviations, and special terminology and symbols that you think belong in this file, and save their definitions and explanations in it.
+Some examples: "Community", "listing", "Community listing", "Provider", "D", "FR", "M", "C", "S", "R", "#NNN", "E", "Q", "T", "SEC", "UX" "§", "†".
+````
+
+### Turn 2 — 19:04 CET — asks for the agent's recommendation on the `AGENTS.md` pointer
+
+**Context — the agent's proposal (Turn 1):** a one-line pointer to `docs/GLOSSARY.md` in the `AGENTS.md` "Where to find things" list (a harness edit, `IMPROVE.md` §4), then commit the glossary as a fifth commit on `m0-step-users-roles` ⏸ asked about here
+
+````text
+what is your recommendation about 'adding add a one-line pointer to docs/GLOSSARY.md in the "Where to find things" list in AGENTS.md'?
+````
+
+### Turn 3 — 19:09 CET — approved: add the `AGENTS.md` pointer, commit, and write a PR title and description; the owner pushes and opens the PR
+
+**Context — the agent's recommendation (Turn 2):** pointer in `AGENTS.md` "Where to find things" only ✅ · not in "Read first" ❌ declined · not in "When to update"; a glossary check in `scripts/check_spec.py` only if a ledger entry calls for it ⏸ deferred
+
+````text
+yes, please go ahead, commit and give me a PR title and description. I'll push and open a PR on my own.
+````
+
+### Turn 4 — 19:22 CET — approved: add the ledger row as a follow-up commit
+
+**Context — the agent's `IMPROVE.md` proposal after the review (Turn 3):** one ledger row, "a requirement added to the spec without updating its change's plan (permissions, tests, acceptance)", first occurrence, no rule change ✅
+
+````text
+yes, add the ledger row as a follow-up commit
+````
