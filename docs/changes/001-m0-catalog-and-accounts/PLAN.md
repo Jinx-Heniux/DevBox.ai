@@ -47,7 +47,7 @@ Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. "New" means the file did n
 | `app/routers/health.py`, `catalog.py`, `apps.py`, `me.py`, `auth.py`, `reports.py`, `admin.py` | New | 1 → 4 | §13.1 |
 | `app/schemas/` | New — Pydantic request/response models for every endpoint | 2 → 4 | NFR-6 |
 | `app/services/` | New — owner-scoped data access: `catalog`, `apps`, `reports`, `audit` | 2 → 4 | SEC-8, NFR-1 |
-| `app/auth/` | New — GitHub OAuth (Authlib), PKCE + state, sessions, CSRF token, `current_user` / `require_admin` dependencies, 12-hour admin freshness | 3 | SEC-1, SEC-2, SEC-4, SEC-15, SEC-16 |
+| `app/auth/` | New — GitHub OAuth (with `httpx`, no OAuth library: D-18), PKCE + state bound to the browser (D-20), sessions, CSRF token, `current_user` / `require_admin` dependencies, 12-hour admin freshness | 3 | SEC-1, SEC-2, SEC-4, SEC-15, SEC-16 |
 | `app/audit.py` | New — write audit event + context in the caller's transaction | 2 | SEC-10, FR-13, PRIV-3 |
 | `app/cli.py` | New — `admin grant` / `admin revoke` | 4 | FR-19 |
 | `app/github.py` | New — profile call | 3 | FR-6, SEC-15 |
@@ -76,7 +76,7 @@ Paths follow `TECH_STACK.md` §5 and `SPEC.md` §2.3. "New" means the file did n
 | File | When |
 |---|---|
 | `docs/STATUS.md` | End of every step |
-| `docs/TECH_STACK.md` | When each Proposed dependency is installed (Authlib, `markdown-it`, gitleaks, `@axe-core/playwright`, stylelint, `openapi-typescript`, `openapi-fetch`); fix §6's pointer to `SPEC.md` §4 (the API is now §13) |
+| `docs/TECH_STACK.md` | When each Proposed dependency is installed (Authlib, declined in step 7a by D-18; `markdown-it`, gitleaks, `@axe-core/playwright`, stylelint, `openapi-typescript`, `openapi-fetch`); fix §6's pointer to `SPEC.md` §4 (the API is now §13) |
 | `docs/SECURITY.md` | Phase 2 (DB roles); phase 3 (test-only fake OAuth, see risk R4) |
 | `docs/SPEC.md` | Only if a requirement turns out wrong or silent — after asking the owner |
 | `docs/PROMPT_LOG.md` | Every prompt |
@@ -108,9 +108,12 @@ Phases run in sequence. The preconditions (step 1: `uv` installed, a development
 
 ### Phase 3 — Accounts and provider listings (steps 7–8)
 
+Step 7 was split into 7a (backend) and 7b (frontend) on 2026-12-28 (#049, risk R15), one pull request each.
+
 | Step | PR | Contents |
 |---|---|---|
-| 7 † | Sign-in | `sessions`, `oauth_states`; GitHub OAuth with no scopes, state + PKCE, `next` limited to relative SPA paths; session cookie, rotation and expiry; CSRF token + `Origin` check; Postgres rate limiting; `GET /me`, `POST /auth/logout`; `user.sign_in` / `user.sign_out` audit events; Pinia session store; sidebar Provider group; initials avatars. Includes the test-only fake GitHub (SEC-17, risk R4) |
+| 7a † | Sign-in, backend | `sessions`, `oauth_states` (migration 0004); GitHub OAuth with no scopes, state + PKCE, `next` limited to relative SPA paths, failed sign-in back to `next` with `sign_in=failed` (D-19); session cookie, rotation and expiry; CSRF token + `Origin` check in one `require_writer` dependency, with a test that every write route uses it; Postgres rate limiting; `GET /me`, `POST /auth/logout`; `user.sign_in` / `user.sign_out` audit events; `GET /apps/{slug}` sees the signed-in viewer (FR-5). GitHub calls with `httpx`, no OAuth library (D-18). Includes the test-only fake GitHub for pytest and the production refusal (SEC-17, risk R4) |
+| 7b † | Sign-in, frontend | Pinia session store; sidebar sign-in button, Provider group and initials avatar; sign-out; "Sign-in did not complete" notice (D-19); the e2e fake GitHub server under `frontend/e2e/` and E5 |
 | 8 † | Provider flows | `POST/PATCH/DELETE /apps`, publish and unpublish, `GET /me/apps`; slug rules and reserved list; field limits; status machine; audit events with description hashes; My apps, Register and Edit pages with UX-4 forms and UX-5 confirm dialogs (the Home page's "Register an app" link, FR-21, then resolves to the form instead of Not found); cross-tenant tests for every endpoint |
 
 **Exit:** acceptance items §7.4 (3)–(5).

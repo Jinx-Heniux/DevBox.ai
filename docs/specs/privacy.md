@@ -8,7 +8,7 @@
 
 | ID | Requirement | From |
 |---|---|---|
-| PRIV-1 | Personal data collected: GitHub numeric id, handle, display name; session IP and user agent; audit-event IP. Nothing else. Email is not requested (no OAuth scopes). | M0 |
+| PRIV-1 | Personal data collected: GitHub numeric id, handle, display name, avatar URL (stored, never rendered: FR-6, PRIV-4); session IP and user agent; audit-event IP; a SHA-256 hash of the client IP in rate-limit counters, deleted within 2 hours (SEC-5, D-21). Nothing else. Email is not requested (no OAuth scopes). | M0 |
 | PRIV-2 | All DevBox-run infrastructure storing personal data — portal, database, backups, logs, demo cluster — runs in an EU region. [AD] | M1 (first public deployment) |
 | PRIV-3 | Audit events stay append-only and contain no direct personal data; IP, user agent and the actor's handle at the time live in `audit_event_context`, which is deleted after the retention period and when the actor's account is deleted. | M0 (schema), M1 (deletion) |
 | PRIV-4 | The portal makes no requests to third parties from a visitor's browser: fonts, icons and avatars are served from the portal's own origin, and there is no analytics. | M0 |

@@ -41,6 +41,11 @@ class ListingKind(StrEnum):
     MAINTAINER_VERIFIED = "maintainer_verified"
 
 
+class OAuthPurpose(StrEnum):
+    SIGN_IN = "sign_in"
+    VERIFY = "verify"  # maintainer verification, M1 (FR-42)
+
+
 class ActorKind(StrEnum):
     USER = "user"
     ADMIN = "admin"
@@ -84,6 +89,51 @@ class User(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     last_sign_in_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     deleted_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Session(Base):
+    """A signed-in browser (SEC-2). Owned by ``user_id``; only ``app.services`` queries it.
+
+    The session id itself is never stored: only its SHA-256 hash, so a leaked table cannot be
+    replayed as cookies.
+    """
+
+    __tablename__ = "sessions"
+    __table_args__ = (
+        Index("ix_sessions_user_id", "user_id"),
+        Index("ix_sessions_expires_at", "expires_at"),
+    )
+
+    id_hash: Mapped[str] = mapped_column(Text, primary_key=True)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE")
+    )
+    csrf_token: Mapped[str] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    last_seen_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    ip: Mapped[str | None] = mapped_column(INET)
+    user_agent: Mapped[str | None] = mapped_column(Text)
+
+
+class OAuthState(Base):
+    """A sign-in in progress (SEC-4): single-use, expires after 10 minutes."""
+
+    __tablename__ = "oauth_states"
+    __table_args__ = (
+        CheckConstraint(_in("purpose", OAuthPurpose), name="purpose"),
+        Index("ix_oauth_states_expires_at", "expires_at"),
+    )
+
+    state_hash: Mapped[str] = mapped_column(Text, primary_key=True)
+    purpose: Mapped[OAuthPurpose] = mapped_column(Text)
+    pkce_verifier: Mapped[str] = mapped_column(Text)
+    redirect_to: Mapped[str] = mapped_column(Text)
+    # The app being verified (M1, FR-42); null for sign-in.
+    app_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("apps.id", ondelete="CASCADE")
+    )
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
 
 
 class Category(Base):
@@ -193,7 +243,7 @@ class AuditEventContext(Base):
 
 
 class RateLimitBucket(Base):
-    """Fixed-window counters shared by every API process (SEC-5). Used from step 7."""
+    """Fixed-window counters shared by every API process (SEC-5)."""
 
     __tablename__ = "rate_limit_buckets"
 

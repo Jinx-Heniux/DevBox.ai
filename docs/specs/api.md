@@ -16,10 +16,10 @@ All routes under `/api/v1`. Errors: 422 with FastAPI's default body; otherwise `
 | `GET /categories` | anyone | `[{ id, title, blurb, app_count }]` — `app_count` counts published apps only (FR-14) |
 | `GET /apps?q=&category=&tag=&sort=&page=&page_size=` | anyone | `{ items: [AppSummary], total, page, page_size }`, published only |
 | `GET /apps/{slug}` | anyone | `AppDetail`; 404 unless published, or caller is provider or admin |
-| `GET /auth/github/login?next=` | anyone | Redirect to GitHub (SEC-4) |
-| `GET /auth/github/callback` | anyone | Complete sign-in, set cookie, redirect to `next` |
-| `POST /auth/logout` | signed in | End session |
-| `GET /me` | signed in | Current user, roles, CSRF token |
+| `GET /auth/github/login?next=` | anyone | Redirect to GitHub and set the state binding cookie (SEC-4, D-20); 503 when the server has no GitHub OAuth credentials |
+| `GET /auth/github/callback` | anyone | Complete sign-in, set cookie, redirect to `next`; if sign-in does not complete, no session cookie and a redirect with `sign_in=failed` (D-19): to `next` when the state was known (expired, cancelled on GitHub, GitHub error), to `/` when it was missing, unknown, or not bound to this browser (D-20) |
+| `POST /auth/logout` | signed in | End session → 204 |
+| `GET /me` | signed in | `{ handle, display_name, is_admin, csrf_token }`; 401 when signed out |
 | `GET /me/apps` | signed in | Own apps, all statuses |
 | `POST /apps` | signed in | Create draft → 201 |
 | `PATCH /apps/{slug}` | provider | Update fields |

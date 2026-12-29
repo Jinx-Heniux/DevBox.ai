@@ -106,6 +106,7 @@ Plain business English, short labels, no jargon, no exclamation marks. Actions a
 | Categories page | Heading: Categories · Each item: *title*, *blurb*, *n* apps |
 | Empty search | No apps match these filters. · Clear filters |
 | Sign in | Sign in with GitHub |
+| Sign-in failed | Sign-in did not complete. Try again. · Button: Sign in with GitHub (D-19) |
 | Register | Register an app |
 | Draft notice | This app is a draft. Only you can see it. |
 | Community notice | Community listing. Added by @handle, who has not shown they maintain this app. |

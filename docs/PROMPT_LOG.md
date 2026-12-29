@@ -2278,3 +2278,93 @@ yes, please go ahead, commit and give me a PR title and description. I'll push a
 ````text
 yes, add the ledger row as a follow-up commit
 ````
+
+## #049 — STATUS.md fixes, then M0 step 7 (sign-in)
+
+- **Started:** 2026-12-28 12:55 CET
+- **Completed:** —
+- **Agent:** Claude Code (Opus 5.6)
+- **Artifacts:** `docs/STATUS.md` (PR numbers for merged #037, #044, #046 – #048; step 7a); step 7a, sign-in backend — `backend/app/auth/` (new: `tokens.py`, `cookies.py` with the state binding cookie, `dependencies.py`), `backend/app/github.py` (new), `backend/app/services/accounts.py`, `oauth_states.py`, `rate_limits.py` (new), `backend/app/routers/auth.py`, `me.py` (new), `backend/app/schemas/auth.py` (new), `backend/app/routers/catalog.py` (signed-in viewer), `backend/app/config.py` (portal origin, GitHub settings, SEC-17 production guard), `backend/app/db/models.py`, `backend/migrations/versions/20261228_0004_sessions_and_oauth_states.py` (new), `backend/app/main.py`, `backend/pyproject.toml` + `uv.lock` (httpx to runtime), `backend/tests/` (new: `fake_github.py`, `auth_helpers.py`, `test_sign_in_api.py`, `test_sessions_api.py`, `test_rate_limits.py`, `test_tokens.py`, `test_write_routes.py`; edited: `conftest.py`, `test_config.py`, `test_security_headers.py`, `test_spa.py`, `test_scoping_rule.py`, `test_schema_and_roles.py`), `frontend/src/api/schema.d.ts` (regenerated), `Makefile` (coverage gate adds `app/auth`), `.env.example` (`PORTAL_ORIGIN`, GitHub base URLs), `docs/DECISIONS.md` (D-18 – D-21), `docs/specs/security-requirements.md` (SEC-4 browser binding, D-20), `docs/specs/privacy.md` (PRIV-1, D-21), `docs/TECH_STACK.md`, `docs/SECURITY.md` (boundary 6, T1, T3), `docs/specs/api.md` (§13.1), `docs/specs/visual-design.md` (§6.4 sign-in failed copy), `docs/changes/001-…/PLAN.md` (step 7 split into 7a and 7b), `docs/changes/001-…/INTENT.md`; committed on `m0-step-7-sign-in` as one commit (Turn 6); then the `IMPROVE.md` step (Turn 7): `docs/IMPROVE.md` (ledger: two rows raised to count 2, two new rows), `.claude/hooks/turn_gate.py` (warn when the newest turn time is later than the clock) and `.claude/hooks/test_hooks.py` (4 cases), `docs/REVIEW.md` (OAuth `state` binding check; change-folder check, including planned tests), `AGENTS.md` (coverage on `services/` and `auth/`), committed as a second commit, with Turns 8 and 9 of this log amended into it (Turn 9); not pushed, no PR
+- **Open threads:** step 7b (frontend: session store, sidebar sign-in, Provider group, initials avatar, failed-sign-in notice, e2e fake GitHub, E5) ⏸ next; client IP behind a reverse proxy and IPv6 /64 counting for rate limits (proxy headers not trusted yet; recorded as a known limit in `SECURITY.md` T1; decide before the first deployment, M1) ⏸ deferred; 7a PR title and description given in the reply (Turn 8); the owner pushes and opens the PR ⏸ owner
+- **Notes:** branch `m0-step-7-sign-in` created from `main` at `1c99d28`; local Postgres started (`docker compose up -d`). Before coding, asked the owner three questions where the spec was silent (Turn 2). The SEC-8 import-rule test caught `routers/auth.py` importing `OAuthPurpose` from `app.db.models`; the check moved into the service. FastAPI drops headers set on the injected `Response` when a dependency raises, so a stale cookie was not cleared on a 401; `require_viewer` now sends the clearing `Set-Cookie` itself. This FastAPI version wraps included routers, so the write-route guard test sends every write operation from the OpenAPI schema without a CSRF token instead of walking `app.routes`. First run: `make check-quick` passed (Vitest 109, pytest 305) and `make test-e2e` 47 passed. `reviewer` on the branch: 2 Important, 5 nits. Fixed: (1) login CSRF, the OAuth state was not bound to the browser (owner chose the binding cookie, D-20, Turn 3); (2) no test that an audit failure rolls back sign-in and sign-out (PLAN R6), now one each; nits: `api.md` callback wording for an unknown state, Authlib still named in PLAN §1.2 and §1.4, INTENT "Changed: none", concurrent first sign-ins now an atomic upsert instead of a 500, PRIV-1 amended (D-21, Turn 3). Proxy/IPv6 rate-limit limit recorded in `SECURITY.md` T1, not fixed. The agent typed Turn 2's and Turn 3's times by hand (13:02, 13:58) instead of taking them from `date`, which said 13:53 when Turn 3 was logged; both corrected to what is known, the second occurrence of that ledger row. Turn 9 was sent as `[off]` but asked for a commit amend, so it is logged ("Work always gets logged"). Turn 4: the 2026-12-28 14:16 prompt to save the open review points and the harness proposals was never logged; the session stopped on an API budget error (not a hook) just after its edit. The owner cancels it; its five edits (`IMPROVE.md` ledger, `open-items.md` §15.2, `STATUS.md` "Waiting for the owner") were shown, and in Turn 5 the owner had all five removed: `IMPROVE.md` and `open-items.md` are back to their committed text, and the `STATUS.md` section is gone (its other #049 edits stay). The rate-limit gap stays in `SECURITY.md` T1 and in Open threads; the four ledger rows are not recorded. After the fixes: `make check-quick` passes (Vitest 109, pytest 312, coverage on `services/` + `auth/` 98 %), `make test-e2e` 47 passed
+
+### Turn 1 — 12:55 CET — fix STATUS.md, then begin step 7 on one branch
+
+**Context — the agent's suggested next steps:**
+- `STATUS.md` fix: #044 and #046 marked "on branch" though merged (PRs #13, #15); #047 and #048 merged in PR #16 ✅
+- M0 step 7, sign-in (`docs/changes/001-m0-catalog-and-accounts/PLAN.md` phase 3): `sessions`, `oauth_states`, GitHub OAuth with state + PKCE, session cookie, CSRF, rate limiting, `GET /me`, `POST /auth/logout`, audit events, Pinia session store, fake GitHub for tests (SEC-17) ✅
+
+````text
+ok, please start with the fix to STATUS.md and then begin step 7 both on the same branch " m0-step-7-sign-in"
+````
+
+### Turn 2 — between 12:55 and 13:30 CET (not recorded from `date`) — answers three questions where the spec was silent
+
+**Context — the agent's questions (asked through the question dialog):**
+- OAuth library: httpx only, Authlib declined (D-18) ✅ · Authlib + httpx, the Proposed default ❌ declined
+- Failed sign-in: back to `next` with `?sign_in=failed` and an inline notice "Sign-in did not complete. Try again." (D-19) ✅ · a dedicated `/sign-in` error page ❌ declined
+- Packaging: two PRs, 7a backend then 7b frontend, both on `m0-step-7-sign-in` ✅ · one PR for all of step 7 ❌ declined
+
+Answers: "httpx only (Recommended)" · "Back to page + notice (Recommended)" · "Two PRs (Recommended)"
+
+### Turn 3 — by 13:53 CET (logged at 13:53 from `date`) — answers two questions raised by the review
+
+**Context — the agent's questions after the `reviewer` report:**
+- Login CSRF: bind the OAuth state to the browser with a 10-minute `HttpOnly`, `SameSite=Lax` cookie the callback must match (D-20) ✅ · leave it and record an accepted risk ❌ declined
+- PRIV-1: list the avatar URL and the hashed client IP in rate-limit counters, deleted within 2 hours (D-21) ✅ · list the avatar only and find a per-IP count that stores nothing derived from the IP ❌ declined
+
+Answers: "Binding cookie (Recommended)" · "Amend PRIV-1 (Recommended)"
+
+### Turn 4 — 2026-12-29 12:24 CET — a lost prompt: show what it changed, so it can be cancelled
+
+**Context:** on 2026-12-28 at 14:16 CET the owner sent a prompt that never reached this log: the session stopped on an API budget error just before the agent could log it. That prompt asked the agent to save the reviewer's still-open points and the harness changes it proposed after the `IMPROVE.md` step to a documentation file, so a new session could pick up the work. The agent's single edit for it (taken from the session transcript) made five changes: in `docs/IMPROVE.md`, two ledger rows updated (hand-typed log times; requirement or decision without the change folder) and two added (login CSRF; audit-rollback test), all marked "proposed (#049), awaiting owner approval"; in `docs/specs/open-items.md` §15.2, the "Client IP for rate limits" bullet; in `docs/STATUS.md`, the "Waiting for the owner (#049, 2026-12-28)" section. The owner now cancels that prompt
+
+````text
+After Turn 3 (by 13:53 CET, 2026-12-28), I also asked you with the following prompt:
+<prompt>
+Please first save the content from the "still open" points in "What the reviewer found" and the "Proposed harness changes from the IMPROVE.md step" into an appropriate documentation file in the project.
+If there is no suitable document in the project to save this information, please create a new Markdown document in an appropriate location to store it, and give it a reasonable file name.
+This way, after restarting Claude Code or starting a new session, you can continue the unfinished work.
+</prompt>
+For some reason, this prompt wasn't able to be recorded in the docs/PROMPT_LOG.md file as Turn 4.
+Please analyze this prompt and check and show me the changes related to this prompt.
+Actually, this prompt is wrong, I don't need the changes related to this prompt. I want to cancel this prompt, I want to remove the changes related to this prompt. So please show me first the changes.
+````
+
+### Turn 5 — 12:30 CET — approved: remove all five changes from the cancelled prompt
+
+**Context — the agent's question (Turn 4):** remove all five edits (four `IMPROVE.md` ledger rows, the `open-items.md` §15.2 bullet, the `STATUS.md` "Waiting for the owner" section) ✅ · keep the ledger rows without the "proposed" wording ❌ declined
+
+````text
+yes, remove all five changes
+````
+
+### Turn 6 — 12:32 CET — commit, then name the next step
+
+````text
+please commit first and then tell me what the next step is
+````
+
+### Turn 7 — 12:43 CET — approved: do the `IMPROVE.md` step as recommended, as a follow-up commit
+
+**Context — the agent's recommendation (given in an off-record turn):** do the step rather than skip it; record the four mistakes in the `IMPROVE.md` ledger only, not in `STATUS.md` or `open-items.md` ✅; fixes, strongest first ✅ — (1) hand-typed log times, count 2: a warn-only check in `turn_gate.py` with a test; (2) login CSRF, security: a `REVIEW.md` check that every OAuth/OIDC flow binds `state` to the browser, with a cross-browser test; (3) requirement or decision without the change folder, count 2: a `REVIEW.md` check that every requirement ID and D-n the branch adds is in `PLAN.md` and `INTENT.md`; (4) missing audit-rollback test: a ledger row, its fix folded into check (3) as "the plan's tests exist" rather than a separate check; plus the `AGENTS.md` coverage wording (`services/` and `auth/`) ✅; one follow-up commit on `m0-step-7-sign-in`, then the PR description ✅ · skip the step for this PR ❌ declined
+
+````text
+I approve and please go ahead with your recommendation.
+````
+
+### Turn 8 — 12:54 CET — approved: write the 7a PR title and description; the owner pushes and opens the PR
+
+**Context — the agent's offer (Turn 7):** a PR title and description for the two 7a commits (`9ee9f86`, `9ef45f7`) on `m0-step-7-sign-in`, with a security note: sign-in and session controls (T1, T3), the login CSRF fix (D-20), the known proxy rate-limit gap, the new turn-gate check ✅
+
+````text
+yes, please go ahead. I'll push and open a PR on my own.
+````
+
+### Turn 9 — 13:04 CET — amend this log into the last commit so the PR carries it (sent `[off]`, logged because it changes a commit)
+
+**Context — the agent's offer (Turn 8):** amend the uncommitted Turn 8 log edit into `9ef45f7` before the owner pushes, which changes that commit's hash ✅
+
+````text
+[off] I want the prompt log edit for this turn to be in this PR, please amend it
+````

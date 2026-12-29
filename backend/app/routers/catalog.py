@@ -9,6 +9,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.auth.dependencies import OptionalViewer
 from app.db.session import get_session
 from app.schemas.catalog import AppDetail, AppPage, Category, SortOrder
 from app.services import catalog
@@ -48,12 +49,9 @@ async def list_apps(
 
 
 @router.get("/apps/{slug}", responses={404: {"description": "No such app, or not visible"}})
-async def get_app(session: Session, slug: str) -> AppDetail:
-    """One app (FR-5). Non-published apps are 404 to everyone but their provider and admins.
-
-    Sign-in arrives in M0 step 7; until then every caller is anonymous.
-    """
-    app = await catalog.get_app(session, slug, viewer=None)
+async def get_app(session: Session, slug: str, viewer: OptionalViewer) -> AppDetail:
+    """One app (FR-5). Non-published apps are 404 to everyone but their provider and admins."""
+    app = await catalog.get_app(session, slug, viewer=viewer)
     if app is None:
         raise HTTPException(status_code=404, detail="App not found")
     return app

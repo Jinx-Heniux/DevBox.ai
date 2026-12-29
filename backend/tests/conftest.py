@@ -20,10 +20,14 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.engine import make_url
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 
+from app.auth.dependencies import get_github
 from app.config import REPO_ROOT, Environment, Settings
 from app.db.session import create_engine, get_session
+from app.github import GitHubClient
 from app.logging import JsonFormatter
 from app.main import create_app
+from tests import fake_github
+from tests.fake_github import FakeGitHub
 
 BACKEND = REPO_ROOT / "backend"
 
@@ -82,9 +86,44 @@ def anyio_backend() -> str:
     return "asyncio"
 
 
+PORTAL_ORIGIN = "http://testserver"
+
+
+def make_settings(**overrides: object) -> Settings:
+    """Settings for tests: the test database and the fake GitHub, never values from .env."""
+    values: dict[str, object] = {
+        "environment": Environment.TEST,
+        "database_url": TEST_DATABASE_URL,
+        "portal_origin": PORTAL_ORIGIN,
+        "github_client_id": fake_github.CLIENT_ID,
+        "github_client_secret": fake_github.CLIENT_SECRET,
+        "github_oauth_url": fake_github.OAUTH_URL,
+        "github_api_url": fake_github.API_URL,
+    }
+    values.update(overrides)
+    return Settings(**values)  # type: ignore[arg-type]  # pydantic-settings validates the dict
+
+
+def production_settings(**overrides: object) -> Settings:
+    """Valid production settings: real GitHub URLs and an https portal (SEC-2, SEC-17)."""
+    values: dict[str, object] = {
+        "environment": Environment.PRODUCTION,
+        "portal_origin": "https://devbox.example",
+        "github_oauth_url": "https://github.com",
+        "github_api_url": "https://api.github.com",
+    }
+    values.update(overrides)
+    return make_settings(**values)
+
+
 @pytest.fixture
 def settings() -> Settings:
-    return Settings(environment=Environment.TEST, database_url=TEST_DATABASE_URL)
+    return make_settings()
+
+
+@pytest.fixture
+def github() -> FakeGitHub:
+    return FakeGitHub()
 
 
 @pytest.fixture
@@ -109,15 +148,22 @@ async def db_session() -> AsyncIterator[AsyncSession]:
     await engine.dispose()
 
 
-@pytest.fixture
-def app(settings: Settings, db_session: AsyncSession) -> FastAPI:
+def make_test_app(settings: Settings, db_session: AsyncSession, github: FakeGitHub) -> FastAPI:
+    """The real app, on the test transaction and the fake GitHub (SEC-17)."""
     application = create_app(settings)
+    client = GitHubClient(settings, transport=github.transport)
 
     async def _session() -> AsyncIterator[AsyncSession]:
         yield db_session
 
     application.dependency_overrides[get_session] = _session
+    application.dependency_overrides[get_github] = lambda: client
     return application
+
+
+@pytest.fixture
+def app(settings: Settings, db_session: AsyncSession, github: FakeGitHub) -> FastAPI:
+    return make_test_app(settings, db_session, github)
 
 
 @pytest.fixture

@@ -4,9 +4,8 @@ import pytest
 from httpx import ASGITransport, AsyncClient
 
 import app.main
-from app.config import Environment, Settings
 from app.main import create_app
-from tests.conftest import TEST_DATABASE_URL
+from tests.conftest import production_settings
 
 pytestmark = pytest.mark.anyio
 
@@ -49,7 +48,7 @@ async def test_no_hsts_in_tests_or_development(client: AsyncClient) -> None:
 
 async def test_hsts_in_production(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(app.main, "configure_logging", lambda level: None)
-    settings = Settings(environment=Environment.PRODUCTION, database_url=TEST_DATABASE_URL)
+    settings = production_settings()
     application = create_app(settings)
     async with AsyncClient(transport=ASGITransport(app=application), base_url="http://t") as c:
         response = await c.get("/api/v1/health")

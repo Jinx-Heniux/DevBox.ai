@@ -16,6 +16,9 @@ Stop               Blocks the agent from stopping, once, when
                    - code changed during the turn and `make check-quick` fails; the tail of its
                      output goes back to the agent. Docs-only changes skip the check. When Docker
                      or the local Postgres is not running, it warns and lets the agent stop.
+                   It also warns, without blocking, when the newest turn heading in the prompt
+                   log names a time later than the clock: a time typed by hand instead of taken
+                   from `date` (IMPROVE.md ledger, seen in #044 and #049).
                    Claude Code sets stop_hook_active once a stop hook has blocked; the gate then
                    lets the agent stop, so it can never loop.
 """
@@ -23,9 +26,11 @@ Stop               Blocks the agent from stopping, once, when
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
+from datetime import datetime
 from pathlib import Path
 from typing import Any
 
@@ -44,6 +49,16 @@ AGENT_MESSAGE_PREFIXES = (
     '<agent-message from="',
     "<task-notification>\n<task-id>",
 )
+# A turn heading as the log template writes it: "### Turn 5 — 12:30 CET — …", optionally with the
+# date ("### Turn 4 — 2026-12-29 12:24 CET — …"). Headings that give a range ("between …") or
+# a bound ("by …") are not matched, so they are not checked.
+TURN_HEADING = re.compile(
+    r"^### Turn \d+ — (?:(\d{4}-\d{2}-\d{2}) )?(\d{2}):(\d{2})\b", re.MULTILINE
+)
+MINUTES_PER_DAY = 24 * 60
+# A time-only heading up to this far ahead of the clock counts as in the future; further ahead, it
+# is read as yesterday's (a turn logged just before midnight).
+FUTURE_WINDOW_MINUTES = 12 * 60
 
 
 def run(args: list[str], root: Path, timeout: int = 30) -> subprocess.CompletedProcess[str]:
@@ -154,6 +169,33 @@ def check_quick(root: Path) -> tuple[str | None, str | None]:
     return f"make check-quick failed. Fix it, then finish the turn. Last lines:\n{tail}", None
 
 
+def newest_turn_is_in_the_future(log_text: str, now: datetime) -> bool:
+    """True when the last turn heading in the log names a time later than `now`."""
+    headings = TURN_HEADING.findall(log_text)
+    if not headings:
+        return False
+    day, hour, minute = headings[-1]
+    if day:
+        return datetime.fromisoformat(f"{day} {hour}:{minute}") > now.replace(
+            second=0, microsecond=0
+        )
+    ahead = (int(hour) * 60 + int(minute) - (now.hour * 60 + now.minute)) % MINUTES_PER_DAY
+    return 0 < ahead < FUTURE_WINDOW_MINUTES
+
+
+def log_time_warning(root: Path) -> str | None:
+    try:
+        log_text = (root / PROMPT_LOG).read_text()
+    except OSError:
+        return None
+    if not newest_turn_is_in_the_future(log_text, datetime.now()):
+        return None
+    return (
+        f"Turn gate: the newest turn in {PROMPT_LOG} names a time later than now. "
+        "Take turn times from `date`, not by hand (AGENTS.md)."
+    )
+
+
 def on_stop(event: dict[str, Any], root: Path) -> None:
     if event.get("stop_hook_active"):
         return
@@ -169,16 +211,19 @@ def on_stop(event: dict[str, Any], root: Path) -> None:
             f"This prompt is not in {PROMPT_LOG} yet. Log it before you finish the turn "
             '(AGENTS.md, "Always: log the prompt").'
         )
-    warning = None
+    warnings: list[str] = []
+    if now["log"] != start["log"] and (time_warning := log_time_warning(root)):
+        warnings.append(time_warning)
     if now["code"] and now["code"] != start["code"]:
-        failure, warning = check_quick(root)
+        failure, check_warning = check_quick(root)
         if failure:
             problems.append(failure)
+        if check_warning:
+            warnings.append(check_warning)
     if problems:
-        notes = [*problems, warning] if warning else problems
-        print(json.dumps({"decision": "block", "reason": "\n\n".join(notes)}))
-    elif warning:
-        print(json.dumps({"systemMessage": warning}))
+        print(json.dumps({"decision": "block", "reason": "\n\n".join(problems + warnings)}))
+    elif warnings:
+        print(json.dumps({"systemMessage": "\n\n".join(warnings)}))
 
 
 def main() -> None:

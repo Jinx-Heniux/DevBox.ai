@@ -69,12 +69,12 @@ secrets:
 coverage-unit:
 	cd frontend && npm run test:coverage -- --allowOnly=false
 
-## Backend tests with coverage ≥ 85 % on app/services (NFR-9; app/auth joins when it exists).
+## Backend tests with coverage ≥ 85 % on app/services and app/auth (NFR-9).
 ## The tests include alembic check and the upgrade → downgrade -1 → upgrade round trip (NFR-7,
 ## tests/test_db_harness.py).
 coverage-backend:
 	cd backend && uv run --locked pytest --cov --cov-report=term-missing:skip-covered \
-		&& uv run --locked coverage report --include='app/services/*' --fail-under=85
+		&& uv run --locked coverage report --include='app/services/*,app/auth/*' --fail-under=85
 
 ## Generated API client matches the backend OpenAPI schema (NFR-6)
 api-check:
