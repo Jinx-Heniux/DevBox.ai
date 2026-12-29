@@ -12,10 +12,11 @@ from fastapi import FastAPI
 
 from app.config import Environment, Settings, get_settings
 from app.db.session import create_engine, create_sessionmaker
+from app.github import GitHubClient
 from app.logging import configure_logging, limit_url_logging
 from app.middleware.request_context import RequestContextMiddleware
 from app.middleware.security_headers import SecurityHeadersMiddleware
-from app.routers import catalog, health
+from app.routers import auth, catalog, health, me
 from app.spa import SpaStaticFiles
 
 API_PREFIX = "/api/v1"
@@ -29,10 +30,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     limit_url_logging()  # always, so tests exercise it too (SEC-11)
 
     engine = create_engine(str(settings.database_url), settings.database_role or None)
+    github = GitHubClient(settings)
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         yield
+        await github.aclose()
         await engine.dispose()
 
     # OpenAPI docs only outside production (FR-15).
@@ -48,9 +51,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     app.state.settings = settings
     app.state.engine = engine
     app.state.sessionmaker = create_sessionmaker(engine)
+    app.state.github = github
 
     app.include_router(health.router, prefix=API_PREFIX)
     app.include_router(catalog.router, prefix=API_PREFIX)
+    app.include_router(auth.router, prefix=API_PREFIX)
+    app.include_router(me.router, prefix=API_PREFIX)
     if settings.frontend_dist is not None:
         # Mounted after the API routes, so it only sees paths they do not match.
         app.mount("/", SpaStaticFiles(settings.frontend_dist), name="spa")

@@ -32,12 +32,70 @@ export interface paths {
     /**
      * Get App
      * @description One app (FR-5). Non-published apps are 404 to everyone but their provider and admins.
-     *
-     *     Sign-in arrives in M0 step 7; until then every caller is anonymous.
      */
     get: operations['get_app_api_v1_apps__slug__get'];
     put?: never;
     post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/github/callback': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Github Callback
+     * @description Finish sign-in: check the state, read the GitHub profile, start a session (FR-6).
+     */
+    get: operations['github_callback_api_v1_auth_github_callback_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/github/login': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Github Login
+     * @description Send the browser to GitHub, asking for no scopes, with a fresh state and PKCE (SEC-4).
+     */
+    get: operations['github_login_api_v1_auth_github_login_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/auth/logout': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    get?: never;
+    put?: never;
+    /**
+     * Logout
+     * @description End this browser's session and clear its cookie (FR-7).
+     */
+    post: operations['logout_api_v1_auth_logout_post'];
     delete?: never;
     options?: never;
     head?: never;
@@ -76,6 +134,26 @@ export interface paths {
      * @description Liveness check (SPEC.md §13.1). Does not touch the database.
      */
     get: operations['health_api_v1_health_get'];
+    put?: never;
+    post?: never;
+    delete?: never;
+    options?: never;
+    head?: never;
+    patch?: never;
+    trace?: never;
+  };
+  '/api/v1/me': {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    /**
+     * Get Me
+     * @description Who is signed in, whether they are an admin, and their CSRF token (SEC-3).
+     */
+    get: operations['get_me_api_v1_me_get'];
     put?: never;
     post?: never;
     delete?: never;
@@ -202,6 +280,20 @@ export interface components {
        */
       status: 'ok';
     };
+    /**
+     * Me
+     * @description ``GET /me``: who is signed in, their role, and the CSRF token for writes (SEC-3).
+     */
+    Me: {
+      /** Csrf Token */
+      csrf_token: string;
+      /** Display Name */
+      display_name: string | null;
+      /** Handle */
+      handle: string;
+      /** Is Admin */
+      is_admin: boolean;
+    };
     /** ValidationError */
     ValidationError: {
       /** Context */
@@ -300,6 +392,90 @@ export interface operations {
       };
     };
   };
+  github_callback_api_v1_auth_github_callback_get: {
+    parameters: {
+      query?: {
+        code?: string | null;
+        state?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      302: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+    };
+  };
+  github_login_api_v1_auth_github_login_get: {
+    parameters: {
+      query?: {
+        next?: string | null;
+      };
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      302: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+      /** @description Validation Error */
+      422: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['HTTPValidationError'];
+        };
+      };
+      /** @description GitHub sign-in is not configured */
+      503: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
+  logout_api_v1_auth_logout_post: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      204: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
+      };
+    };
+  };
   list_categories_api_v1_categories_get: {
     parameters: {
       query?: never;
@@ -337,6 +513,33 @@ export interface operations {
         content: {
           'application/json': components['schemas']['Health'];
         };
+      };
+    };
+  };
+  get_me_api_v1_me_get: {
+    parameters: {
+      query?: never;
+      header?: never;
+      path?: never;
+      cookie?: never;
+    };
+    requestBody?: never;
+    responses: {
+      /** @description Successful Response */
+      200: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content: {
+          'application/json': components['schemas']['Me'];
+        };
+      };
+      /** @description Not signed in */
+      401: {
+        headers: {
+          [name: string]: unknown;
+        };
+        content?: never;
       };
     };
   };

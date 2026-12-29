@@ -75,6 +75,9 @@ async def test_owner_role_is_not_restricted(owner_session: AsyncSession) -> None
         "DELETE FROM users",
         "CREATE TABLE intruder (id int)",
         "ALTER TABLE apps ADD COLUMN x int",
+        # oauth_states rows are inserted and consumed, never edited (migration 0004).
+        "UPDATE oauth_states SET redirect_to = '/'",
+        "TRUNCATE sessions",
     ],
 )
 async def test_application_role_least_privilege(db_session: AsyncSession, sql: str) -> None:

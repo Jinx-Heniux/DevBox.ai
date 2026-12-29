@@ -12,7 +12,7 @@ from httpx import ASGITransport, AsyncClient
 import app.main
 from app.config import Environment, Settings
 from app.main import create_app
-from tests.conftest import BACKEND, TEST_DATABASE_URL
+from tests.conftest import BACKEND, TEST_DATABASE_URL, make_settings, production_settings
 from tests.test_security_headers import EXPECTED
 
 pytestmark = pytest.mark.anyio
@@ -34,7 +34,10 @@ def dist(tmp_path: Path) -> Path:
 async def _client(
     dist: Path, environment: Environment = Environment.TEST
 ) -> AsyncIterator[AsyncClient]:
-    settings = Settings(environment=environment, database_url=TEST_DATABASE_URL, frontend_dist=dist)
+    if environment is Environment.PRODUCTION:
+        settings = production_settings(frontend_dist=dist)
+    else:
+        settings = make_settings(environment=environment, frontend_dist=dist)
     application = create_app(settings)
     async with AsyncClient(transport=ASGITransport(app=application), base_url="http://t") as c:
         yield c

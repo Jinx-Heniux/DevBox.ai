@@ -52,7 +52,7 @@ ROUTER_FILES = sorted(p for p in ROUTERS.glob("*.py") if p.name != "__init__.py"
 
 
 def test_there_are_routers_to_check() -> None:
-    assert {p.stem for p in ROUTER_FILES} >= {"health", "catalog"}
+    assert {p.stem for p in ROUTER_FILES} >= {"health", "catalog", "auth", "me"}
 
 
 @pytest.mark.parametrize("path", ROUTER_FILES, ids=lambda p: p.name)
