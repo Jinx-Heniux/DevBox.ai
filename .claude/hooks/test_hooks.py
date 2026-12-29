@@ -10,6 +10,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Any
 
@@ -363,6 +364,39 @@ class TurnGateTest(unittest.TestCase):
         blocked = self.gate("Stop", stop_hook_active=False)
         assert blocked is not None
         self.assertIn("PROMPT_LOG.md", blocked["reason"])
+
+    def log_turn_at(self, when: datetime, with_date: bool = False) -> None:
+        stamp = when.strftime("%Y-%m-%d %H:%M" if with_date else "%H:%M")
+        with (self.repo / "docs" / "PROMPT_LOG.md").open("a") as log:
+            log.write(f"\n### Turn 1 — {stamp} CET — a turn\n")
+
+    def test_warns_when_the_newest_turn_is_in_the_future(self) -> None:
+        for with_date in (False, True):
+            with self.subTest(with_date=with_date):
+                self.gate("UserPromptSubmit", prompt="please do X")
+                self.log_turn_at(datetime.now() + timedelta(hours=2), with_date)
+                result = self.gate("Stop", stop_hook_active=False)
+                assert result is not None
+                self.assertNotIn("decision", result)
+                self.assertIn("later than now", result["systemMessage"])
+
+    def test_no_time_warning_for_a_turn_in_the_past(self) -> None:
+        for with_date in (False, True):
+            with self.subTest(with_date=with_date):
+                self.gate("UserPromptSubmit", prompt="please do X")
+                self.log_turn_at(datetime.now() - timedelta(hours=2), with_date)
+                self.assertIsNone(self.gate("Stop", stop_hook_active=False))
+
+    def test_a_turn_just_before_midnight_counts_as_yesterday(self) -> None:
+        gate = load_hook("turn_gate")
+        log = "### Turn 3 — 23:50 CET — late\n"
+        self.assertFalse(gate.newest_turn_is_in_the_future(log, datetime(2026, 12, 29, 0, 5)))
+        self.assertTrue(gate.newest_turn_is_in_the_future(log, datetime(2026, 12, 29, 23, 45)))
+
+    def test_turn_headings_without_a_clock_time_are_not_checked(self) -> None:
+        gate = load_hook("turn_gate")
+        log = "### Turn 1 — 09:00 CET — a\n### Turn 2 — by 23:59 CET (logged later) — b\n"
+        self.assertFalse(gate.newest_turn_is_in_the_future(log, datetime(2026, 12, 29, 12, 0)))
 
     def test_docs_only_changes_skip_check_quick(self) -> None:
         self.gate("UserPromptSubmit", prompt="edit the docs")
