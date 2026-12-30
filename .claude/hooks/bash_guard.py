@@ -10,6 +10,9 @@ rules": ask first for real cloud accounts, anything that costs money, deleting d
   - tofu/terraform apply or destroy, cloud CLIs (aws, gcloud, az), kubectl, helm
   - deleting Docker volumes or data: volume rm/prune, system prune --volumes, compose down -v
   - alembic downgrade, dropdb, DROP DATABASE/SCHEMA/TABLE
+  - `git merge`, `git pull` and `git rebase` on any branch: each one creates or rewrites commits
+    the owner did not ask for ("Commit or push only when the user asks"; #051, an unrequested
+    merge of origin/main into a feature branch)
 This is a backstop for honest mistakes, not a sandbox: a command built at run time gets past it.
 """
 
@@ -65,6 +68,10 @@ ASK: list[tuple[re.Pattern[str], str]] = [
     (
         re.compile(r"\bdropdb\b|\bdrop\s+(?:database|schema|table)\b", re.IGNORECASE),
         "Deletes database data.",
+    ),
+    (
+        re.compile(r"\bgit\s+(?:-[Cc]\s+\S+\s+)*(?:merge|pull|rebase)\b(?!-)"),
+        "Creates or rewrites commits (merge, pull, rebase) on this branch.",
     ),
 ]
 GIT_MERGE = re.compile(r"\bgit\b[^;&|]*\bmerge\b(?!-)")

@@ -112,6 +112,12 @@ class BashGuardTest(unittest.TestCase):
                 "uv run alembic downgrade -1",
                 "dropdb devbox",
                 "psql -c 'DROP TABLE apps'",
+                "git merge origin/main",
+                "git merge --no-edit origin/main",
+                "git pull",
+                "git pull --rebase origin main",
+                "git rebase main",
+                "git -C frontend rebase origin/main",
             ],
         )
 
@@ -132,6 +138,9 @@ class BashGuardTest(unittest.TestCase):
                 "grep -rn main docs/",
                 "git config core.hooksPath",
                 "git config --unset core.hooksPath",
+                "git fetch origin",
+                "git merge-base main HEAD",
+                "git log --merges --oneline",
             ],
         )
 
