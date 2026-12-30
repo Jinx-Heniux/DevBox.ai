@@ -32,4 +32,4 @@ Route guards are convenience only; the server authorises every request (SEC-8).
 
 ### 14.2 Behaviour
 
-Per §5. In addition: the Pinia session store loads `GET /me` once at start and after sign-in; after any write the affected list is refetched (no optimistic updates in M0 or M1); the API client attaches the CSRF header automatically.
+Per §5. In addition: the Pinia session store loads `GET /me` once at start and after sign-in; sign-out returns to Home, so no page keeps showing what only the signed-in user could see; after any write the affected list is refetched (no optimistic updates in M0 or M1); the API client attaches the CSRF header automatically.

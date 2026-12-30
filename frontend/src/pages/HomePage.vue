@@ -7,9 +7,14 @@ import { api, unwrap } from '@/api/client';
 import AppCard from '@/components/AppCard.vue';
 import LoadState from '@/components/LoadState.vue';
 import { homeSteps } from '@/config/milestone';
+import { signInHref } from '@/lib/signIn';
 import { useAsync } from '@/lib/useAsync';
+import { useSessionStore } from '@/stores/session';
+
+const REGISTER_PATH = '/provider/apps/new';
 
 const router = useRouter();
+const session = useSessionStore();
 const query = ref('');
 const steps = homeSteps();
 
@@ -164,7 +169,14 @@ function search(): void {
         List it so people can find it. You need a GitHub account and a public source repository.
       </p>
     </div>
-    <RouterLink class="btn btn-primary" to="/provider/apps/new">Register an app</RouterLink>
+    <!-- Visitors go through sign-in and land on the form (FR-21, FR-6). -->
+    <a
+      v-if="session.status === 'signed-out'"
+      class="btn btn-primary"
+      :href="signInHref(REGISTER_PATH)"
+      >Register an app</a
+    >
+    <RouterLink v-else class="btn btn-primary" :to="REGISTER_PATH">Register an app</RouterLink>
   </section>
 </template>
 

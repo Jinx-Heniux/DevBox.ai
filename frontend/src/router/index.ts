@@ -1,5 +1,6 @@
 // Routes from SPEC.md §14.1 that exist in M0 step 6. Every view has a URL; filters and paging
-// live in the query string (UX-2). Guards come with sign-in; the server authorises regardless.
+// live in the query string (UX-2). The "signed in" guards of §14.1 arrive with the provider pages
+// (M0 step 8); the server authorises every request regardless (SEC-8).
 import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router';
 
 export const routes: RouteRecordRaw[] = [

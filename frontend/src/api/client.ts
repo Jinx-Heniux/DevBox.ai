@@ -8,6 +8,7 @@ export type Category = components['schemas']['Category'];
 export type AppSummary = components['schemas']['AppSummary'];
 export type AppDetail = components['schemas']['AppDetail'];
 export type AppPage = components['schemas']['AppPage'];
+export type Me = components['schemas']['Me'];
 export type SortOrder = NonNullable<paths['/api/v1/apps']['get']['parameters']['query']>['sort'] &
   string;
 
@@ -15,7 +16,7 @@ const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 
 let csrfToken: string | null = null;
 
-/** Set from `GET /me` by the session store once sign-in exists (M0 step 7). */
+/** Set from `GET /me` by the session store (`stores/session.ts`); null when signed out. */
 export function setCsrfToken(token: string | null): void {
   csrfToken = token;
 }
