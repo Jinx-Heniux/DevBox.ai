@@ -85,10 +85,12 @@ test-hooks:
 	python3 -m unittest discover -s .claude/hooks
 
 ## Spec files agree with the index in docs/SPEC.md §0.1: every file indexed, each requirement ID
-## and section number defined once, relative links resolve (scripts/check_spec.py), plus its tests
+## and section number defined once, relative links resolve (scripts/check_spec.py); every prompt in
+## docs/PROMPT_LOG.md closes where it should (scripts/check_prompt_log.py); plus their tests
 spec-check:
 	python3 -m unittest discover -s scripts -p 'test_*.py'
 	python3 scripts/check_spec.py
+	python3 scripts/check_prompt_log.py
 
 ## Dependency audits (pip-audit, npm audit at high and above). They query live advisory
 ## databases, so their result can change without any change here; CI runs them on every PR.

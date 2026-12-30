@@ -45,7 +45,7 @@ describe('App shell (FR-1, UX-7)', () => {
   it('the menu button opens and closes the menu, and navigating closes it', async () => {
     stubCatalog();
     const { wrapper, router: memory } = await mountAt('/', App);
-    const button = wrapper.find('button[aria-controls="site-nav"]');
+    const button = wrapper.find('button.menu-btn');
     expect(button.attributes('aria-expanded')).toBe('false');
     await button.trigger('click');
     expect(button.attributes('aria-expanded')).toBe('true');

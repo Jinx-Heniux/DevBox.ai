@@ -107,6 +107,8 @@ Plain business English, short labels, no jargon, no exclamation marks. Actions a
 | Empty search | No apps match these filters. · Clear filters |
 | Sign in | Sign in with GitHub |
 | Sign-in failed | Sign-in did not complete. Try again. · Button: Sign in with GitHub (D-19) |
+| Sidebar, signed out | Button: Sign in with GitHub · Sign in to register an app. (mockup D) |
+| Sidebar, signed in | Initials (D-14), display name, @handle · Button: Sign out · On failure: Could not sign out. Try again. |
 | Register | Register an app |
 | Draft notice | This app is a draft. Only you can see it. |
 | Community notice | Community listing. Added by @handle, who has not shown they maintain this app. |

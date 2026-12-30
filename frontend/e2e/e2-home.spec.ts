@@ -53,11 +53,12 @@ test('recently published shows the three newest apps and See all apps', async ({
   await expect(page).toHaveURL('/apps');
 });
 
-test('provider panel links to the register form', async ({ page }) => {
+test('provider panel links a visitor to the register form through sign-in', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Maintain an open-source app?' })).toBeVisible();
+  // Signed-in users get the form directly; E5 follows the whole trip.
   await expect(page.getByRole('link', { name: 'Register an app' })).toHaveAttribute(
     'href',
-    '/provider/apps/new',
+    '/api/v1/auth/github/login?next=%2Fprovider%2Fapps%2Fnew',
   );
 });
 

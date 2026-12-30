@@ -1,12 +1,21 @@
 <script setup lang="ts">
 // Sidebar layout (FR-1, SPEC.md §6.3). Below 768 px the sidebar becomes a top bar with a menu
-// button (UX-7). The Provider and Admin groups arrive with sign-in (M0 step 7); "My instances"
-// stays hidden until M2 (D-9).
-import { ref, watch } from 'vue';
+// button (UX-7). The Provider group shows once signed in; Admin arrives with the admin pages
+// (M0 step 9); "My instances" stays hidden until M2 (D-9).
+import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink, useRoute } from 'vue-router';
 
+import AccountPanel from '@/components/AccountPanel.vue';
+import SignInFailedNotice from '@/components/SignInFailedNotice.vue';
+import { useSessionStore } from '@/stores/session';
+
 const route = useRoute();
+const session = useSessionStore();
 const menuOpen = ref(false);
+
+onMounted(() => {
+  void session.load();
+});
 
 watch(
   () => route.fullPath,
@@ -23,11 +32,38 @@ interface NavItem {
   matches: string[];
 }
 
-const browse: NavItem[] = [
-  { to: '/', label: 'Home', icon: 'home', matches: ['home'] },
-  { to: '/apps', label: 'Marketplace', icon: 'grid', matches: ['marketplace', 'app-detail'] },
-  { to: '/categories', label: 'Categories', icon: 'folder', matches: ['categories'] },
-];
+interface NavGroup {
+  id: string;
+  heading: string;
+  items: NavItem[];
+}
+
+const browse: NavGroup = {
+  id: 'nav-browse',
+  heading: 'Browse',
+  items: [
+    { to: '/', label: 'Home', icon: 'home', matches: ['home'] },
+    { to: '/apps', label: 'Marketplace', icon: 'grid', matches: ['marketplace', 'app-detail'] },
+    { to: '/categories', label: 'Categories', icon: 'folder', matches: ['categories'] },
+  ],
+};
+
+// The pages behind these links arrive with provider flows (M0 step 8, SPEC.md §14.1).
+const provider: NavGroup = {
+  id: 'nav-provider',
+  heading: 'Provider',
+  items: [
+    { to: '/provider/apps', label: 'My apps', icon: 'list', matches: ['provider-apps'] },
+    {
+      to: '/provider/apps/new',
+      label: 'Register an app',
+      icon: 'plus',
+      matches: ['provider-app-new'],
+    },
+  ],
+};
+
+const groups = computed(() => (session.signedIn ? [browse, provider] : [browse]));
 
 function isCurrent(item: NavItem): boolean {
   return item.matches.includes(String(route.name ?? ''));
@@ -46,7 +82,7 @@ function isCurrent(item: NavItem): boolean {
         <button
           type="button"
           class="btn btn-quiet menu-btn"
-          aria-controls="site-nav"
+          aria-controls="site-nav site-account"
           :aria-expanded="menuOpen"
           @click="menuOpen = !menuOpen"
         >
@@ -64,10 +100,10 @@ function isCurrent(item: NavItem): boolean {
         </button>
       </div>
       <nav id="site-nav" class="site-nav" aria-label="Site">
-        <div class="nav-group">
-          <h2 id="nav-browse">Browse</h2>
-          <ul aria-labelledby="nav-browse">
-            <li v-for="item in browse" :key="item.to">
+        <div v-for="group in groups" :key="group.id" class="nav-group">
+          <h2 :id="group.id">{{ group.heading }}</h2>
+          <ul :aria-labelledby="group.id">
+            <li v-for="item in group.items" :key="item.to">
               <RouterLink :to="item.to" :aria-current="isCurrent(item) ? 'page' : undefined">
                 <svg
                   viewBox="0 0 24 24"
@@ -87,9 +123,14 @@ function isCurrent(item: NavItem): boolean {
                     <rect x="14" y="14" width="7" height="7" rx="1.5" />
                   </template>
                   <path
-                    v-else
+                    v-else-if="item.icon === 'folder'"
                     d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
                   />
+                  <path
+                    v-else-if="item.icon === 'list'"
+                    d="M8 6h13M8 12h13M8 18h13M3 6h1M3 12h1M3 18h1"
+                  />
+                  <path v-else d="M12 5v14M5 12h14" />
                 </svg>
                 {{ item.label }}
               </RouterLink>
@@ -97,9 +138,11 @@ function isCurrent(item: NavItem): boolean {
           </ul>
         </div>
       </nav>
+      <AccountPanel id="site-account" />
     </header>
 
     <main id="main" class="panel main" tabindex="-1">
+      <SignInFailedNotice />
       <slot />
     </main>
   </div>
@@ -260,11 +303,13 @@ function isCurrent(item: NavItem): boolean {
     display: inline-flex;
   }
 
-  .site-nav {
+  .site-nav,
+  .sidebar .account {
     display: none;
   }
 
-  .sidebar.menu-open .site-nav {
+  .sidebar.menu-open .site-nav,
+  .sidebar.menu-open .account {
     display: flex;
   }
 

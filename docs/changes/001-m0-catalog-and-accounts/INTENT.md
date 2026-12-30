@@ -34,7 +34,7 @@ As in `SPEC.md`: only open-source apps, security as a product requirement (`SECU
 This change introduces, rather than amends, these requirements in `SPEC.md`:
 
 - **Added:** FR-1 – FR-22 and NFR-1 – NFR-13 (§7); SEC-1 – SEC-12 and SEC-15 – SEC-17 as far as M0 uses them (§3); PRIV-1, PRIV-3, PRIV-4 (§4); UX-1 – UX-9 and UX-11 – UX-15 (§5); the M0 tables (§12.1), endpoints (§13.1) and routes (§14.1).
-- **Changed:** in step 7a (#049), on the owner's decisions: SEC-4 gains a browser binding for the OAuth state (D-20, `security-requirements.md` §3); PRIV-1 lists the avatar URL and the hashed IP in rate-limit counters (D-21, `privacy.md` §4); the callback's failure redirect and the 503 when sign-in is not configured (D-19, `api.md` §13.1); the sign-in failed copy (D-19, `visual-design.md` §6.4).
+- **Changed:** in step 7a (#049), on the owner's decisions: SEC-4 gains a browser binding for the OAuth state (D-20, `security-requirements.md` §3); PRIV-1 lists the avatar URL and the hashed IP in rate-limit counters (D-21, `privacy.md` §4); the callback's failure redirect and the 503 when sign-in is not configured (D-19, `api.md` §13.1); the sign-in failed copy (D-19, `visual-design.md` §6.4). In step 7b (#051): the sidebar's signed-out and signed-in copy, taken from mockup D where it had one (`visual-design.md` §6.4), and sign-out returning to Home (`frontend.md` §14.2); both await the owner's review.
 - **Removed:** none.
 - **Spec files:** `docs/specs/m0-catalog-and-accounts.md` (§7), `security-requirements.md` (§3), `privacy.md` (§4), `ux.md` (§5), `visual-design.md` (§6), `data-model.md` (§12), `api.md` (§13), `frontend.md` (§14); index in `SPEC.md` §0.1.
 

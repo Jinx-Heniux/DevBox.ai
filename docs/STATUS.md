@@ -1,6 +1,6 @@
 # Status
 
-_Last updated: 2026-12-28_
+_Last updated: 2026-12-30_
 
 ## Active change
 
@@ -8,13 +8,13 @@ _Last updated: 2026-12-28_
 
 ## Current phase
 
-**M0 — Catalog and accounts.** Building — change `001` plan phases 1 and 2 (steps 2–6) built and merged into `main`; review fixes from #035 merged (PR #7); phase 3 (sign-in, step 7) in progress on branch `m0-step-7-sign-in`: 7a (backend) built, 7b (frontend) next. On 2026-12-12 DevBox.ai was re-founded as a real product — an open-source app marketplace with public demo and private instance deployment (`PROMPT_LOG.md` #015).
+**M0 — Catalog and accounts.** Building — change `001` plan phases 1 and 2 (steps 2–6) built and merged into `main`; review fixes from #035 merged (PR #7); phase 3 (sign-in, step 7) in progress on branch `m0-step-7-sign-in`: 7a (backend) merged (PR #17), 7b (frontend) built, not merged. On 2026-12-12 DevBox.ai was re-founded as a real product — an open-source app marketplace with public demo and private instance deployment (`PROMPT_LOG.md` #015).
 
 ## Milestones
 
 | Milestone | Scope | State |
 |---|---|---|
-| M0 | Catalog and accounts — browse, search, GitHub sign-in, provider listings, reports, admin takedown, audit log | Building: steps 2–6 merged (public catalog); step 7 in progress; steps 8–10 to go |
+| M0 | Catalog and accounts — browse, search, GitHub sign-in, provider listings, reports, admin takedown, audit log | Building: steps 2–6 and 7a merged; 7b built on a branch; steps 8–10 to go |
 | M1 | Packaging and self-host — releases, `devbox.yaml`, image digests and scans, maintainer verification, Compose bundle — **first public launch** | Spec accepted for engineering (`SPEC.md` §8, change `002`), awaiting owner decisions |
 | M2 | Public demo instances — DevBox-hosted Kubernetes, isolation, quotas, expiry | Proposed (change `003`); not build-ready |
 | M3 | Private instances in the user's own cloud — federated credentials, per-cloud adapters | Proposed (change `004`); not build-ready |
@@ -51,7 +51,8 @@ _Last updated: 2026-12-28_
 - [x] Ruff and mypy strict on the Python in `scripts/` and `.claude/hooks/` (#046, merged, PR #15): `make lint-tools` and `make typecheck-tools` in `make lint`, `make typecheck`, CI's Backend job and lefthook; repo-root `ruff.toml` extends the backend's rules; existing findings fixed without behaviour changes
 - [x] Roles rewritten as roles plus relationships (#047, merged, PR #16): `docs/specs/product.md` §1.4 now names three roles (visitor, signed-in user, admin) and three relationships (provider of an app, verified maintainer of an app, owner of an instance), each with the requirements that grant it; `SPEC.md` §1.1 says providers and users are relationships, not kinds of account, and drops "app developers and maintainers", which disagreed with §1.4 — wording only. Then, on the owner's go-ahead, requirement changes (still no code): D-5 decided (sign-in to start a demo; C-10 resolved), Q38 confirmed (FR-8 and §1.4 lose their [AD] marker), D-17 decided (no public sharing of private instances through DevBox; added to §1.9 non-goals), "bring your own repo" parked under §1.9 ideas, FR-48 licence cross-check added to M1 (change `002`, plan step 14; results in an insert-only `license_checks` table in §12.2, the worker's grants in NFR-30, the `license_check` field in §13.2 and the warning's screens in §14.1), `SECURITY.md` §3 actors aligned (admin added). Then Q37, Q39 – Q41 confirmed: their [AD] markers removed, D-15 narrowed to the EU region and the €150 cap (Q29)
 - [x] Glossary (#048, merged, PR #16): `docs/GLOSSARY.md` explains the symbols and markers (§, †, [AD], [P], ✅ ❌ ⏸, → ⇄), every ID prefix (FR, NFR, SEC, PRIV, UX, S, Q, D, C, T, boundaries, rules, M, steps, phases, R vs R-n, E, L, #NNN, PR #N), product terms (listing, community listing, maintainer-verified, provider, roles and relationships, …), process terms and abbreviations; linked from `SPEC.md` §0. It explains and does not decide; the spec wins
-- [x] M0 step 7a, sign-in backend (#049, on `m0-step-7-sign-in`): migration `0004` with `sessions` and `oauth_states`; GitHub OAuth with no scopes, single-use hashed state bound to the browser by a cookie (login CSRF, D-20, found by the `reviewer`), PKCE S256, relative-only `next`, and a failed sign-in returning to `next` with `sign_in=failed` (D-19); `httpx` instead of Authlib (D-18); session cookie (`__Host-` and `Secure` on https), rotation, 24 h idle and 14 d absolute expiry; CSRF token plus exact `Origin` in `require_writer`, with a test that every write route uses it; Postgres rate limits (sign-in 10/min per IP stored hashed, writes 60/min per user); `GET /me`, `POST /auth/logout`; `user.sign_in` / `user.sign_out` audited; app detail now sees the signed-in viewer (FR-5); test-only fake GitHub and the production refusal (SEC-17). Audit rollback tested for sign-in and sign-out. PRIV-1 lists the avatar URL and the hashed rate-limit IP (D-21). Coverage gate now includes `app/auth/`. `SECURITY.md` boundary 6, T1 and T3 updated
+- [x] M0 step 7a, sign-in backend (#049, merged, PR #17): migration `0004` with `sessions` and `oauth_states`; GitHub OAuth with no scopes, single-use hashed state bound to the browser by a cookie (login CSRF, D-20, found by the `reviewer`), PKCE S256, relative-only `next`, and a failed sign-in returning to `next` with `sign_in=failed` (D-19); `httpx` instead of Authlib (D-18); session cookie (`__Host-` and `Secure` on https), rotation, 24 h idle and 14 d absolute expiry; CSRF token plus exact `Origin` in `require_writer`, with a test that every write route uses it; Postgres rate limits (sign-in 10/min per IP stored hashed, writes 60/min per user); `GET /me`, `POST /auth/logout`; `user.sign_in` / `user.sign_out` audited; app detail now sees the signed-in viewer (FR-5); test-only fake GitHub and the production refusal (SEC-17). Audit rollback tested for sign-in and sign-out. PRIV-1 lists the avatar URL and the hashed rate-limit IP (D-21). Coverage gate now includes `app/auth/`. `SECURITY.md` boundary 6, T1 and T3 updated
+- [x] M0 step 7b, sign-in frontend (#051, on `m0-step-7-sign-in`): Pinia session store (`stores/session.ts`) loading `GET /me` once and setting the CSRF token; "Sign in with GitHub" at the foot of the sidebar (mockup D) returning to the current page; the Provider group (My apps, Register an app) once signed in; the user's initials, name and handle with Sign out (FR-7, D-14); the "Sign-in did not complete" notice on `?sign_in=failed` with a retry that drops the flag (D-19); the Home panel's Register an app goes through sign-in for visitors (FR-21). The e2e fake GitHub (`frontend/e2e/fake-github.ts`, SEC-17) and E5 (three specs: Home panel → register form → sign-out; sidebar sign-in back to the same page; cancelled sign-in and retry). Run: Vitest 130, pytest 312, Playwright 50, all passing
 - [x] Carried over and still valid: Vue 3 + Vite + Vue Router, FastAPI + Pydantic v2 + Uvicorn, `uv`, brand tokens, fonts and contrast fixes, lockfile version policy
 
 ## Review findings (#035, 2026-12-21)
@@ -98,7 +99,7 @@ Matches the plans of changes `001` (M0, steps 7–10) and `002` (M1, steps 11–
 
 - [ ] Owner review of `SPEC.md` — remaining decisions D-6 – D-12, D-15 (EU region and €150 cap, Q29; §16) and the open conflicts in §15.1
 - [ ] After the decisions: align the docs with them — `SECURITY.md` (community release approval, demo isolation details, PRIV-3 table split, SEC-16, data-protection changes, retention once confirmed), `TECH_STACK.md` (worker in M1, fonts, the Proposed dependencies, extra quality gates), and record each answer in `DECISIONS.md`
-- [ ] GitHub sign-in, sessions, CSRF (step 7: 7a backend built on `m0-step-7-sign-in`, 7b frontend next)
+- [ ] GitHub sign-in, sessions, CSRF (step 7: 7a merged, PR #17; 7b built on `m0-step-7-sign-in`, awaiting review)
 - [ ] Provider flows with cross-tenant tests
 - [ ] Reports, admin CLI, takedown and audit log
 - [ ] M0 security review and acceptance run
