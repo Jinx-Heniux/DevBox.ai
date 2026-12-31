@@ -75,7 +75,7 @@ class ProtectEnvTest(unittest.TestCase):
 
 def make_repo(parent: Path, branch: str) -> Path:
     """A throwaway git repo with `branch` checked out, so a test never depends on the real one."""
-    repo = parent / branch.replace("/", "-")
+    repo = parent / branch
     repo.mkdir()
     for args in (
         ["init", "-q", "-b", branch],
@@ -84,6 +84,8 @@ def make_repo(parent: Path, branch: str) -> Path:
             "user.name=t",
             "-c",
             "user.email=t@example.com",
+            "-c",
+            "commit.gpgsign=false",
             "commit",
             "-q",
             "--allow-empty",
@@ -96,28 +98,51 @@ def make_repo(parent: Path, branch: str) -> Path:
 
 
 class BashGuardTest(unittest.TestCase):
-    """`git merge` is denied on main and asked about elsewhere, so each test fixes the branch:
-    CI checks out `main` after a merge, a developer works on a feature branch."""
+    """`git merge` is denied on main and asked about elsewhere; every other verdict must be the
+    same on both. CI checks out `main` after a merge, a developer works on a feature branch, so
+    each command runs in a throwaway repo on each, unless a test names one."""
 
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
-        self.feature = make_repo(Path(tmp.name), "feature")
-        self.main = make_repo(Path(tmp.name), "main")
+        self.tmp = Path(tmp.name)
+        self.repos: dict[str, Path] = {}
+
+    def repo(self, branch: str) -> Path:
+        """The throwaway repo on `branch`, created the first time a test asks for it."""
+        if branch not in self.repos:
+            self.repos[branch] = make_repo(self.tmp, branch)
+        return self.repos[branch]
 
     def assert_decision(
-        self, expected: str | None, commands: list[str], cwd: Path | None = None
+        self,
+        expected: str | None,
+        commands: list[str],
+        *,
+        branches: tuple[str, ...] = ("feature", "main"),
     ) -> None:
-        cwd = cwd or self.feature
-        for command in commands:
-            with self.subTest(command=command, cwd=cwd.name):
-                self.assertEqual(
-                    decision("bash_guard.py", "Bash", {"command": command}, cwd), expected
-                )
+        for branch in branches:
+            for command in commands:
+                with self.subTest(command=command, branch=branch):
+                    self.assertEqual(
+                        decision("bash_guard.py", "Bash", {"command": command}, self.repo(branch)),
+                        expected,
+                    )
 
     def test_denies_merging_while_main_is_checked_out(self) -> None:
         self.assert_decision(
-            "deny", ["git merge feature", "git merge --no-edit origin/main"], cwd=self.main
+            "deny", ["git merge feature", "git merge --no-edit origin/main"], branches=("main",)
+        )
+
+    def test_main_and_master_are_protected_by_exact_name(self) -> None:
+        self.assert_decision("deny", ["git merge feature"], branches=("master",))
+        self.assert_decision("ask", ["git merge feature"], branches=("main-fix", "mainline"))
+
+    def test_asks_before_merging_on_a_feature_branch(self) -> None:
+        self.assert_decision(
+            "ask",
+            ["git merge origin/main", "git merge --no-edit origin/main"],
+            branches=("feature",),
         )
 
     def test_denies_force_push_hook_skipping_and_merging(self) -> None:
@@ -155,8 +180,6 @@ class BashGuardTest(unittest.TestCase):
                 "uv run alembic downgrade -1",
                 "dropdb devbox",
                 "psql -c 'DROP TABLE apps'",
-                "git merge origin/main",
-                "git merge --no-edit origin/main",
                 "git pull",
                 "git pull --rebase origin main",
                 "git rebase main",

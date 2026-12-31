@@ -2457,11 +2457,11 @@ yes, add the hook rule and ledger rows, then commit
 ## #052 — CI failure: hook tests for `git merge` expect `ask`, get `deny`
 
 - **Started:** 2026-12-31 11:29 CET
-- **Completed:** 2026-12-31 11:50 CET
+- **Completed:** 2026-12-31 22:23 CET
 - **Agent:** Claude Code (Sonnet 5.6)
-- **Artifacts:** `.claude/hooks/test_hooks.py` (`BashGuardTest` runs `bash_guard.py` in throwaway git repos, one on `feature` and one on `main`; new `make_repo`; `decision` takes a `cwd`; new test that `git merge` is denied while main is checked out); committed on `m0-step-7-sign-in` in Turn 2, not pushed
-- **Open threads:** an `IMPROVE.md` ledger row (a hook test must not depend on the checked-out branch) offered, not added ⏸ owner; the `reviewer` subagent not run on this change ⏸ owner
-- **Notes:** Cause: `bash_guard.py` asks before `git merge` on a feature branch but denies it while `main` is checked out, and it finds the branch with `git rev-parse` in the working directory. The #051 Turn 3 tests ran the hook in the real checkout, so they passed on `m0-step-7-sign-in` and failed in CI on the merge commit of PR #18, where `main` is checked out. No hook blocked anything this turn
+- **Artifacts:** `.claude/hooks/test_hooks.py` (`BashGuardTest` runs `bash_guard.py` in throwaway git repos, one on `feature` and one on `main`; new `make_repo`; `decision` takes a `cwd`; new test that `git merge` is denied while main is checked out); committed on `m0-step-7-sign-in` in Turn 2 (`01ea2f2`), pushed by the owner and merged (PR #19); then, in Turn 3: `docs/IMPROVE.md` (new ledger row, 2026-12-31, #051/#052: a hook test must not depend on the checked-out branch), committed in Turn 4 on `m0-step-7-sign-in` (`25d7809`), not pushed; and, after that commit, `.claude/hooks/test_hooks.py` again (reviewer nit 2: `BashGuardTest` runs the deny, ask and allow lists in the `feature` and the `main` repo; `assert_decision` takes `only=`; the two `git merge` asks moved to `test_asks_before_merging_on_a_feature_branch`) and, in Turn 5, nit 1 (`make_repo` commits with `commit.gpgsign=false`), both committed on `m0-step-7-sign-in` in Turn 5 (`a3ef81f`), not pushed; and in Turn 6 nits 3 and 4 (`test_main_and_master_are_protected_by_exact_name` pins `master` denied and `main-fix` and `mainline` asked; `BashGuardTest` creates each throwaway repo on first use through `repo(branch)`, `assert_decision` takes `branches=`; the unused `replace("/", "-")` is gone), committed in one commit with Turn 6, not pushed
+- **Open threads:** `reviewer` on `01ea2f2`: 0 Important, 4 nits, nits 1 (Turn 5), 2 (Turn 4), 3 and 4 (Turn 6) fixed: (1) `make_repo` fails in `setUp` when git has `commit.gpgsign=true`, fixed in Turn 5 and checked with `gpgsign` on and `gpg.program=/bin/false` (the same exposure in `TurnGateTest.setUp`, from before this change, is not fixed); (2) the allow, ask and deny lists run only on `feature`, so `git merge-base main HEAD`, `git log --merges`, `git pull` and `git rebase main` are not checked while `main` is checked out, the branch CI uses, fixed in Turn 4; (3) no test pins `master` (denied) against `main-fix` (asked), fixed in Turn 6 and checked by changing `fullmatch` to `match` in a copy of the hook, which fails `main-fix` and `mainline`; (4) `setUp` builds both repos for every test, and `branch.replace("/", "-")` has no caller ⏸ owner; the `TurnGateTest.setUp` exposure ⏸ owner
+- **Notes:** Cause: `bash_guard.py` asks before `git merge` on a feature branch but denies it while `main` is checked out, and it finds the branch with `git rev-parse` in the working directory. The #051 Turn 3 tests ran the hook in the real checkout, so they passed on `m0-step-7-sign-in` and failed in CI on the merge commit of PR #18, where `main` is checked out. No hook blocked anything this turn. Turn 3 was logged here, not in the open entry `#053`, because the owner asked for it; the Stop hook (`turn_gate.py`) blocked the end of that turn once because the prompt was not yet in the log. The `reviewer` found no Important finding; nit 2 is the one it would take, since it covers the branch that failed in CI
 
 ### Turn 1 — 11:29 CET — find the root cause of the failing CI hook tests, fix it, run `make check`
 
@@ -2508,6 +2508,39 @@ Find the root cause, fix it and run make check. Leave the commits to me.
 ### Turn 2 — 11:50 CET — commit
 
 please commit
+
+**Context — the agent's offers (#052, Turn 1 and its reply):** an `IMPROVE.md` ledger row (a hook test must not depend on the checked-out branch) ✅ chosen; run the `reviewer` subagent on the change ✅ chosen. Both are logged here in `#052`, at the owner's request, although `#053` is now the open entry (`AGENTS.md` says only the last entry is added to); the prompt asked for it
+
+### Turn 3 — 12:42 CET — approved: add the ledger row and run the reviewer, both logged under #052
+
+````text
+I've already pushed the branch and opened the PR, which has also been merged to the main branch. The CI has no problem on both branches. Now please go ahead with the IMPROVE.md ledger row offer, and the reviewer run, both in docs/PROMPT_LOG.md under #052.
+````
+
+**Context — the agent's offer (Turn 3):** take reviewer nit 2 (run the allow, ask and deny lists, at least `git merge-base main HEAD`, `git log --merges`, `git pull` and `git rebase main`, also with `main` checked out) ✅ chosen; nits 1 (`commit.gpgsign`), 3 (`master` against `main-fix`) and 4 (`setUp` cost) ⏸ not asked; a fresh branch from `main` before committing ❌ declined, the owner wants the same branch
+
+### Turn 4 — 13:00 CET — commit, then start the nit 2 test fix on the same branch
+
+````text
+please commit first and then start the nit 2 test fix on the same branch
+````
+
+**Context — the agent's question (Turn 4 reply):** commit the nit 2 change ✅; take nit 1 (`commit.gpgsign=false` in `make_repo`) in the same commit ✅ taken as the recommendation; nits 3 and 4 ⏸ not asked
+
+### Turn 5 — 13:14 CET — approved: commit, with nit 1 included
+
+````text
+please go ahead based on your recommendation
+````
+
+**Context — the agent's question (Turn 5 reply):** nits 3 and 4 of the reviewer's report on `01ea2f2` (3: no test pins `master` denied against `main-fix` only asked; 4: `setUp` builds both repos for every test, and `branch.replace("/", "-")` has no caller) ✅ both taken, in one commit; the `TurnGateTest.setUp` `commit.gpgsign` exposure ⏸ not asked
+
+### Turn 6 — 22:23 CET — take nits 3 and 4, one commit if the agent decides so
+
+````text
+please take Nit 3 and 4, if they are in the same commit, you can decide.
+````
+
 
 ## #053 — CI failure: `npm audit` reports 7 vulnerabilities in the frontend
 
