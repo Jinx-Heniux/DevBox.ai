@@ -2508,3 +2508,104 @@ Find the root cause, fix it and run make check. Leave the commits to me.
 ### Turn 2 — 11:50 CET — commit
 
 please commit
+
+## #053 — CI failure: `npm audit` reports 7 vulnerabilities in the frontend
+
+- **Started:** 2026-12-31 12:06 CET
+- **Completed:** 2026-12-31 12:25 CET
+- **Agent:** Claude Code (Sonnet 5.6)
+- **Artifacts:** `docs/TECH_STACK.md` §10 (new 2026-12-31 row: the lockfile refresh, the five advisories accepted, re-check after 2027-01-08), `frontend/package-lock.json` (`npm audit fix`: `js-yaml` 4.3.2 → 4.3.3, `@redocly/openapi-core` 1.34.24 → 1.34.25, `minimatch` 11.0.10 → 11.0.13; no `package.json` change); committed on `m0-step-7-sign-in` in Turn 4, not pushed
+- **Open threads:** the 5 moderate advisories (dev-only tools; the patched `minimatch` is newer than `min-release-age=14` allows) are to be re-checked with `npm audit fix` after 2027-01-08, as `TECH_STACK.md` §10 now says ⏸ owner
+- **Notes:** The failing CI run is the one for #052's commit (`01ea2f2`), which changed no dependency; `make audit-frontend` queries live advisories, so new advisories fail a run with no code change. Cause: `js-yaml` 4.0.0 – 4.3.2 (high, GHSA-2xrw-5p2q-h55j) was locked at 4.3.2 under `@redocly/openapi-core` (from `openapi-typescript`). `make check` does not run the audits (CI and `make audit` do), so it passed before and after; `make audit-frontend` and `make audit-backend` now pass
+
+### Turn 1 — 12:06 CET — find the root cause of the failing CI audit, fix it, run `make check`
+
+````text
+The CI run failed with this error:
+  <error>
+#052 — Run the bash guard hook tests in throwaway repos, one per branch #38
+Frontend (lint, format, types, unit tests, client drift, build, audit)
+  ...
+Dependency audit (npm audit, high and critical)
+Run make audit-frontend
+  make audit-frontend
+  shell: /usr/bin/bash -e {0}
+  env:
+    UV_PYTHON_INSTALL_DIR: /home/runner/work/_temp/uv-python-dir
+    UV_CACHE_DIR: /home/runner/work/_temp/setup-uv-cache
+cd frontend && npm audit --audit-level=high
+# npm audit report
+
+@isaacs/nonrecursive-glob-match  1.0.1 - 1.1.10
+Severity: moderate
+minimatch: DFA cache eviction bypass causes excessive memory retention in minimatch with fixed patterns - https://github.com/advisories/GHSA-69rp-mmxg-f33g
+fix available via `npm audit fix`
+node_modules/@isaacs/nonrecursive-glob-match
+
+glob  9.0.0 - 15.0.13
+Severity: moderate
+Glob : `ignore` patterns lack the braceExpandMax limit applied to `pattern` - https://github.com/advisories/GHSA-qxr8-q827-836c
+Glob: includeChildMatches:false ignore pattern built from unescaped directory name leaks children and suppresses siblings - https://github.com/advisories/GHSA-ph72-6qx5-m2gq
+Glob: Bypass of childrenIgnored() in GlobWalker.#step() and Processor.processPatterns() for Literal Path Prefixes - https://github.com/advisories/GHSA-w4g8-mp59-hhc3
+Depends on vulnerable versions of minimatch
+fix available via `npm audit fix`
+node_modules/glob
+  js-beautify  1.14.9 - 2.0.3
+  Depends on vulnerable versions of editorconfig
+  Depends on vulnerable versions of glob
+  node_modules/js-beautify
+
+js-yaml  4.0.0 - 4.3.2
+Severity: high
+js-yaml: Uncontrolled Resource Consumption - https://github.com/advisories/GHSA-2xrw-5p2q-h55j
+fix available via `npm audit fix`
+node_modules/js-yaml
+  @redocly/openapi-core  <=0.0.0-snapshot.1782825774 || 1.34.8 - 1.34.24
+  Depends on vulnerable versions of js-yaml
+  node_modules/@redocly/openapi-core
+
+minimatch  7.0.0 - 11.0.24
+Severity: moderate
+minimatch has potential denial of service via globparts amplification - https://github.com/advisories/GHSA-g3hv-75wg-m249
+minimatch: minimatch.escape() output matches more or less than the literal input - https://github.com/advisories/GHSA-c859-jr93-m5j4
+minimatch: Superlinear Compile-Time CPU DoS in mergeRows via Repeated #mergeKeys Recomputation - https://github.com/advisories/GHSA-p9q2-3w37-w9wr
+minimatch: Cache poisoning via `optionsKey()`: `JSON.stringify` maps `null`, `NaN`, and `±Infinity` to the same key for `maxGlobstarRecursion` and `braceExpandMax` - https://github.com/advisories/GHSA-49wm-jrhm-7jr8
+minimatch: Cache poisoning through `defaults()`: `optionsKey()`'s JSON key omits inherited options that `copyOptions()` passes to the matcher - https://github.com/advisories/GHSA-2mvf-44v5-7m6v
+minimatch: DFA cache eviction bypass causes excessive memory retention in minimatch with fixed patterns - https://github.com/advisories/GHSA-69rp-mmxg-f33g
+minimatch cache weight ignores optimizationLevel:2 row expansion, retaining about 50 MB per 144-byte pattern and exhausting the Node.js heap - https://github.com/advisories/GHSA-x3pc-7mcg-p4r2
+fix available via `npm audit fix`
+node_modules/editorconfig/node_modules/minimatch
+node_modules/glob/node_modules/minimatch
+node_modules/minimatch
+  editorconfig  1.0.3 - 3.0.2
+  Depends on vulnerable versions of minimatch
+  node_modules/editorconfig
+
+7 vulnerabilities (5 moderate, 2 high)
+
+To address all issues, run:
+  npm audit fix
+make: *** [Makefile:103: audit-frontend] Error 1
+Error: Process completed with exit code 2.
+  ...
+  </error>
+  Find the root cause, fix it and run make check. Leave the commits to me.
+````
+
+**Context — the agent's offer (Turn 1):** look into the 5 remaining moderate advisories, which `npm audit fix` does not reach and which need a dependency decision (an `overrides` entry or bumps) ✅
+
+### Turn 2 — 12:17 CET — approved: look into the remaining moderate advisories
+
+yes, please look into it
+
+**Context — the agent's answer (Turn 2):** change nothing for the 5 moderate advisories ✅ (dev-only; the patched `minimatch` is newer than `min-release-age=14`); add a short note to `TECH_STACK.md` that they will be re-checked after 2027-01-08 ✅ offered; lower `min-release-age` or override `minimatch` now ❌ not recommended
+
+### Turn 3 — 12:21 CET — approved: add the TECH_STACK.md note
+
+````text
+yes, please go ahead with your recommendation: adding a short note to TECH_STACK.md saying these will be re-checked after 2027-01-08
+````
+
+### Turn 4 — 12:25 CET — commit
+
+please commit
