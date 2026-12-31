@@ -2457,11 +2457,11 @@ yes, add the hook rule and ledger rows, then commit
 ## #052 — CI failure: hook tests for `git merge` expect `ask`, get `deny`
 
 - **Started:** 2026-12-31 11:29 CET
-- **Completed:** 2026-12-31 11:50 CET
+- **Completed:** —
 - **Agent:** Claude Code (Sonnet 5.6)
-- **Artifacts:** `.claude/hooks/test_hooks.py` (`BashGuardTest` runs `bash_guard.py` in throwaway git repos, one on `feature` and one on `main`; new `make_repo`; `decision` takes a `cwd`; new test that `git merge` is denied while main is checked out); committed on `m0-step-7-sign-in` in Turn 2, not pushed
-- **Open threads:** an `IMPROVE.md` ledger row (a hook test must not depend on the checked-out branch) offered, not added ⏸ owner; the `reviewer` subagent not run on this change ⏸ owner
-- **Notes:** Cause: `bash_guard.py` asks before `git merge` on a feature branch but denies it while `main` is checked out, and it finds the branch with `git rev-parse` in the working directory. The #051 Turn 3 tests ran the hook in the real checkout, so they passed on `m0-step-7-sign-in` and failed in CI on the merge commit of PR #18, where `main` is checked out. No hook blocked anything this turn
+- **Artifacts:** `.claude/hooks/test_hooks.py` (`BashGuardTest` runs `bash_guard.py` in throwaway git repos, one on `feature` and one on `main`; new `make_repo`; `decision` takes a `cwd`; new test that `git merge` is denied while main is checked out); committed on `m0-step-7-sign-in` in Turn 2 (`01ea2f2`), pushed by the owner and merged (PR #19); then, in Turn 3: `docs/IMPROVE.md` (new ledger row, 2026-12-31, #051/#052: a hook test must not depend on the checked-out branch), committed in Turn 4 on `m0-step-7-sign-in`, not pushed
+- **Open threads:** `reviewer` on `01ea2f2`: 0 Important, 4 nits, none fixed: (1) `make_repo` fails in `setUp` when git has `commit.gpgsign=true`, add `-c commit.gpgsign=false` (`TurnGateTest.setUp` has it too, from before this change); (2) the allow, ask and deny lists run only on `feature`, so `git merge-base main HEAD`, `git log --merges`, `git pull` and `git rebase main` are not checked while `main` is checked out, the branch CI uses; (3) no test pins `master` (denied) against `main-fix` (asked); (4) `setUp` builds both repos for every test, and `branch.replace("/", "-")` has no caller ⏸ owner; the ledger row is committed nowhere yet ⏸ owner
+- **Notes:** Cause: `bash_guard.py` asks before `git merge` on a feature branch but denies it while `main` is checked out, and it finds the branch with `git rev-parse` in the working directory. The #051 Turn 3 tests ran the hook in the real checkout, so they passed on `m0-step-7-sign-in` and failed in CI on the merge commit of PR #18, where `main` is checked out. No hook blocked anything this turn. Turn 3 was logged here, not in the open entry `#053`, because the owner asked for it; the Stop hook (`turn_gate.py`) blocked the end of that turn once because the prompt was not yet in the log. The `reviewer` found no Important finding; nit 2 is the one it would take, since it covers the branch that failed in CI
 
 ### Turn 1 — 11:29 CET — find the root cause of the failing CI hook tests, fix it, run `make check`
 
@@ -2508,6 +2508,23 @@ Find the root cause, fix it and run make check. Leave the commits to me.
 ### Turn 2 — 11:50 CET — commit
 
 please commit
+
+**Context — the agent's offers (#052, Turn 1 and its reply):** an `IMPROVE.md` ledger row (a hook test must not depend on the checked-out branch) ✅ chosen; run the `reviewer` subagent on the change ✅ chosen. Both are logged here in `#052`, at the owner's request, although `#053` is now the open entry (`AGENTS.md` says only the last entry is added to); the prompt asked for it
+
+### Turn 3 — 12:42 CET — approved: add the ledger row and run the reviewer, both logged under #052
+
+````text
+I've already pushed the branch and opened the PR, which has also been merged to the main branch. The CI has no problem on both branches. Now please go ahead with the IMPROVE.md ledger row offer, and the reviewer run, both in docs/PROMPT_LOG.md under #052.
+````
+
+**Context — the agent's offer (Turn 3):** take reviewer nit 2 (run the allow, ask and deny lists, at least `git merge-base main HEAD`, `git log --merges`, `git pull` and `git rebase main`, also with `main` checked out) ✅ chosen; nits 1 (`commit.gpgsign`), 3 (`master` against `main-fix`) and 4 (`setUp` cost) ⏸ not asked; a fresh branch from `main` before committing ❌ declined, the owner wants the same branch
+
+### Turn 4 — 13:00 CET — commit, then start the nit 2 test fix on the same branch
+
+````text
+please commit first and then start the nit 2 test fix on the same branch
+````
+
 
 ## #053 — CI failure: `npm audit` reports 7 vulnerabilities in the frontend
 
