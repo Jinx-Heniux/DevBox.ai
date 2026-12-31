@@ -31,9 +31,11 @@ def run_hook(script: str, event: dict[str, Any], cwd: Path | None = None) -> dic
     return json.loads(result.stdout) if result.stdout.strip() else None
 
 
-def decision(script: str, tool: str, tool_input: dict[str, Any]) -> str | None:
+def decision(
+    script: str, tool: str, tool_input: dict[str, Any], cwd: Path | None = None
+) -> str | None:
     event = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input}
-    output = run_hook(script, event)
+    output = run_hook(script, event, cwd)
     return output["hookSpecificOutput"]["permissionDecision"] if output else None
 
 
@@ -71,11 +73,52 @@ class ProtectEnvTest(unittest.TestCase):
                 self.assertIsNone(decision("protect_env.py", "Bash", {"command": command}))
 
 
+def make_repo(parent: Path, branch: str) -> Path:
+    """A throwaway git repo with `branch` checked out, so a test never depends on the real one."""
+    repo = parent / branch.replace("/", "-")
+    repo.mkdir()
+    for args in (
+        ["init", "-q", "-b", branch],
+        [
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@example.com",
+            "commit",
+            "-q",
+            "--allow-empty",
+            "-m",
+            "x",
+        ],
+    ):
+        subprocess.run(["git", *args], cwd=repo, check=True, capture_output=True)
+    return repo
+
+
 class BashGuardTest(unittest.TestCase):
-    def assert_decision(self, expected: str | None, commands: list[str]) -> None:
+    """`git merge` is denied on main and asked about elsewhere, so each test fixes the branch:
+    CI checks out `main` after a merge, a developer works on a feature branch."""
+
+    def setUp(self) -> None:
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.feature = make_repo(Path(tmp.name), "feature")
+        self.main = make_repo(Path(tmp.name), "main")
+
+    def assert_decision(
+        self, expected: str | None, commands: list[str], cwd: Path | None = None
+    ) -> None:
+        cwd = cwd or self.feature
         for command in commands:
-            with self.subTest(command=command):
-                self.assertEqual(decision("bash_guard.py", "Bash", {"command": command}), expected)
+            with self.subTest(command=command, cwd=cwd.name):
+                self.assertEqual(
+                    decision("bash_guard.py", "Bash", {"command": command}, cwd), expected
+                )
+
+    def test_denies_merging_while_main_is_checked_out(self) -> None:
+        self.assert_decision(
+            "deny", ["git merge feature", "git merge --no-edit origin/main"], cwd=self.main
+        )
 
     def test_denies_force_push_hook_skipping_and_merging(self) -> None:
         self.assert_decision(
