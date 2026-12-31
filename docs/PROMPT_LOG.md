@@ -2453,3 +2453,58 @@ I never let you merge origin/main into the current branch. Why did you do it? Ho
 ````text
 yes, add the hook rule and ledger rows, then commit
 ````
+
+## #052 — CI failure: hook tests for `git merge` expect `ask`, get `deny`
+
+- **Started:** 2026-12-31 11:29 CET
+- **Completed:** 2026-12-31 11:50 CET
+- **Agent:** Claude Code (Sonnet 5.6)
+- **Artifacts:** `.claude/hooks/test_hooks.py` (`BashGuardTest` runs `bash_guard.py` in throwaway git repos, one on `feature` and one on `main`; new `make_repo`; `decision` takes a `cwd`; new test that `git merge` is denied while main is checked out); committed on `m0-step-7-sign-in` in Turn 2, not pushed
+- **Open threads:** an `IMPROVE.md` ledger row (a hook test must not depend on the checked-out branch) offered, not added ⏸ owner; the `reviewer` subagent not run on this change ⏸ owner
+- **Notes:** Cause: `bash_guard.py` asks before `git merge` on a feature branch but denies it while `main` is checked out, and it finds the branch with `git rev-parse` in the working directory. The #051 Turn 3 tests ran the hook in the real checkout, so they passed on `m0-step-7-sign-in` and failed in CI on the merge commit of PR #18, where `main` is checked out. No hook blocked anything this turn
+
+### Turn 1 — 11:29 CET — find the root cause of the failing CI hook tests, fix it, run `make check`
+
+````text
+The CI run failed with this error: 
+<error>
+Merge pull request #18 from Jinx-Heniux/m0-step-7-sign-in #37
+Repo hygiene (hook tests, spec check, commit subjects)
+...
+Coding-agent hook tests (.claude/hooks)
+Run make test-hooks
+  make test-hooks
+  shell: /usr/bin/bash -e {0}
+python3 -m unittest discover -s .claude/hooks
+.FF.............................
+======================================================================
+FAIL: test_asks_before_infrastructure_and_data_loss (test_hooks.BashGuardTest.test_asks_before_infrastructure_and_data_loss) (command='git merge origin/main')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/work/DevBox.ai/DevBox.ai/.claude/hooks/test_hooks.py", line 78, in assert_decision
+    self.assertEqual(decision("bash_guard.py", "Bash", {"command": command}), expected)
+AssertionError: 'deny' != 'ask'
+- deny
++ ask
+======================================================================
+FAIL: test_asks_before_infrastructure_and_data_loss (test_hooks.BashGuardTest.test_asks_before_infrastructure_and_data_loss) (command='git merge --no-edit origin/main')
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/home/runner/work/DevBox.ai/DevBox.ai/.claude/hooks/test_hooks.py", line 78, in assert_decision
+    self.assertEqual(decision("bash_guard.py", "Bash", {"command": command}), expected)
+AssertionError: 'deny' != 'ask'
+- deny
++ ask
+----------------------------------------------------------------------
+Ran 31 tests in 8.586s
+FAILED (failures=2)
+make: *** [Makefile:85: test-hooks] Error 1
+Error: Process completed with exit code 2.
+...
+</error>
+Find the root cause, fix it and run make check. Leave the commits to me.
+````
+
+### Turn 2 — 11:50 CET — commit
+
+please commit
