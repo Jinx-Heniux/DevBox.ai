@@ -84,6 +84,8 @@ def make_repo(parent: Path, branch: str) -> Path:
             "user.name=t",
             "-c",
             "user.email=t@example.com",
+            "-c",
+            "commit.gpgsign=false",
             "commit",
             "-q",
             "--allow-empty",
@@ -96,8 +98,9 @@ def make_repo(parent: Path, branch: str) -> Path:
 
 
 class BashGuardTest(unittest.TestCase):
-    """`git merge` is denied on main and asked about elsewhere, so each test fixes the branch:
-    CI checks out `main` after a merge, a developer works on a feature branch."""
+    """`git merge` is denied on main and asked about elsewhere; every other verdict must be the
+    same on both. CI checks out `main` after a merge, a developer works on a feature branch, so
+    each command runs in a throwaway repo on each, unless a test names one."""
 
     def setUp(self) -> None:
         tmp = tempfile.TemporaryDirectory()
@@ -106,18 +109,23 @@ class BashGuardTest(unittest.TestCase):
         self.main = make_repo(Path(tmp.name), "main")
 
     def assert_decision(
-        self, expected: str | None, commands: list[str], cwd: Path | None = None
+        self, expected: str | None, commands: list[str], *, only: Path | None = None
     ) -> None:
-        cwd = cwd or self.feature
-        for command in commands:
-            with self.subTest(command=command, cwd=cwd.name):
-                self.assertEqual(
-                    decision("bash_guard.py", "Bash", {"command": command}, cwd), expected
-                )
+        for cwd in (only,) if only else (self.feature, self.main):
+            for command in commands:
+                with self.subTest(command=command, branch=cwd.name):
+                    self.assertEqual(
+                        decision("bash_guard.py", "Bash", {"command": command}, cwd), expected
+                    )
 
     def test_denies_merging_while_main_is_checked_out(self) -> None:
         self.assert_decision(
-            "deny", ["git merge feature", "git merge --no-edit origin/main"], cwd=self.main
+            "deny", ["git merge feature", "git merge --no-edit origin/main"], only=self.main
+        )
+
+    def test_asks_before_merging_on_a_feature_branch(self) -> None:
+        self.assert_decision(
+            "ask", ["git merge origin/main", "git merge --no-edit origin/main"], only=self.feature
         )
 
     def test_denies_force_push_hook_skipping_and_merging(self) -> None:
@@ -155,8 +163,6 @@ class BashGuardTest(unittest.TestCase):
                 "uv run alembic downgrade -1",
                 "dropdb devbox",
                 "psql -c 'DROP TABLE apps'",
-                "git merge origin/main",
-                "git merge --no-edit origin/main",
                 "git pull",
                 "git pull --rebase origin main",
                 "git rebase main",
