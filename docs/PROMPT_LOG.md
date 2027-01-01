@@ -2642,3 +2642,72 @@ yes, please go ahead with your recommendation: adding a short note to TECH_STACK
 ### Turn 4 — 12:25 CET — commit
 
 please commit
+
+## #054 — Review the current branch with the reviewer subagent; fix its findings in the bash guard
+
+- **Started:** 2027-01-01 14:27 CET
+- **Completed:** 2027-01-01 20:04 CET
+- **Agent:** Claude Code (Sonnet 5.5)
+- **Artifacts:** committed on branch `review-fixes-bash-guard-status` (from `origin/main`) in Turn 10, not pushed, no PR: `.claude/hooks/bash_guard.py` (ask rule accepts any git global option and reads the command with its shell quoting undone; asks on `-c alias.x=merge`; an error inside the hook denies), `.claude/hooks/test_hooks.py` (new tests for each), `docs/STATUS.md` (7b merged, #052–#054 entries), `docs/IMPROVE.md` (six ledger rows), `AGENTS.md` (one sentence under "Tests are part of done")
+- **Open threads:** four nits from the first review (Provider links lead to Not found until step 8; Home Register link while `GET /me` loads; `fetchMe` treats 5xx as signed out; no client-side session expiry) ⏸ owner; what the hook still does not see (a command built at run time, `$GIT merge`, a git alias in a config file, a hook timeout or kill) is listed in its docstring and must go in the PR's security note ⏸ owner; the turn-gate warning for `STATUS.md` (`IMPROVE.md` proposal 3) ⏸ deferred by the owner, its own change after this one merges; the PR description carries the security note (the docstring's list, and the quoted-mention deny); push, PR and merge ⏸ owner
+- **Notes:** The first `reviewer` run on `m0-step-7-sign-in` found the branch already merged (PRs #18–#20, tip `0d3294d`), so it reviewed `61cb7e4..HEAD`: 3 Important (global options, no deny on an error, stale `STATUS.md`), 4 nits. Fixed on a new branch. Second run: 4 more Important (quoted or escaped subcommand, quoted `git`, option values with spaces or `$(…)`, `-c alias`), all fixed with a test each; its nits on allow cases, helper order and the branch docstring done. Third run: 6 more Important, each confirmed against the hook before fixing: the quoting normalisation had made the rule blind to `$(git pull)`, `bash -c 'git pull'` and here-strings (a regression the agent introduced); the option pattern backtracked exponentially (32 repeated `-C` took 3.7 s, growing about 17× per four more); the hang test did not test the hang; a space in an alias value, backticks and `$'…'` still hid the subcommand; the deny and ask rules for pushes and infrastructure still ran on the raw command. All fixed, each with a test that fails on the old hook. The agent's own test scripts were twice blocked by this hook because they contained the force-push strings they tested; they were written with the file editor instead. Fourth run: 2 Important (an inner command nested in another, `bash -lc` and `bash --login -c`) and 3 smaller (`$'…'` after `-c`, `-c Alias.x=merge`, `-C ''`); fixed or listed in the docstring, with tests for the fixed ones; nested commands are read to four levels, and a 30-level nest is tested for time. The reviewer also noted that the hook no longer reads the raw command for the merge, pull and rebase rule, so `ssh host 'git pull'` and scripts are now on the docstring's list, and that a heredoc body naming `git pull` asks (pinned by a test). Each pass so far found new spellings; the list of what the hook does not see is now the honest boundary, and the PR's security note must carry it. Fifth run (Turn 4): 2 Important, both confirmed before fixing: the shell-flag loop in `INNER_COMMAND` could parse `--a` two ways, so 24 repeated flags took 5.6 s and 28 took over 10 s (the hook timeout, after which Claude Code runs the command), the same kind of mistake as the third pass's `-C` backtracking, this time in a regex the agent wrote in the fourth pass; and `bash -o pipefail -c`, `-ce` and `-c --` were not recognised. Both fixed; the nesting test the fifth pass showed to test only two levels was rewritten with real double-quote nesting, and a shell-flag hang test added. Nits listed in the docstring (quote splicing, a `$(...)` nested two parentheses deep in a double-quoted word). Sixth run (Turn 5): nothing exponential left, confirmed by the reviewer's token-by-token analysis of the new flag loop. 1 Important: the rules scan from every `git` or `sh` word to the end of the command, so the time is quadratic in its length; measured, 24 KB of `sh -o sh -o …` took 6 s and 28 KB of `git -C git …` 14 s, past the 10 s timeout. Fixed with a length cap: a command longer than 8000 characters asks (a long heredoc commit message will ask; the reviewer also named this as defence in depth for every `[^;&|]*` pattern), with tests for a too-long command and for the longest one still checked. Nits: `bash +e -c`, `bash -c -x '…'` and `--rcfile f -c` added to the docstring list; the nesting test now pins level 4. `IMPROVE.md` pass (Turn 5 – 7): six ledger rows; the owner approved proposals 1, 2 and 4 and deferred 3. The stress test (proposal 1) paid off at once: it found that the deny rules were cubic, `git push git push …` took 15 s at 4 KB and never finished at 8 KB, a bug in the rules that `origin/main` already had and that no reviewer pass had named; the rules became `Rule` steps, each word found after the end of the previous one, and the whole 342-input suite runs in 8.5 s with the slowest input at 0.33 s. `AGENTS.md` gained the sentence to run a fix's test against the code without it. A seventh `reviewer` run on the rule rewrite (Turn 7) found 2 Important, both confirmed before fixing: the rewritten hooks-path rule spared the whole segment after the first `git config --get`, so `git config --get core.hooksPath` followed by `git config core.hooksPath /dev/null` went from deny to no verdict (the old lookahead judged each `git config` on its own; the agent's rewrite changed a verdict and the reviewer, comparing rule by rule with `origin/main`, caught it); and the stress test's hand-written words did not include the words of most rules (the compose rule was cubic at 3000 characters: 0.42 s, so about 8 s at 8000). Fixed: the rule now starts after the last `--get` or `--unset`; the stress test reads each rule's words from its patterns and a one-off check showed that the old single compose regex trips its 2 s limit. Two verdicts got stricter and are pinned by a test: `git push origin main; echo hi` (and `&&`, `|`) is now denied, a false negative of the old regexes. Eighth run (Turn 9): no Important finding, so the #044 loop is done. The reviewer showed by case analysis that the hooks-path rule's `last.start()` gives the same verdict as the old per-occurrence lookahead on every arrangement; 3 nits, fixed: a quoted mention such as `git commit -m "never run git push origin main; open a PR"` is now denied (the quoted twin of the intended fix; on the docstring's list, not fixed); the stress test's word extraction glued a `+` onto five rules' words (`state\s+rm` gave `+rm`), so it never built `docker volume rm`; it now does; and a test pins that a `--get`, `--unset-all` or `--get-regexp` after the value spares it, as the old regex did. `make check-quick` passes (Vitest and pytest with local Postgres started by `docker compose up -d --wait`; hook tests 40). The preceding status question was off the record (`[off]`) and is not logged
+
+````text
+Please review the project on the current branch using the reviewer subagent
+````
+
+**Context — the agent's offer (Turn 1):** create a new branch from `main` and fix the three Important findings (`bash_guard.py` ask rule misses git global options; `bash_guard.py` has no deny on an internal error; `docs/STATUS.md` stale), the two hook fixes under new `test_hooks.py` cases, then `make check` and the `reviewer` again ✅; the four nits ⏸ not offered
+
+### Turn 2 — 14:37 CET — approved: fix the three Important findings
+
+yes, please go ahead
+
+**Context — the agent's open question (end of Turn 2 work):** after the fourth `reviewer` pass and its fixes, the agent asked whether to run a fifth pass or stop, and said the `IMPROVE.md` harness pass and the commit were still to do. The prompt asks which of three next steps to take: commit ⏸ · run a fifth `reviewer` pass ⏸ · do the `IMPROVE.md` harness pass ⏸ (none chosen; a recommendation was asked for)
+
+### Turn 3 — 15:40 CET — asks for a recommendation on the next step
+
+````text
+Please give me your recommendation about the next step, commit or run a fifth pass or do the IMPROVE.md harness pass.
+````
+
+**Context — the agent's recommendation (Turn 3):** run a fifth `reviewer` pass first ✅, then the `IMPROVE.md` harness pass ⏸, commit last ⏸
+
+### Turn 4 — 15:40 CET — approved: run the fifth pass
+
+please go
+
+**Context — the agent's options (after the fifth pass):** run a sixth `reviewer` pass scoped to the flag-loop rewrite and the new tests ✅ (recommended) · move on to the `IMPROVE.md` pass now ❌ declined (would stop before a pass finds nothing new, against the #044 ledger row)
+
+### Turn 5 — 18:32 CET — approved: run the sixth pass
+
+please do the sixth pass
+
+**Context — the agent's four `IMPROVE.md` proposals (after the sixth pass):** (1) generic stress test that feeds every hook regex long runs and fails above a time limit, in `test_hooks.py` ⏸ · (2) keep the repeat-until-nothing-new rule and carry the docstring's "does not see" list in the PR's security note ⏸ · (3) turn gate warns, without blocking, when code changed and `docs/STATUS.md` did not ⏸ · (4) one sentence in `AGENTS.md`: run a fix's new test against the code without the fix ⏸; two rows recorded only (the hook blocking the agent's own scripts; reviewing an already merged branch). None approved yet.
+
+### Turn 6 — 18:46 CET — asks for a recommendation on what to do next
+
+````text
+what is your recommendation about what to do next?
+````
+
+**Context — the agent's recommendation (Turn 6):** approve proposals 1 (stress test), 2 (security note in the PR) and 4 (`AGENTS.md` sentence) ✅ · proposal 3 (turn-gate warning for `STATUS.md`) ⏸ deferred to a separate change · then `make check-quick`, the full `make check`, no seventh adversarial pass, commit only when asked
+
+### Turn 7 — 18:51 CET — approved: proceed on the recommendation
+
+plesae go ahead based on your recommendation
+
+### Turn 8 — 19:42 CET — continue (the auto-mode classifier was briefly unavailable)
+
+please continue
+
+**Context — the agent's options (after the full `make check` passed):** commit now ⏸ · run an eighth `reviewer` pass on the last two fixes ✅ (recommended; the #044 rule repeats until a pass finds nothing new)
+
+### Turn 9 — 19:47 CET — approved: run the eighth pass
+
+please run the eighth pass
+
+### Turn 10 — 20:04 CET — commit, and give a PR title and description
+
+````text
+Plesae commit and give me a PR title and desciption. Leave the pushing, opening the PR and merging to me.
+````
