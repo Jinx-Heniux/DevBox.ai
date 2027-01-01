@@ -6,9 +6,12 @@ Each hook runs as Claude Code runs it: a subprocess fed the hook's JSON input on
 import importlib.util
 import json
 import os
+import re
+import signal
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -129,6 +132,23 @@ class BashGuardTest(unittest.TestCase):
                         expected,
                     )
 
+    def run_raw(self, stdin: str, env: dict[str, str] | None = None) -> dict[str, Any]:
+        """Run bash_guard.py on raw stdin, which `run_hook` cannot send; `{}` if no verdict."""
+        result = subprocess.run(
+            [sys.executable, str(HOOKS / "bash_guard.py")],
+            input=stdin,
+            capture_output=True,
+            text=True,
+            cwd=self.tmp,
+            env={**os.environ, **(env or {})},
+            check=True,
+            timeout=10,
+        )
+        if not result.stdout.strip():
+            return {}
+        verdict: dict[str, Any] = json.loads(result.stdout)["hookSpecificOutput"]
+        return verdict
+
     def test_denies_merging_while_main_is_checked_out(self) -> None:
         self.assert_decision(
             "deny", ["git merge feature", "git merge --no-edit origin/main"], branches=("main",)
@@ -187,6 +207,229 @@ class BashGuardTest(unittest.TestCase):
             ],
         )
 
+    def test_a_merge_word_that_is_not_a_subcommand_is_allowed_off_main(self) -> None:
+        """On main any `git ... merge` is denied, a known false positive; elsewhere it is free."""
+        self.assert_decision(
+            None,
+            [
+                "git log --grep merge",
+                'echo "run git merge"',
+                "git commit -m \"$(cat <<'EOF'\nmerge things\nEOF\n)\"",
+            ],
+            branches=("feature",),
+        )
+
+    def test_denies_a_second_hooks_path_override_after_a_read_of_the_first(self) -> None:
+        """#054: the rewritten rule once spared the whole segment after one `--get`; the old
+        lookahead judged each `git config` on its own, so the second one still counts."""
+        self.assert_decision(
+            "deny",
+            [
+                "git config --get core.hooksPath\ngit config core.hooksPath /dev/null",
+                "git config --get x git config core.hooksPath /x",
+                "git config --unset core.hooksPath && git config core.hooksPath /x",
+                "git config core.hooksPath /x; git config --get core.hooksPath",
+            ],
+        )
+        self.assert_decision(
+            None,
+            [
+                "git config core.hooksPath",
+                "git config --get core.hooksPath",
+                "git config --unset core.hooksPath",
+                "git config --get core.hooksPath\ngit config --get core.hooksPath",
+                # as the old lookahead: a `--get...` word after the value spares it, prefix or not
+                "git config core.hooksPath /x --get",
+                "git config core.hooksPath /x --unset-all",
+                "git config core.hooksPath /x --get-regexp",
+            ],
+        )
+
+    def test_denies_a_push_to_main_that_is_followed_by_a_separator(self) -> None:
+        """A false negative of the old regexes, closed by reading each `;`, `&` or `|` segment."""
+        self.assert_decision(
+            "deny",
+            [
+                "git push origin main; echo hi",
+                "git push origin main&&make",
+                "git push origin HEAD:main|cat",
+            ],
+        )
+
+    def test_asks_whatever_git_option_comes_before_the_subcommand(self) -> None:
+        """#051: an unrequested merge. `git --no-pager merge` must not slip past the ask rule."""
+        self.assert_decision(
+            "ask",
+            [
+                "git --no-pager pull",
+                "git --no-pager merge origin/main",
+                "git -P rebase main",
+                "git --git-dir=.git merge origin/main",
+                "git --git-dir .git pull",
+                "git --work-tree=. --no-pager rebase main",
+                "git -C 'my dir' pull",
+                'git -c user.name="a b" -C frontend rebase main',
+            ],
+            branches=("feature",),
+        )
+        self.assert_decision("deny", ["git --no-pager merge origin/main"], branches=("main",))
+
+    def test_asks_when_shell_quoting_hides_the_subcommand(self) -> None:
+        """The adversarial pass on the #054 fix: quoting, escaping and aliases."""
+        self.assert_decision(
+            "ask",
+            [
+                'git "merge" origin/main',
+                "git 'pull'",
+                'git mer""ge origin/main',
+                "git \\\nrebase main",
+                'git -C frontend "pull"',
+                '"git" merge origin/main',
+                "'/usr/bin/git' pull",
+                'g"i"t pull',
+                "\\git pull",
+                "git -C my\\ dir pull",
+                "git -C $(git rev-parse --show-toplevel) pull",
+                'git -c "a\\"b c" merge',
+                "git -c alias.mm=merge mm origin/main",
+                "cd backend && git --no-pager rebase main",
+            ],
+            branches=("feature",),
+        )
+        self.assert_decision(
+            "deny", ['git "merge" origin/main', 'git mer""ge x'], branches=("main",)
+        )
+
+    def test_asks_about_a_command_the_shell_runs_inside_another(self) -> None:
+        self.assert_decision(
+            "ask",
+            [
+                "out=$(git pull --ff-only 2>&1)",
+                "echo $(git pull)",
+                "bash -c 'git pull'",
+                'sh -c "git rebase main"',
+                'eval "git merge origin/main"',
+                "timeout 30 bash -c 'git pull'",
+                "bash <<< 'git pull'",
+                "git -C `git rev-parse --show-toplevel` pull",
+                "git $'merge' origin/main",
+                'git $"rebase" main',
+                'git -c "alias.m=merge --no-edit" m origin/main',
+                "git -c 'alias.x=!git pull' x",
+                "git svn rebase",
+                "git subtree pull -P x y",
+                "bash -c 'out=$(git pull); echo \"$out\"'",
+                'eval "$(git pull)"',
+                'bash -c "$(git pull)"',
+                "echo $(echo $(git pull))",
+                "$(bash -c 'git pull')",
+                "bash -c \"bash -c 'git pull'\"",
+                'bash -c "git \\"pull\\""',
+                "bash -lc 'git pull'",
+                "sh -ec 'git pull'",
+                "bash --login -c 'git pull'",
+                "bash -c $'git pull'",
+                "bash -o pipefail -c 'git pull'",
+                "sh -eu -o errexit -c 'git pull'",
+                "bash -ce 'git pull'",
+                "bash -c -- 'git pull'",
+                "git -c Alias.x=merge x origin/main",
+            ],
+            branches=("feature",),
+        )
+
+    def test_a_heredoc_body_that_names_a_subcommand_asks(self) -> None:
+        """A known false positive, pinned so that it is a decision and not a surprise."""
+        self.assert_decision(
+            "ask",
+            ["git commit -m \"$(cat <<'EOF'\nrun git pull first\nEOF\n)\""],
+            branches=("feature",),
+        )
+
+    def test_the_deny_rules_read_through_quoting_too(self) -> None:
+        self.assert_decision(
+            "deny",
+            [
+                'git push "--force"',
+                'git push --fo""rce',
+                'git push origin "main"',
+                'git "push" -f',
+                'git commit "-n"',
+            ],
+        )
+
+    def test_a_long_run_of_ambiguous_git_options_does_not_hang_the_hook(self) -> None:
+        """`-C` is a flag-looking word and an option with a value: a regex that lets both parse
+        takes exponential time. 60 repeats never finish that way, and must finish at once."""
+        runs = (" -C" * 60, " -c" * 60, " --git-dir" * 60, " --git-dir=a" * 60, " -C x" * 500)
+        for options in runs:
+            for subcommand, expected in (("status", {}), ("pull", "ask")):
+                with self.subTest(options=options[:12], subcommand=subcommand):
+                    event = json.dumps({"tool_input": {"command": f"git{options} {subcommand}"}})
+                    started = time.monotonic()
+                    verdict = self.run_raw(event)
+                    self.assertEqual(verdict.get("permissionDecision", {}), expected)
+                    self.assertLess(time.monotonic() - started, 5)
+
+    def test_long_runs_of_shell_flags_do_not_hang_the_hook(self) -> None:
+        """`--a` read as `-` + `-a` or `--` + `a` took 2^n: 28 flags took over 10 s."""
+        for command in (
+            "sh" + " --a" * 60 + " status",
+            "./deploy.sh" + " --opt" * 60,
+            "bash" + " -o x" * 60 + " status",
+            "du" + " -sh" * 1500,
+        ):
+            with self.subTest(command=command[:14]):
+                started = time.monotonic()
+                event = json.dumps({"tool_input": {"command": command}})
+                self.assertEqual(self.run_raw(event), {})
+                self.assertLess(time.monotonic() - started, 5)
+
+    def test_a_command_too_long_to_check_asks_and_finishes_at_once(self) -> None:
+        """24 KB of `sh -o sh -o ...` took 6 s and 28 KB of `git -C git ...` 14 s: quadratic."""
+        for command in ("sh -o " * 5000 + "x", "git -C " * 5000 + "status", "git " * 5000):
+            with self.subTest(command=command[:12]):
+                started = time.monotonic()
+                verdict = self.run_raw(json.dumps({"tool_input": {"command": command}}))
+                self.assertEqual(verdict.get("permissionDecision"), "ask")
+                self.assertLess(time.monotonic() - started, 2)
+
+    def test_the_longest_command_that_is_checked_finishes_in_time(self) -> None:
+        for unit in ("sh -o ", "git -C ", "git "):
+            command = (unit * 2000)[:7990] + " x"
+            with self.subTest(unit=unit):
+                started = time.monotonic()
+                self.run_raw(json.dumps({"tool_input": {"command": command}}))
+                self.assertLess(time.monotonic() - started, 5)
+
+    def test_nested_commands_are_read_to_a_fixed_depth_and_never_hang(self) -> None:
+        def wrap(command: str) -> str:
+            return 'bash -c "' + command.replace("\\", "\\\\").replace('"', '\\"') + '"'
+
+        nested = "git pull"
+        for level in range(1, 9):
+            nested = wrap(nested)
+            with self.subTest(levels=level):
+                started = time.monotonic()
+                verdict = self.run_raw(json.dumps({"tool_input": {"command": nested}}))
+                self.assertLess(time.monotonic() - started, 5)
+                self.assertNotEqual(verdict.get("permissionDecision"), "deny")
+                if level <= 4:
+                    self.assertEqual(verdict.get("permissionDecision"), "ask")
+
+    def test_an_error_inside_the_hook_denies(self) -> None:
+        for raw in ("not json", "", '{"tool_input": '):
+            with self.subTest(stdin=raw):
+                self.assertEqual(self.run_raw(raw)["permissionDecision"], "deny")
+
+    def test_a_merge_whose_branch_cannot_be_read_is_denied(self) -> None:
+        not_a_repo = str(self.tmp / "no-such-git-dir")
+        output = self.run_raw(
+            json.dumps({"tool_input": {"command": "git merge feature"}}),
+            env={"GIT_DIR": not_a_repo},
+        )
+        self.assertEqual(output["permissionDecision"], "deny")
+
     def test_allows_everyday_commands(self) -> None:
         self.assert_decision(
             None,
@@ -207,6 +450,15 @@ class BashGuardTest(unittest.TestCase):
                 "git fetch origin",
                 "git merge-base main HEAD",
                 "git log --merges --oneline",
+                "git --no-pager merge-base main HEAD",
+                "git --no-pager log --merges",
+                "git -C frontend status",
+                "git commit -m 'Merge main, then pull and rebase'",
+                'git commit -m "fix git pull docs"',
+                'grep -rn "git pull" docs/',
+                "git pull-request",
+                "git config pull.rebase true",
+                "echo pull",
             ],
         )
 
@@ -487,6 +739,88 @@ def load_hook(name: str) -> Any:
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
+
+
+class BashGuardStressTest(unittest.TestCase):
+    """A hook killed at its 10 s timeout lets the command run, and in #054 three regexes of
+    `bash_guard.py` could be pushed past it, each found by the reviewer and not by a test. Every
+    rule is fed long runs built from its own words (read from its patterns), and from 18 generic
+    ones, up to the longest command it still checks; each run must finish quickly."""
+
+    WORDS = (
+        "git", "sh", "bash", "-C", "-c", "-o", "--a", "--git-dir", "$(", "'", '"', "\\", "`",
+        "(", ";", "push", "merge", "x",
+    )  # fmt: skip
+    LIMIT_SECONDS = 2.0
+
+    def setUp(self) -> None:
+        self.guard = load_hook("bash_guard")
+        self.guard.current_branch = lambda: "feature"  # `git merge` reads the branch: no process
+        self.length = self.guard.MAX_COMMAND_LENGTH - 10
+
+    def decide_within_limit(self, command: str) -> None:
+        def expire(_signal: int, _frame: object) -> None:
+            raise TimeoutError(f"no verdict in {self.LIMIT_SECONDS} s for {command[:40]!r}...")
+
+        previous = signal.signal(signal.SIGALRM, expire)
+        signal.setitimer(signal.ITIMER_REAL, self.LIMIT_SECONDS)
+        try:
+            self.guard.decide(command)
+        finally:
+            signal.setitimer(signal.ITIMER_REAL, 0)
+            signal.signal(signal.SIGALRM, previous)
+
+    def run_of(self, unit: str) -> str:
+        run: str = unit * (self.length // len(unit) + 1)
+        return run[: self.length]
+
+    def test_a_long_run_of_one_word_is_checked_in_time(self) -> None:
+        for word in self.WORDS:
+            with self.subTest(word=word):
+                self.decide_within_limit(self.run_of(f"{word} "))
+
+    def rules_words(self) -> list[tuple[str, list[str]]]:
+        """The literal words of each rule, read from its own patterns, in order."""
+        rules = [*self.guard.DENY, *self.guard.ASK, self.guard.GIT_MERGE, self.guard.GIT_ALIAS_ASK]
+        found: list[tuple[str, list[str]]] = []
+        for rule in rules:
+            words: list[str] = []
+            for step in rule.steps:
+                text = re.sub(r"\(\?(?:<?[=!][^)]*\)|i:|:)", "", step.pattern)
+                text = re.sub(r"\\s[+*]?|\\[A-Za-z]", " ", text)
+                text = re.sub(r"\\(.)", r"\1", text)
+                words += re.findall(r"[-+]*[A-Za-z][\w.+-]*", text)
+            found.append((rule.reason or rule.steps[-1].pattern, words))
+        return found
+
+    def test_every_rule_is_checked_in_time_on_runs_of_its_own_words(self) -> None:
+        """A rule is slow on its words in order (`docker compose down` repeated), on each word,
+        and on each neighbouring pair. Taken from the patterns, so a new rule is covered."""
+        runs = 0
+        for name, words in self.rules_words():
+            units = {" ".join(words[:end]) for end in range(1, len(words) + 1)}
+            units |= {" ".join(words[i : i + 2]) for i in range(len(words))}
+            units |= {word for word in words}
+            for unit in sorted(units):
+                with self.subTest(rule=name[:40], unit=unit[:40]):
+                    self.decide_within_limit(self.run_of(f"{unit} "))
+                    runs += 1
+        self.assertGreater(runs, 100)  # the extraction found the rules' words
+
+    def test_a_long_run_of_two_words_is_checked_in_time(self) -> None:
+        for first in self.WORDS:
+            for second in self.WORDS:
+                with self.subTest(first=first, second=second):
+                    self.decide_within_limit(self.run_of(f"{first} {second} "))
+
+    def test_the_time_limit_catches_a_slow_rule(self) -> None:
+        """The harness itself: a rule that loops must fail the test, not hang it."""
+        self.guard.decide = lambda _command: time.sleep(5)
+        try:
+            self.decide_within_limit("x")
+        except TimeoutError:
+            return
+        self.fail("a rule that takes 5 s passed a 2 s limit")
 
 
 class FormatFileTest(unittest.TestCase):
